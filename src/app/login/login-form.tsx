@@ -16,8 +16,10 @@ export function LoginForm({ configured }: { configured: boolean }) {
     }
 
     setLoading(true);
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-    const redirectTo = new URL(`${basePath}/auth/callback`, window.location.origin).toString();
+    const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+    const redirectOrigin =
+      process.env.NEXT_PUBLIC_APP_ORIGIN ?? window.location.origin;
+    const redirectTo = new URL(`${basePath}/auth/callback`, redirectOrigin).toString();
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
