@@ -17,7 +17,6 @@ const employeeSchema = z.object({
   phone: z.string().trim().max(40),
   department_id: z.string().uuid().or(z.literal("")),
   designation_id: z.string().uuid().or(z.literal("")),
-  profile_id: z.string().uuid().or(z.literal("")),
   hire_date: optionalDate,
   employment_type: z.enum(["full_time", "part_time", "contract", "intern"]),
   status: z.enum(["active", "inactive", "on_leave", "terminated"]),
@@ -40,6 +39,7 @@ const attendanceSchema = z.object({
   notes: z.string().trim().max(2000),
 });
 const leaveSchema = z.object({
+  employee_id: z.string().uuid(),
   leave_type: z.enum(["annual", "sick", "personal", "unpaid", "other"]),
   start_date: z.iso.date(),
   end_date: z.iso.date(),
@@ -59,11 +59,11 @@ function value(formData: FormData, key: string) {
 function payloadFor(module: string, formData: FormData) {
   const fields: Record<string, string> = {};
   const fieldNames: Record<string, string[]> = {
-    employees: ["employee_code", "first_name", "last_name", "email", "phone", "department_id", "designation_id", "profile_id", "hire_date", "employment_type", "status"],
+    employees: ["employee_code", "first_name", "last_name", "email", "phone", "department_id", "designation_id", "hire_date", "employment_type", "status"],
     departments: ["name", "description"],
     designations: ["title", "department_id", "description"],
     attendance: ["employee_id", "work_date", "check_in", "check_out", "status", "notes"],
-    leaves: ["leave_type", "start_date", "end_date", "reason"],
+    leaves: ["employee_id", "leave_type", "start_date", "end_date", "reason"],
     holidays: ["name", "holiday_date", "description"],
   };
   for (const name of fieldNames[module] ?? []) fields[name] = value(formData, name);
@@ -100,7 +100,6 @@ export async function saveHrmRecord(
         phone: parsed.data.phone || null,
         department_id: parsed.data.department_id || null,
         designation_id: parsed.data.designation_id || null,
-        profile_id: parsed.data.profile_id || null,
         hire_date: parsed.data.hire_date || null,
       };
       break;
@@ -138,16 +137,7 @@ export async function saveHrmRecord(
       if (parsed.data.end_date < parsed.data.start_date) {
         return { error: "Leave end date cannot be before its start date." };
       }
-      const { data: employee, error } = await context.supabase
-        .from("employees")
-        .select("id")
-        .eq("organization_id", context.organizationId)
-        .eq("profile_id", context.user.id)
-        .maybeSingle();
-      if (error || !employee) {
-        return { error: "Your SHL account is not linked to an HRM employee record yet." };
-      }
-      data = { ...parsed.data, employee_id: employee.id, status: "pending" };
+      data = { ...parsed.data, status: "pending" };
       break;
     }
     case "holidays": {
@@ -169,8 +159,6 @@ export async function saveHrmRecord(
   const payload = {
     ...data,
     organization_id: context.organizationId,
-    ...(moduleKey === "employees" && !recordId ? { created_by: context.user.id } : {}),
-    ...(moduleKey === "attendance" && !recordId ? { recorded_by: context.user.id } : {}),
   };
 
   const result = recordId
@@ -250,14 +238,21 @@ export async function reviewHrmLeave(
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
 
-  const { error } = await context.supabase.rpc("review_hrm_leave_request", {
-    target_leave_id: parsed.data.leave_id,
-    decision: parsed.data.decision,
-    manager_note: parsed.data.note || null,
-  });
-  if (error) {
-    console.error("Could not review HRM leave:", error.message);
-    return { error: "Leave request was not updated. It may already be reviewed or you may lack manager access." };
+  const { data, error } = await context.supabase
+    .from("leave_requests")
+    .update({
+      status: parsed.data.decision,
+      review_note: parsed.data.note || null,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", parsed.data.leave_id)
+    .eq("organization_id", context.organizationId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+  if (error || !data) {
+    console.error("Could not review HRM leave:", error?.message ?? "Leave request is not pending.");
+    return { error: "Leave request was not updated. It may already be reviewed." };
   }
   revalidatePath("/leaves");
   revalidatePath("/dashboard");

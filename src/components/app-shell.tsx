@@ -3,7 +3,6 @@ import {
   CalendarDays,
   ClipboardCheck,
   LayoutDashboard,
-  LogOut,
   Settings,
   UsersRound,
   BriefcaseBusiness,
@@ -11,7 +10,6 @@ import {
   Tags,
   UserRoundCheck,
 } from "lucide-react";
-import { signOut } from "@/app/actions";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -26,16 +24,10 @@ const navigation = [
 
 export function AppShell({
   children,
-  email,
-  fullName,
   organization,
-  role,
 }: {
   children: React.ReactNode;
-  email: string;
-  fullName: string | null;
   organization: string;
-  role: string;
 }) {
   const gatewayOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN?.replace(/\/+$/, "");
   const gatewayEnabled =
@@ -50,15 +42,6 @@ export function AppShell({
             <p className="text-sm font-semibold tracking-wide">SHL Management</p>
             <p className="max-w-40 truncate text-xs text-[#858a97]">HRM / {organization}</p>
           </div>
-          <div className="ml-auto min-w-0 text-right md:hidden">
-            <p className="max-w-36 truncate text-xs font-medium">{fullName || email}</p>
-            <p className="mt-0.5 text-[10px] capitalize text-[#858a97]">{role}</p>
-          </div>
-          <form action={signOut} className="md:hidden">
-            <button aria-label="Sign out" className="rounded-md p-2 text-[#737987] hover:bg-red-50 hover:text-red-700" type="submit">
-              <LogOut size={17} />
-            </button>
-          </form>
         </div>
         {gatewayEnabled && (
           <div className="grid grid-cols-2 gap-1 px-3 pb-3">
@@ -82,14 +65,10 @@ export function AppShell({
             </Link>
           ))}
         </nav>
-        <div className="hidden border-t border-[#eceef2] p-4 md:block">
-          <p className="truncate text-sm font-medium">{fullName || email}</p>
-          <p className="mt-1 text-xs capitalize text-[#858a97]">{role}</p>
-          <form action={signOut}>
-            <button className="mt-3 flex items-center gap-2 text-xs font-medium text-[#737987] hover:text-[#c2413b]" type="submit">
-              <LogOut size={15} /> Sign out
-            </button>
-          </form>
+        <div className="border-t border-[#eceef2] p-4">
+          <p className="text-[11px] leading-5 text-amber-900">
+            Public access is enabled. Anyone who can reach this site may view and change HRM records.
+          </p>
         </div>
       </aside>
       <div className="min-w-0 flex-1 md:ml-64">{children}</div>

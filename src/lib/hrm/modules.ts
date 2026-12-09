@@ -40,7 +40,6 @@ export const moduleDefinitions: Record<ModuleKey, ModuleDefinition> = {
       { name: "phone", label: "Phone" },
       { name: "department_id", label: "Department", kind: "select", optionsKey: "departments" },
       { name: "designation_id", label: "Designation", kind: "select", optionsKey: "designations" },
-      { name: "profile_id", label: "Link SHL account", kind: "select", optionsKey: "profiles" },
       { name: "hire_date", label: "Hire date", kind: "date" },
       {
         name: "employment_type",
@@ -141,9 +140,10 @@ export const moduleDefinitions: Record<ModuleKey, ModuleDefinition> = {
   },
   leaves: {
     title: "Leave management",
-    description: "Apply for leave and review requests within your organization.",
+    description: "Create leave requests for employees and review their status.",
     table: "leave_requests",
     fields: [
+      { name: "employee_id", label: "Employee", kind: "select", optionsKey: "employees", required: true },
       {
         name: "leave_type",
         label: "Leave type",

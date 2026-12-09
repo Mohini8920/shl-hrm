@@ -25,15 +25,11 @@ export async function saveHrmSettings(
 
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
-  if (context.profile.role !== "admin" && context.profile.role !== "manager") {
-    return { error: "Only HRM managers and admins can update these settings." };
-  }
 
   const { error } = await context.supabase.from("hrm_settings").upsert(
     {
       organization_id: context.organizationId,
       ...parsed.data,
-      updated_by: context.user.id,
     },
     { onConflict: "organization_id" },
   );

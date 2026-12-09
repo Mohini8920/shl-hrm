@@ -19,7 +19,7 @@ export default async function HrmModulePage({
     return <ModuleMessage title="HRM access unavailable" message={context.error} />;
   }
 
-  const canManage = context.profile.role === "admin" || context.profile.role === "manager";
+  const canManage = true;
   const definition = moduleDefinitions[module];
   const sortField = module === "holidays" ? "holiday_date" : module === "attendance" ? "work_date" : "created_at";
   const { data, error } = await context.supabase
@@ -35,7 +35,7 @@ export default async function HrmModulePage({
     return (
       <ModuleMessage
         title={missingTables ? "HRM database setup required" : "Could not load HRM records"}
-        message={missingTables ? "Apply the HRM foundation migration in this repository to the existing Supabase project." : "Check your organization membership, RLS policies, and Supabase connection."}
+        message={missingTables ? "Apply the HRM foundation and public-access migrations to the existing Supabase project." : "Check the public HRM RLS policies and Supabase connection."}
       />
     );
   }
@@ -45,13 +45,12 @@ export default async function HrmModulePage({
   const relatedErrors: string[] = [];
 
   if (canManage) {
-    const [departments, designations, employees, profiles] = await Promise.all([
+    const [departments, designations, employees] = await Promise.all([
       context.supabase.from("departments").select("id,name").eq("organization_id", context.organizationId).order("name"),
       context.supabase.from("designations").select("id,title").eq("organization_id", context.organizationId).order("title"),
       context.supabase.from("employees").select("id,first_name,last_name,employee_code").eq("organization_id", context.organizationId).order("last_name"),
-      context.supabase.from("profiles").select("id,full_name").eq("organization_id", context.organizationId).order("full_name"),
     ]);
-    for (const result of [departments, designations, employees, profiles]) {
+    for (const result of [departments, designations, employees]) {
       if (result.error) relatedErrors.push(result.error.message);
     }
     options.departments = (departments.data ?? []).map((item) => ({ value: item.id, label: item.name }));
@@ -59,10 +58,6 @@ export default async function HrmModulePage({
     options.employees = (employees.data ?? []).map((item) => ({
       value: item.id,
       label: `${item.first_name} ${item.last_name} · ${item.employee_code}`,
-    }));
-    options.profiles = (profiles.data ?? []).map((item) => ({
-      value: item.id,
-      label: item.full_name || "Unnamed SHL account",
     }));
   }
 
