@@ -17,8 +17,11 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
+export type TaskMode = "demo" | "database";
+
 export interface Task {
   id: string;
+  employeeId?: string;
   title: string;
   description: string;
   assignedTo: string;
@@ -28,9 +31,14 @@ export interface Task {
   startDate: string;
   dueDate: string;
   createdAt: string;
+  completedAt?: string | null;
+  updatedAt?: string;
 }
 
-export type TaskInput = Omit<Task, "id" | "createdAt">;
+export type TaskInput = Omit<
+  Task,
+  "id" | "createdAt" | "completedAt" | "updatedAt"
+>;
 
 export const DEMO_EMPLOYEES = [
   "Demo Employee 01",
