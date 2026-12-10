@@ -3,6 +3,7 @@ import { LogOut } from "lucide-react";
 import {
   CalendarDays,
   ClipboardCheck,
+  FileText,
   LayoutDashboard,
   Settings,
   UsersRound,
@@ -18,6 +19,7 @@ import { logoutAction } from "@/app/login/actions";
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/employees", label: "Employees", icon: UsersRound },
+  { href: "/documents", label: "Documents", icon: FileText },
   { href: "/departments", label: "Departments", icon: BriefcaseBusiness },
   { href: "/designations", label: "Designations", icon: Tags },
   { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
