@@ -9,6 +9,7 @@ import {
   ContactRound,
   Tags,
   UserRoundCheck,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 const navigation = [
@@ -20,6 +21,11 @@ const navigation = [
   { href: "/leaves", label: "Leave management", icon: CalendarDays },
   { href: "/holidays", label: "Holiday calendar", icon: UserRoundCheck },
   { href: "/tasks", label: "Task management", icon: ClipboardCheck },
+    {
+    href: "/performance",
+    label: "Performance management",
+    icon: ChartNoAxesCombined,
+  },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
