@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Activity, CalendarCheck, CalendarClock, UsersRound } from "lucide-react";
+import { Activity, CalendarCheck, CalendarClock, LogOut, UsersRound } from "lucide-react";
 import { getHrmContext } from "@/lib/hrm/context";
+import { logoutAction } from "@/app/login/actions";
 
 export const metadata: Metadata = { title: "Dashboard" };
+export const instant = false;
 
 export default async function DashboardPage() {
   await connection();
@@ -63,9 +65,21 @@ export default async function DashboardPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9">
       <p className="text-xs font-medium text-[#828795]">HRM / Overview</p>
-      <header className="mt-2">
-        <h1 className="text-[26px] font-semibold tracking-[-0.04em]">Dashboard</h1>
-        <p className="mt-1 text-sm text-[#7b808d]">Live workforce overview from your SHL organization.</p>
+      <header className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.04em]">Dashboard</h1>
+          <p className="mt-1 text-sm text-[#7b808d]">Live workforce overview from your SHL organization.</p>
+        </div>
+
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e8eaf0] bg-white px-4 text-xs font-semibold text-[#252833] shadow-2xs transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+          >
+            <LogOut size={14} />
+            Logout
+          </button>
+        </form>
       </header>
       <section aria-label="HRM metrics" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {metrics.map(({ label, value, icon: Icon, tone }) => (
