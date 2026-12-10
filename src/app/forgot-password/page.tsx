@@ -13,8 +13,8 @@ export default async function ForgotPasswordPage({
   return (
     <AuthLayout
       eyebrow="Account recovery"
-      title="Reset your password."
-      description="Enter the work email connected to your SHL account. We’ll send a secure link if an account is found."
+      title="Reset your password"
+      description="Enter the work email associated with your SHL account. If it matches, we’ll send a reset link."
       notice={
         params.expired === "1"
           ? {

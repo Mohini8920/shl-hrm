@@ -12,8 +12,8 @@ export default async function ResetPasswordPage() {
   return (
     <AuthLayout
       eyebrow="Account recovery"
-      title="Choose a new password."
-      description="Use at least 8 characters. Your new password is handled securely by SHL’s authentication provider."
+      title="Create a new password"
+      description="Choose a new password with at least 8 characters."
     >
       <ResetPasswordForm />
     </AuthLayout>

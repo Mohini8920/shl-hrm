@@ -11,9 +11,9 @@ export default async function LoginPage() {
 
   return (
     <AuthLayout
-      eyebrow="SHL Human Resources"
-      title="Welcome back."
-      description="Sign in to continue to your people operations workspace."
+      eyebrow="SHL HRM"
+      title="Sign in"
+      description="Use your SHL account to continue."
     >
       <LoginForm />
     </AuthLayout>
