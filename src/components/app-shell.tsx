@@ -67,7 +67,7 @@ export function AppShell({
         </nav>
         <div className="border-t border-[#eceef2] p-4">
           <p className="text-[11px] leading-5 text-amber-900">
-            Public access is enabled. Anyone who can reach this site may view and change HRM records.
+            Access is verified through your SHL account and organization membership.
           </p>
         </div>
       </aside>

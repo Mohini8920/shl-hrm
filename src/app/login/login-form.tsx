@@ -1,230 +1,133 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import {
-  AlertCircle,
-  ArrowRight,
-  Briefcase,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  ShieldCheck,
-  UserCheck,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, Mail, LockKeyhole } from "lucide-react";
+import Link from "next/link";
 import { loginAction } from "./actions";
-import type { UserRole } from "@/lib/auth";
-
-const ROLES: {
-  value: UserRole;
-  label: string;
-  description: string;
-  placeholder: string;
-  icon: typeof Briefcase;
-  badgeBg: string;
-  badgeText: string;
-  accentBg: string;
-  accentHover: string;
-  accentShadow: string;
-  accentRing: string;
-  accentBorder: string;
-}[] = [
-  {
-    value: "employee",
-    label: "Employee",
-    description: "Access attendance, leave balance, holidays, and personal records.",
-    placeholder: "emp01@shl.com",
-    icon: Briefcase,
-    badgeBg: "bg-[#f0efff]",
-    badgeText: "text-[#514ed5]",
-    accentBg: "bg-[#514ed5]",
-    accentHover: "hover:bg-[#4340be]",
-    accentShadow: "shadow-[#514ed5]/25",
-    accentRing: "focus:ring-[#514ed5]/15",
-    accentBorder: "focus:border-[#514ed5]",
-  },
-  {
-    value: "hr",
-    label: "HR",
-    description: "Manage employee directory, leave approvals, and portal credentials.",
-    placeholder: "hr@shl.com",
-    icon: Users,
-    badgeBg: "bg-[#eaf7f0]",
-    badgeText: "text-[#27875c]",
-    accentBg: "bg-[#27875c]",
-    accentHover: "hover:bg-[#1f6e4b]",
-    accentShadow: "shadow-[#27875c]/25",
-    accentRing: "focus:ring-[#27875c]/15",
-    accentBorder: "focus:border-[#27875c]",
-  },
-  {
-    value: "admin",
-    label: "Admin",
-    description: "Full organization oversight, system settings, and workforce analytics.",
-    placeholder: "admin@shl.com",
-    icon: ShieldCheck,
-    badgeBg: "bg-[#edf5ff]",
-    badgeText: "text-[#3976c5]",
-    accentBg: "bg-[#3976c5]",
-    accentHover: "hover:bg-[#2e61a4]",
-    accentShadow: "shadow-[#3976c5]/25",
-    accentRing: "focus:ring-[#3976c5]/15",
-    accentBorder: "focus:border-[#3976c5]",
-  },
-];
 
 export function LoginForm() {
-  const [role, setRole] = useState<UserRole>("employee");
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(loginAction, null);
 
-  const selectedRole = ROLES.find((r) => r.value === role) ?? ROLES[0];
-
   return (
-    <form action={formAction} className="mt-6 space-y-5">
-      {/* Touch-Safe Role Selector */}
-      <div>
-        <div className="flex items-center justify-between">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#747a87]">
-            Select Portal Role
-          </label>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors duration-200 ${selectedRole.badgeBg} ${selectedRole.badgeText}`}
-          >
-            {selectedRole.label} Access
-          </span>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Select Portal Role"
-          className="mt-2 grid grid-cols-3 gap-1.5 rounded-xl border border-[#e7e8ee] bg-[#f7f8fa] p-1.5"
-        >
-          {ROLES.map((item) => {
-            const Icon = item.icon;
-            const active = role === item.value;
-            return (
-              <button
-                key={item.value}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setRole(item.value)}
-                className={`flex min-h-13 cursor-pointer touch-manipulation select-none flex-col items-center justify-center gap-1 rounded-lg py-2.5 text-xs font-semibold transition-all duration-200 ${
-                  active
-                    ? `${item.accentBg} text-white shadow-sm`
-                    : "text-[#646a78] active:bg-white"
-                }`}
-              >
-                <Icon
-                  size={15}
-                  className={`pointer-events-none transition-transform duration-200 ${
-                    active ? "scale-110 text-white" : "text-[#828795]"
-                  }`}
-                />
-                <span className="pointer-events-none">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="mt-2 min-h-8 text-xs leading-relaxed text-[#747a87]">
-          {selectedRole.description}
-        </p>
-        <input type="hidden" name="role" value={role} />
-      </div>
-
-      {/* ID / Email Input */}
-      <div>
+    <form action={formAction} className="mt-8 space-y-5" aria-busy={isPending}>
+      <div className="space-y-2">
         <label
-          htmlFor="id"
-          className="block text-xs font-semibold text-[#252833]"
+          htmlFor="email"
+          className="block text-[13px] font-semibold text-[#20211f]"
         >
-          {role.toUpperCase()} ID
+          Work email
         </label>
-        <div className="relative mt-1.5">
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#858a97]">
-            <UserCheck size={16} />
-          </span>
+        <div className="auth-input-wrap group relative">
+          <Mail
+            aria-hidden="true"
+            size={17}
+            strokeWidth={1.7}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b8982] transition-colors group-focus-within:text-[#9b7e42]"
+          />
           <input
-            id="id"
-            name="id"
-            type="text"
-            required
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
             autoCapitalize="none"
             autoCorrect="off"
-            autoComplete="username"
-            placeholder={selectedRole.placeholder}
-            className={`h-11 w-full rounded-xl border border-[#e7e8ee] bg-white/85 pl-10 pr-3.5 text-base text-[#252833] placeholder:text-[#9ca1ae] transition focus:bg-white focus:outline-none focus:ring-3 sm:text-sm ${selectedRole.accentBorder} ${selectedRole.accentRing}`}
+            spellCheck={false}
+            required
+            maxLength={254}
+            disabled={isPending}
+            placeholder="you@socialhouselearning.com"
+            className="h-[54px] w-full rounded-xl border border-[#dedbd2] bg-white pl-12 pr-4 text-[15px] text-[#20211f] outline-none transition placeholder:text-[#aaa79f] hover:border-[#c5bfae] focus:border-[#a58a50] focus:ring-4 focus:ring-[#b79a5e]/15 disabled:cursor-wait disabled:opacity-65"
           />
         </div>
       </div>
 
-      {/* Password Input with Show/Hide Toggle */}
-      <div>
-        <label
-          htmlFor="password"
-          className="block text-xs font-semibold text-[#252833]"
-        >
-          Password
-        </label>
-        <div className="relative mt-1.5">
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#858a97]">
-            <Lock size={16} />
-          </span>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <label
+            htmlFor="password"
+            className="block text-[13px] font-semibold text-[#20211f]"
+          >
+            Password
+          </label>
+          <Link
+            href="/forgot-password"
+            className="rounded-sm text-xs font-semibold text-[#8c7138] underline-offset-4 transition hover:text-[#5e4b25] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a58a50]"
+          >
+            Forgot password?
+          </Link>
+        </div>
+        <div className="auth-input-wrap group relative">
+          <LockKeyhole
+            aria-hidden="true"
+            size={17}
+            strokeWidth={1.7}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8b8982] transition-colors group-focus-within:text-[#9b7e42]"
+          />
           <input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
-            required
             autoComplete="current-password"
+            required
+            maxLength={1024}
+            disabled={isPending}
             placeholder="Enter your password"
-            className={`h-11 w-full rounded-xl border border-[#e7e8ee] bg-white/85 pl-10 pr-11 text-base text-[#252833] placeholder:text-[#9ca1ae] transition focus:bg-white focus:outline-none focus:ring-3 sm:text-sm ${selectedRole.accentBorder} ${selectedRole.accentRing}`}
+            className="h-[54px] w-full rounded-xl border border-[#dedbd2] bg-white pl-12 pr-12 text-[15px] text-[#20211f] outline-none transition placeholder:text-[#aaa79f] hover:border-[#c5bfae] focus:border-[#a58a50] focus:ring-4 focus:ring-[#b79a5e]/15 disabled:cursor-wait disabled:opacity-65"
           />
           <button
             type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
+            onClick={() => setShowPassword((visible) => !visible)}
+            disabled={isPending}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute inset-y-0 right-0 flex w-11 cursor-pointer touch-manipulation items-center justify-center text-[#858a97] transition active:text-[#252833]"
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-1.5 inline-flex w-10 items-center justify-center rounded-lg text-[#77766f] transition hover:bg-[#f4f1ea] hover:text-[#34332e] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#a58a50] disabled:cursor-wait"
           >
-            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            {showPassword ? (
+              <EyeOff aria-hidden="true" size={17} strokeWidth={1.7} />
+            ) : (
+              <Eye aria-hidden="true" size={17} strokeWidth={1.7} />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Error Alert */}
       {state?.error && (
         <div
+          id="login-error"
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/95 px-3.5 py-3 text-xs font-medium text-red-900"
+          aria-live="assertive"
+          className="auth-message-enter rounded-xl border border-[#e5c9c4] bg-[#fff8f6] px-4 py-3 text-[13px] leading-5 text-[#87463c]"
         >
-          <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
-          <span>{state.error}</span>
+          {state.error}
         </div>
       )}
 
-      {/* Submit Button */}
       <button
         type="submit"
         disabled={isPending}
-        className={`group flex h-11 w-full cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white shadow-sm transition-all duration-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 ${selectedRole.accentBg} ${selectedRole.accentHover} ${selectedRole.accentShadow}`}
+        className="group flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#c2a86d] px-5 text-[14px] font-semibold text-[#171711] shadow-[0_7px_18px_rgba(111,87,36,0.12)] transition duration-200 hover:bg-[#cfb77f] hover:shadow-[0_10px_24px_rgba(111,87,36,0.18)] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8e7135] disabled:cursor-wait disabled:opacity-70 disabled:hover:shadow-[0_7px_18px_rgba(111,87,36,0.12)]"
       >
         {isPending ? (
           <>
-            <Loader2 size={16} className="animate-spin" />
-            <span>Signing in...</span>
+            <LoaderCircle aria-hidden="true" size={17} className="animate-spin" />
+            <span>Signing in</span>
           </>
         ) : (
           <>
-            <span>Continue as {selectedRole.label}</span>
+            <span>Sign in to SHL HRM</span>
             <ArrowRight
-              size={16}
-              className="transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+              size={17}
+              className="transition-transform duration-200 group-hover:translate-x-1"
             />
           </>
         )}
       </button>
+
+      <p className="pt-1 text-center text-xs leading-5 text-[#77766f]">
+        Your account must be connected to the SHL HRM workspace.
+      </p>
     </form>
   );
 }

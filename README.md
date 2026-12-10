@@ -7,15 +7,15 @@ repository is separate from the SHL CRM and gateway repositories.
 
 - Next.js App Router, TypeScript, Tailwind CSS, and the shared SHL Supabase
   project.
-- No HRM sign-in screen or route protection. HRM uses the public Supabase
-  anon/publishable key and does not create duplicate identity or organization
-  tables.
+- Email/password sign-in uses Supabase Auth and its server-managed session
+  cookies. HRM verifies the Supabase user and existing organization profile;
+  it does not create duplicate identity or organization tables.
 - Reuses the existing `public.organizations` table to resolve the single
   `Social House Learning` organization; the `public.profiles` table and CRM
   schema are not modified.
 - HRM-only `employees`, `departments`, `designations`, `attendance`,
-  `leave_requests`, and `holidays` tables use organization-scoped RLS; settings
-  are stored separately in `hrm_settings`.
+  `leave_requests`, `holidays`, and settings use authenticated organization
+  membership policies; manager-only changes remain role-scoped.
 - Dashboard metrics are queried from Supabase; empty tables show zero and
   appropriate empty states.
 
@@ -29,8 +29,11 @@ repository is separate from the SHL CRM and gateway repositories.
    - `supabase/migrations/20261209153000_create_hrm_foundation.sql` expects the
      existing `public.organizations` and `public.profiles` tables.
    - `supabase/migrations/20261209180000_enable_public_hrm_access.sql` enables
-     anonymous HRM CRUD, without creating organization/profile records or
-     modifying CRM schema, tables, policies, functions, or triggers.
+     temporary anonymous HRM CRUD for the existing single SHL organization.
+   - `supabase/migrations/20261210120000_require_authenticated_hrm_access.sql`
+     removes anonymous access and restores authenticated organization and
+     manager policies. Apply this immediately after the public-access
+     migration; the database remains public until this final migration runs.
 
    Do not rerun CRM migrations.
 3. Confirm exactly one organization named `Social House Learning` exists.
@@ -44,7 +47,15 @@ repository is separate from the SHL CRM and gateway repositories.
    ```
 
    Open `http://localhost:3000`. If the development port is occupied, Next.js
-   prints the port it selected. `/login` redirects to the HRM dashboard.
+   prints the port it selected. `/login` opens the SHL sign-in page; signed-in
+   users with an HRM profile continue to the dashboard.
+
+5. Create or enable email/password accounts in the existing Supabase Auth
+   project and ensure each HRM user has a matching `public.profiles` row in the
+   Social House Learning organization. For password recovery, set
+   `NEXT_PUBLIC_APP_ORIGIN` to the app origin and add
+   `<app-origin><base-path>/auth/callback` to Supabase Auth's allowed redirect
+   URLs. For local development, allow `http://localhost:3000/auth/callback`.
 
 ## Modules
 
@@ -61,14 +72,15 @@ repository is separate from the SHL CRM and gateway repositories.
 The app does not create seed records. Add real departments, designations, and
 employees before using attendance and leave features.
 
-## Public data access
+## HRM data access
 
-The public-access migration grants anonymous read/write access to HRM records
-for the single `Social House Learning` organization. RLS remains enabled and
-rejects other organization IDs, but anyone who can reach the HRM site can view,
-create, update, and delete SHL HRM records, including employee personal data.
-Use this mode only with the explicit understanding that HRM data is public.
-CRM and shared organization/profile tables are not granted public access.
+The earlier public-access migration opens anonymous CRUD for HRM records. The
+authenticated-access migration closes that access and restores the existing
+organization membership and manager policies. Apply all three migrations
+before deploying this branch. Until the final migration is applied, anyone who
+can reach the Supabase API can view and change SHL HRM records, including
+employee personal data. CRM and shared organization/profile tables are not
+modified by these migrations.
 
 ## Vercel and future gateway
 
