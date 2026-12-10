@@ -19,6 +19,7 @@ const navigation = [
   { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
   { href: "/leaves", label: "Leave management", icon: CalendarDays },
   { href: "/holidays", label: "Holiday calendar", icon: UserRoundCheck },
+  { href: "/tasks", label: "Task management", icon: ClipboardCheck },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
