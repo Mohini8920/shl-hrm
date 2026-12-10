@@ -1,7 +1,12 @@
 import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
 
 export const instant = false;
 
-export default function HomePage(): never {
+export default async function HomePage(): Promise<never> {
+  const session = await getSession();
+  if (!session) {
+    redirect("/login");
+  }
   redirect("/dashboard");
 }

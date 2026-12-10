@@ -1,0 +1,12 @@
+[
+  {
+    "id": "emp01@shl.com",
+    "name": "Aarav Sharma",
+    "password": "Pass01!"
+  },
+  {
+    "id": "emp02@shl.com",
+    "name": "Priya Nair",
+    "password": "Pass02!"
+  }
+]
