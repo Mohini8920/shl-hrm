@@ -1,24 +1,21 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { getHrmContext } from "@/lib/hrm/context";
-import { getSession } from "@/lib/auth";
 
 export const instant = false;
 
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
-  const session = await getSession();
-  if (!session) {
-    redirect("/login");
-  }
-
+  await connection();
   const context = await getHrmContext();
   if (!context.ok) {
+    if (context.reason === "unauthenticated") redirect("/login");
     return <AccessMessage title="HRM workspace unavailable" message={context.error} />;
   }
 
   return (
-    <AppShell organization={context.organizationName}>
+    <AppShell canManage={context.canManage} organization={context.organizationName}>
       {children}
     </AppShell>
   );

@@ -19,7 +19,7 @@ export default async function HrmModulePage({
     return <ModuleMessage title="HRM access unavailable" message={context.error} />;
   }
 
-  const canManage = true;
+  const canManage = context.canManage;
   const definition = moduleDefinitions[module];
   const sortField = module === "holidays" ? "holiday_date" : module === "attendance" ? "work_date" : "created_at";
   const { data, error } = await context.supabase
@@ -35,7 +35,7 @@ export default async function HrmModulePage({
     return (
       <ModuleMessage
         title={missingTables ? "HRM database setup required" : "Could not load HRM records"}
-        message={missingTables ? "Apply the HRM foundation and public-access migrations to the existing Supabase project." : "Check the public HRM RLS policies and Supabase connection."}
+        message={missingTables ? "Apply the HRM foundation and authentication migrations to the isolated Supabase project." : "Check the authenticated HRM RLS policies and Supabase connection."}
       />
     );
   }
@@ -44,7 +44,7 @@ export default async function HrmModulePage({
   const options: Record<string, SelectOption[]> = {};
   const relatedErrors: string[] = [];
 
-  if (canManage) {
+  if (canManage && module !== "leaves") {
     const [departments, designations, employees] = await Promise.all([
       context.supabase.from("departments").select("id,name").eq("organization_id", context.organizationId).order("name"),
       context.supabase.from("designations").select("id,title").eq("organization_id", context.organizationId).order("title"),
@@ -59,6 +59,27 @@ export default async function HrmModulePage({
       value: item.id,
       label: `${item.first_name} ${item.last_name} · ${item.employee_code}`,
     }));
+  }
+
+  let canRequestLeave = false;
+  if (module === "leaves") {
+    const { data: employee, error: employeeError } = await context.supabase
+      .from("employees")
+      .select("id,first_name,last_name,employee_code")
+      .eq("organization_id", context.organizationId)
+      .eq("profile_id", context.user.id)
+      .maybeSingle();
+    if (employeeError) {
+      console.error("Could not load the signed-in employee record:", employeeError.message);
+      return <ModuleMessage title="Leave request unavailable" message="Your employee profile could not be loaded." />;
+    }
+    if (employee) {
+      options.employees = [{
+        value: employee.id,
+        label: `${employee.first_name} ${employee.last_name} · ${employee.employee_code}`,
+      }];
+      canRequestLeave = true;
+    }
   }
 
   if (relatedErrors.length) {
@@ -113,6 +134,7 @@ export default async function HrmModulePage({
       module={module}
       options={options}
       records={records}
+      canRequestLeave={canRequestLeave}
     />
   );
 }

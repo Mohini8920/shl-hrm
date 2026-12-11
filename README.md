@@ -3,85 +3,91 @@
 The Human Resource Management application for Social House Learning. This
 repository is separate from the SHL CRM and gateway repositories.
 
-## Foundation
+## Authentication and authorization
 
-- Next.js App Router, TypeScript, Tailwind CSS, and the shared SHL Supabase
-  project.
-- No HRM sign-in screen or route protection. HRM uses the public Supabase
-  anon/publishable key and does not create duplicate identity or organization
-  tables.
-- Reuses the existing `public.organizations` table to resolve the single
-  `Social House Learning` organization; the `public.profiles` table and CRM
-  schema are not modified.
-- HRM-only `employees`, `departments`, `designations`, `attendance`,
-  `leave_requests`, and `holidays` tables use organization-scoped RLS; settings
-  are stored separately in `hrm_settings`.
-- Dashboard metrics are queried from Supabase; empty tables show zero and
-  appropriate empty states.
+- User identity comes from the existing Supabase Auth service. The application
+  validates the Auth user on the server and reads only that user's profile
+  through `get_my_hrm_profile()`.
+- The login portal choice is not an authorization source. Admin, Manager, and
+  Employee access is derived from the trusted `profiles.role` value and
+  enforced again by organization-scoped RLS policies.
+- The existing HR portal option provisionally maps to a profile with the
+  existing `manager` role for isolated local development and testing. This
+  grants the same permissions as Manager and requires team approval before
+  production deployment. Do not add a separate `hr` database role without an
+  approved role and RLS design.
+- Sign-in requires the account's real email address. The app does not resolve
+  employee IDs to emails or expose an unauthenticated email lookup.
+- Employees can read their own employee, attendance, and leave records, submit
+  their own leave requests, and view organization-wide non-personal metadata.
+  Admins and managers can manage organization records. Tasks and performance
+  reviews are restricted to admins and managers.
+- Never add a Supabase service-role key to application code or browser
+  configuration. Provision identities through Supabase Auth; do not insert
+  identities directly into `auth.users`.
+
+The legacy `data/employees.json` now retains only identifiers and names for
+manual reconciliation. It is not an authentication source. Earlier commits
+contained plaintext passwords; treat those credentials as exposed and rotate
+them if they are or were active. Removing values from the current tree does not
+remove them from Git history.
 
 ## Local setup
 
-1. Copy `.env.example` to `.env.local` and set
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the
-   existing SHL Supabase project. Do not copy service-role or secret keys into
-   the application.
-2. Apply these migrations in order to the existing SHL Supabase project:
-   - `supabase/migrations/20261209153000_create_hrm_foundation.sql` expects the
-     existing `public.organizations` and `public.profiles` tables.
-   - `supabase/migrations/20261209180000_enable_public_hrm_access.sql` enables
-     anonymous HRM CRUD, without creating organization/profile records or
-     modifying CRM schema, tables, policies, functions, or triggers.
-
-   Do not rerun CRM migrations.
-3. Confirm exactly one organization named `Social House Learning` exists.
-   The public resolver intentionally fails if there are zero or multiple
-   matches.
-4. Install and start the app:
+1. Configure `NEXT_PUBLIC_SUPABASE_URL` and either
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   for the isolated local Supabase stack. Do not use shared or production
+   credentials for local testing.
+2. The HRM foundation migration expects the existing
+   `public.organizations` and `public.profiles` tables. Use the local-only
+   fixture in the isolated test project to provide those tables.
+3. Apply the repository migrations in chronological order only to the
+   isolated local database. The historical
+   `20261209180000_enable_public_hrm_access.sql` migration grants anonymous
+   access; the later `20261211100000_harden_hrm_auth.sql` migration removes
+   that access and restores authenticated, role-based policies. Do not leave
+   the local database between those migrations.
+4. Create fictional local test users through the local Supabase Auth/admin
+   interface, then link their Auth UUIDs to local profiles and employee
+   records. Do not create Auth identities with SQL.
+5. Install dependencies and start the app:
 
    ```sh
-   npm install
+   npm ci
    npm run dev
    ```
 
    Open `http://localhost:3000`. If the development port is occupied, Next.js
-   prints the port it selected. `/login` redirects to the HRM dashboard.
+   prints the port it selected.
+
+No production migration, account provisioning, or deployment is authorized by
+this branch. Before production rollout, obtain team approval for the provisional
+HR-to-Manager mapping, review the security migration with the shared-schema
+owners, and reconcile existing employee accounts to real work emails and
+profiles.
 
 ## Modules
 
-- Dashboard: employee, active employee, department, attendance, and pending
-  leave counts plus actual upcoming holidays and recent leave requests.
-- Employees: create, view, edit, and delete employee records.
-- Departments and designations: organization-scoped CRUD.
-- Attendance: create and manage daily attendance.
-- Leave management: create requests for employees and approve or reject
-  pending requests.
-- Holiday calendar: organization-scoped CRUD.
-- HRM settings: organization timezone, workday hours, and leave-year start.
-
-The app does not create seed records. Add real departments, designations, and
-employees before using attendance and leave features.
-
-## Public data access
-
-The public-access migration grants anonymous read/write access to HRM records
-for the single `Social House Learning` organization. RLS remains enabled and
-rejects other organization IDs, but anyone who can reach the HRM site can view,
-create, update, and delete SHL HRM records, including employee personal data.
-Use this mode only with the explicit understanding that HRM data is public.
-CRM and shared organization/profile tables are not granted public access.
-
-## Vercel and future gateway
-
-Set the two Supabase public environment variables in the HRM Vercel project.
-For future gateway deployment, set `NEXT_PUBLIC_BASE_PATH=/hrm` at build time
-and set `NEXT_PUBLIC_APP_ORIGIN` to the Gateway's canonical HTTPS origin.
-The common CRM/HRM switcher appears in the sidebar when this base path is
-enabled.
+- Dashboard: management metrics for admins/managers and personal attendance
+  and leave counts for employees.
+- Employees: organization-wide management for admins/managers; employees can
+  view only their own linked record.
+- Departments and designations: organization-scoped metadata.
+- Attendance: managers/admins can manage attendance; employees see only their
+  own records.
+- Leave management: employees submit their own requests; managers/admins
+  review requests, with self-review blocked by the database function.
+- Holiday calendar and HRM settings: organization-scoped, with management
+  actions limited to admins/managers.
+- Task Management and Performance Management: manager/admin only, with
+  organization isolation and reviewer ownership enforced by RLS.
 
 ## Checks
 
 ```sh
 npm run lint
+npx next typegen
 npx tsc --noEmit
 npm run build
+git diff --check
 ```

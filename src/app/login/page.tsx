@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { connection } from "next/server";
 import { getSession, getRoleHomePath } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 import { InteractiveBackground } from "./interactive-background";
@@ -7,6 +8,7 @@ import { InteractiveBackground } from "./interactive-background";
 export const instant = false;
 
 export default async function LoginPage() {
+  await connection();
   const session = await getSession();
 
   return (

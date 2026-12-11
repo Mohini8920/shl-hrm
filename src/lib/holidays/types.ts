@@ -67,7 +67,7 @@ export interface LongWeekendItem {
 export type HolidayPermissionMode =
   | "authenticated-admin"
   | "authenticated-employee"
-  | "public-workspace";
+  | "unauthenticated";
 
 export interface HolidayPermissions {
   canManage: boolean;

@@ -14,13 +14,12 @@ import {
   Users,
 } from "lucide-react";
 import { loginAction } from "./actions";
-import type { UserRole } from "@/lib/auth";
+import type { LoginPortal } from "@/lib/auth";
 
 const ROLES: {
-  value: UserRole;
+  value: LoginPortal;
   label: string;
   description: string;
-  placeholder: string;
   icon: typeof Briefcase;
   badgeBg: string;
   badgeText: string;
@@ -34,7 +33,6 @@ const ROLES: {
     value: "employee",
     label: "Employee",
     description: "Access attendance, leave balance, holidays, and personal records.",
-    placeholder: "emp01@shl.com",
     icon: Briefcase,
     badgeBg: "bg-[#f0efff]",
     badgeText: "text-[#514ed5]",
@@ -47,8 +45,7 @@ const ROLES: {
   {
     value: "hr",
     label: "HR",
-    description: "Manage employee directory, leave approvals, and portal credentials.",
-    placeholder: "hr@shl.com",
+    description: "Manage employee records, leave approvals, tasks, and performance.",
     icon: Users,
     badgeBg: "bg-[#eaf7f0]",
     badgeText: "text-[#27875c]",
@@ -62,7 +59,6 @@ const ROLES: {
     value: "admin",
     label: "Admin",
     description: "Full organization oversight, system settings, and workforce analytics.",
-    placeholder: "admin@shl.com",
     icon: ShieldCheck,
     badgeBg: "bg-[#edf5ff]",
     badgeText: "text-[#3976c5]",
@@ -75,7 +71,7 @@ const ROLES: {
 ];
 
 export function LoginForm() {
-  const [role, setRole] = useState<UserRole>("employee");
+  const [role, setRole] = useState<LoginPortal>("employee");
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(loginAction, null);
 
@@ -135,27 +131,27 @@ export function LoginForm() {
         <input type="hidden" name="role" value={role} />
       </div>
 
-      {/* ID / Email Input */}
+      {/* Work email input */}
       <div>
         <label
-          htmlFor="id"
+          htmlFor="email"
           className="block text-xs font-semibold text-[#252833]"
         >
-          {role.toUpperCase()} ID
+          Email address
         </label>
         <div className="relative mt-1.5">
           <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#858a97]">
             <UserCheck size={16} />
           </span>
           <input
-            id="id"
-            name="id"
-            type="text"
+            id="email"
+            name="email"
+            type="email"
             required
             autoCapitalize="none"
             autoCorrect="off"
-            autoComplete="username"
-            placeholder={selectedRole.placeholder}
+            autoComplete="email"
+            placeholder="Enter your work email"
             className={`h-11 w-full rounded-xl border border-[#e7e8ee] bg-white/85 pl-10 pr-3.5 text-base text-[#252833] placeholder:text-[#9ca1ae] transition focus:bg-white focus:outline-none focus:ring-3 sm:text-sm ${selectedRole.accentBorder} ${selectedRole.accentRing}`}
           />
         </div>

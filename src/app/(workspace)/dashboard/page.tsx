@@ -49,18 +49,23 @@ export default async function DashboardPage() {
     return (
       <Message
         title={missing ? "HRM database setup required" : "Dashboard data unavailable"}
-        message={missing ? "Apply the HRM foundation migration in this repository to the existing SHL Supabase project." : "Check the Supabase connection and organization-level RLS policies."}
+        message={missing ? "Apply the HRM foundation and authentication migrations to the isolated Supabase project." : "Check the Supabase connection and organization-level RLS policies."}
       />
     );
   }
 
-  const metrics = [
-    { label: "Employees", value: employees.count ?? 0, icon: UsersRound, tone: "bg-[#f0efff] text-[#514ed5]" },
-    { label: "Active employees", value: activeEmployees.count ?? 0, icon: Activity, tone: "bg-[#eaf7f0] text-[#27875c]" },
-    { label: "Departments", value: departments.count ?? 0, icon: UsersRound, tone: "bg-[#edf5ff] text-[#3976c5]" },
-    { label: "Attendance today", value: todayAttendance.count ?? 0, icon: CalendarCheck, tone: "bg-[#fff5e7] text-[#bd761e]" },
-    { label: "Pending leave requests", value: pendingLeaves.count ?? 0, icon: CalendarClock, tone: "bg-[#fff0ef] text-[#c44740]" },
-  ];
+  const metrics = context.canManage
+    ? [
+        { label: "Employees", value: employees.count ?? 0, icon: UsersRound, tone: "bg-[#f0efff] text-[#514ed5]" },
+        { label: "Active employees", value: activeEmployees.count ?? 0, icon: Activity, tone: "bg-[#eaf7f0] text-[#27875c]" },
+        { label: "Departments", value: departments.count ?? 0, icon: UsersRound, tone: "bg-[#edf5ff] text-[#3976c5]" },
+        { label: "Attendance today", value: todayAttendance.count ?? 0, icon: CalendarCheck, tone: "bg-[#fff5e7] text-[#bd761e]" },
+        { label: "Pending leave requests", value: pendingLeaves.count ?? 0, icon: CalendarClock, tone: "bg-[#fff0ef] text-[#c44740]" },
+      ]
+    : [
+        { label: "My attendance today", value: todayAttendance.count ?? 0, icon: CalendarCheck, tone: "bg-[#fff5e7] text-[#bd761e]" },
+        { label: "My pending leave requests", value: pendingLeaves.count ?? 0, icon: CalendarClock, tone: "bg-[#fff0ef] text-[#c44740]" },
+      ];
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9">
@@ -68,7 +73,9 @@ export default async function DashboardPage() {
       <header className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.04em]">Dashboard</h1>
-          <p className="mt-1 text-sm text-[#7b808d]">Live workforce overview from your SHL organization.</p>
+          <p className="mt-1 text-sm text-[#7b808d]">
+            {context.canManage ? "Live workforce overview from your SHL organization." : "Your personal HRM overview."}
+          </p>
         </div>
 
         <form action={logoutAction}>

@@ -1,178 +1,138 @@
 import { cookies } from "next/headers";
-import crypto from "crypto";
-import { readEmployees } from "@/lib/employee-store";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/server";
 
-export type UserRole = "admin" | "hr" | "employee";
+export type UserRole = "admin" | "manager" | "employee";
+export type LoginPortal = "admin" | "hr" | "employee";
 
 export interface SessionUser {
   id: string;
+  organizationId: string;
+  name: string;
   role: UserRole;
-  name?: string;
 }
 
-const COOKIE_NAME = "shl_hrm_session";
+const LEGACY_SESSION_COOKIE = "shl_hrm_session";
 
-function cleanEnvValue(value: string | undefined): string {
-  if (!value) return "";
-  const trimmed = value.trim();
-  if (
-    trimmed.length >= 2 &&
-    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
-  ) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
+const roleByPortal: Record<LoginPortal, UserRole> = {
+  admin: "admin",
+  hr: "manager",
+  employee: "employee",
+};
+
+function isUserRole(value: unknown): value is UserRole {
+  return value === "admin" || value === "manager" || value === "employee";
 }
 
-function getAuthSecret(): string {
-  return cleanEnvValue(process.env.AUTH_SECRET) || "fallback-dev-secret";
+export function isLoginPortal(value: string): value is LoginPortal {
+  return value === "admin" || value === "hr" || value === "employee";
 }
 
-function sign(payload: string): string {
-  const secret = getAuthSecret();
-  const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
-  return `${Buffer.from(payload).toString("base64url")}.${hmac}`;
-}
-
-function verify(token: string): SessionUser | null {
-  const dotIndex = token.indexOf(".");
-  if (dotIndex <= 0 || dotIndex === token.length - 1) return null;
-
-  const encoded = token.slice(0, dotIndex);
-  const signature = token.slice(dotIndex + 1);
-
-  try {
-    const payload = Buffer.from(encoded, "base64url").toString("utf-8");
-    const expectedSig = crypto
-      .createHmac("sha256", getAuthSecret())
-      .update(payload)
-      .digest("hex");
-
-    const sigBuf = Buffer.from(signature, "utf-8");
-    const expBuf = Buffer.from(expectedSig, "utf-8");
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return null;
+export async function resolveSessionUser(supabase: SupabaseClient) {
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError) {
+    if (authError.name === "AuthSessionMissingError") {
+      return { ok: true as const, user: null };
     }
-
-    return JSON.parse(payload) as SessionUser;
-  } catch {
-    return null;
+    console.error("Could not verify the Supabase Auth user:", authError.message);
+    return { ok: false as const, error: "Unable to verify your sign-in." };
   }
+  if (!authData.user) return { ok: true as const, user: null };
+
+  const { data: profiles, error: profileError } = await supabase.rpc(
+    "get_my_hrm_profile",
+  );
+  if (profileError) {
+    console.error("Could not load the authenticated HRM profile:", profileError.message);
+    return { ok: false as const, error: "Unable to verify your HRM profile." };
+  }
+
+  const profile = Array.isArray(profiles) ? profiles[0] : null;
+  if (
+    !profile ||
+    !isUserRole(profile.role) ||
+    typeof profile.organization_id !== "string" ||
+    typeof profile.full_name !== "string"
+  ) {
+    return { ok: true as const, user: null };
+  }
+
+  return {
+    ok: true as const,
+    user: {
+      id: authData.user.id,
+      organizationId: profile.organization_id,
+      name: profile.full_name,
+      role: profile.role,
+    },
+  };
 }
 
 export async function authenticateUser(
-  role: UserRole,
-  id: string,
+  portal: LoginPortal,
+  email: string,
   password: string,
 ): Promise<SessionUser | null> {
-  const trimmedId = id.trim();
-  const normalizedId = trimmedId.toLowerCase();
-
-  if (role === "admin") {
-    const adminId = cleanEnvValue(process.env.ADMIN_ID);
-    const adminPassword = cleanEnvValue(process.env.ADMIN_PASSWORD);
-    if (
-      adminId &&
-      adminPassword &&
-      normalizedId === adminId.toLowerCase() &&
-      password === adminPassword
-    ) {
-      return { id: adminId, name: "Administrator", role: "admin" };
-    }
-    return null;
+  const supabase = await createClient();
+  if (!supabase) {
+    throw new Error("Supabase Auth is not configured.");
   }
 
-  if (role === "hr") {
-    const hrId = cleanEnvValue(process.env.HR_ID);
-    const hrPassword = cleanEnvValue(process.env.HR_PASSWORD);
-    if (
-      hrId &&
-      hrPassword &&
-      normalizedId === hrId.toLowerCase() &&
-      password === hrPassword
-    ) {
-      return { id: hrId, name: "HR Manager", role: "hr" };
-    }
-    return null;
-  }
-
-  if (role === "employee") {
-    try {
-      const employees = await readEmployees();
-      const matched = employees.find(
-        (emp) =>
-          emp.id.trim().toLowerCase() === normalizedId &&
-          emp.password === password,
-      );
-      if (matched) {
-        return {
-          id: matched.id.trim(),
-          name: matched.name.trim(),
-          role: "employee",
-        };
-      }
-    } catch (error) {
-      console.error("Failed to read employee store during login:", error);
-    }
-
-    // Fallback to single .env EMPLOYEE_ID / EMPLOYEE_PASSWORD if configured
-    const employeeId = cleanEnvValue(process.env.EMPLOYEE_ID);
-    const employeePassword = cleanEnvValue(process.env.EMPLOYEE_PASSWORD);
-    if (
-      employeeId &&
-      employeePassword &&
-      normalizedId === employeeId.toLowerCase() &&
-      password === employeePassword
-    ) {
-      return { id: employeeId, name: "Employee", role: "employee" };
-    }
-  }
-
-  return null;
-}
-
-export async function validateCredentials(
-  role: UserRole,
-  id: string,
-  password: string,
-): Promise<boolean> {
-  const user = await authenticateUser(role, id, password);
-  return user !== null;
-}
-
-export async function createSession(user: SessionUser) {
-  const token = sign(JSON.stringify(user));
-  const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 8, // 8 hours
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
   });
+  if (signInError) {
+    if (signInError.status !== 400 && signInError.status !== 422) {
+      console.error("Supabase Auth sign-in failed:", signInError.message);
+    }
+    return null;
+  }
+
+  const sessionResult = await resolveSessionUser(supabase);
+  if (
+    !sessionResult.ok ||
+    !sessionResult.user ||
+    sessionResult.user.role !== roleByPortal[portal]
+  ) {
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+    if (signOutError) {
+      console.error("Could not clear a rejected Supabase session:", signOutError.message);
+      throw new Error("Could not safely finish the sign-in attempt.");
+    }
+    return null;
+  }
+
+  return sessionResult.user;
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verify(token);
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const result = await resolveSessionUser(supabase);
+  return result.ok ? result.user : null;
 }
 
-export async function destroySession() {
+export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  cookieStore.delete(LEGACY_SESSION_COOKIE);
+
+  const supabase = await createClient();
+  if (!supabase) return;
+
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) {
+    console.error("Supabase Auth sign-out failed:", error.message);
+    throw new Error("Could not safely sign out.");
+  }
 }
 
 export function getRoleHomePath(role: UserRole): string {
-  switch (role) {
-    case "hr":
-      return "/dashboard";
-    case "admin":
-      return "/dashboard";
-    case "employee":
-    default:
-      return "/dashboard";
-  }
+  const paths: Record<UserRole, string> = {
+    admin: "/dashboard",
+    manager: "/dashboard",
+    employee: "/dashboard",
+  };
+  return paths[role];
 }
