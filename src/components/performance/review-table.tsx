@@ -11,7 +11,12 @@ import type {
 } from "@/lib/hrm/performance-types";
 
 interface ReviewTableProps {
-  reviews: PerformanceReview[];
+  reviews: Array<
+    PerformanceReview & {
+      canEdit?: boolean;
+      canDelete?: boolean;
+    }
+  >;
   onView: (review: PerformanceReview) => void;
   onEdit: (review: PerformanceReview) => void;
   onDelete: (review: PerformanceReview) => void;
@@ -138,29 +143,35 @@ export default function ReviewTable({
                         <Eye size={16} />
                       </button>
 
-                      {review.status === "Draft" && (
+                      {review.status === "Draft" &&
+                        (review.canEdit !== false ||
+                          review.canDelete !== false) && (
                         <>
-                          <button
-                            type="button"
-                            title="Edit review"
-                            aria-label={`Edit review for ${review.employeeName}`}
-                            onClick={() => onEdit(review)}
-                            className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
-                          >
-                            <Pencil size={16} />
-                          </button>
+                          {review.canEdit !== false && (
+                            <button
+                              type="button"
+                              title="Edit review"
+                              aria-label={`Edit review for ${review.employeeName}`}
+                              onClick={() => onEdit(review)}
+                              className="rounded-lg bg-blue-50 p-2 text-blue-600 hover:bg-blue-100"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
 
-                          <button
-                            type="button"
-                            title="Delete review"
-                            aria-label={`Delete review for ${review.employeeName}`}
-                            onClick={() => onDelete(review)}
-                            className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {review.canDelete !== false && (
+                            <button
+                              type="button"
+                              title="Delete review"
+                              aria-label={`Delete review for ${review.employeeName}`}
+                              onClick={() => onDelete(review)}
+                              className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </>
-                      )}
+                        )}
                     </div>
                   </td>
                 </tr>

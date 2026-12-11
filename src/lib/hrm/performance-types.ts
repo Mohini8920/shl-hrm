@@ -15,6 +15,7 @@ export interface PerformanceEmployee {
   fullName: string;
   department: string;
   designation: string;
+  status?: "active" | "inactive" | "on_leave" | "terminated";
 }
 
 export interface PerformanceMetrics {

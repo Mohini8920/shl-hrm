@@ -22,6 +22,7 @@ import {
 
 interface ReviewFormProps {
   employees: PerformanceEmployee[];
+  activeEmployeeIds?: string[];
   today: string;
   selectedEmployeeId?: string;
   review?: PerformanceReview;
@@ -32,11 +33,11 @@ interface ReviewFormProps {
 }
 
 const DEFAULT_RATINGS: ReviewRatings = {
-  qualityOfWork: 3,
-  productivity: 3,
-  communication: 3,
-  teamwork: 3,
-  reliability: 3,
+  qualityOfWork: 0,
+  productivity: 0,
+  communication: 0,
+  teamwork: 0,
+  reliability: 0,
 };
 
 const inputClass =
@@ -44,6 +45,7 @@ const inputClass =
 
 export default function ReviewForm({
   employees,
+  activeEmployeeIds,
   today,
   selectedEmployeeId,
   review,
@@ -273,14 +275,21 @@ export default function ReviewForm({
                   Choose an employee
                 </option>
 
-                {employees.map((employee) => (
+                {employees
+                  .filter((employee) =>
+                    activeEmployeeIds
+                      ? activeEmployeeIds.includes(employee.id)
+                      : employee.status === undefined ||
+                        employee.status === "active"
+                  )
+                  .map((employee) => (
                   <option
                     key={employee.id}
                     value={employee.id}
                   >
                     {employee.fullName} — {employee.employeeCode}
                   </option>
-                ))}
+                  ))}
               </select>
             </label>
 
@@ -391,7 +400,11 @@ export default function ReviewForm({
                   aria-live="polite"
                   className="mt-2 text-4xl font-bold text-[#514ed5]"
                 >
-                  {overallRating.toFixed(1)}/5
+                  {Object.values(form.ratings).every(
+                    (rating) => rating >= 1
+                  )
+                    ? `${overallRating.toFixed(1)}/5`
+                    : "Select ratings"}
                 </p>
               </div>
             </div>

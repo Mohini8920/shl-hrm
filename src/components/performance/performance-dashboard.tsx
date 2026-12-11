@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   Plus,
@@ -33,20 +34,59 @@ import {
 import {
   createDemoPerformanceTasks,
 } from "@/lib/hrm/performance-demo";
+import {
+  createPerformanceReview,
+  updatePerformanceReview,
+  deletePerformanceReview,
+  finalizePerformanceReview,
+} from "@/app/(workspace)/performance/actions";
+import type {
+  PerformanceEmployee,
+  PerformanceMode,
+} from "@/lib/hrm/performance-types";
+import type {
+  PerformanceReviewWithPermissions,
+} from "@/lib/hrm/performance-data-types";
+import type { Task } from "@/lib/hrm/task-types";
 
 interface PerformanceDashboardProps {
   today: string;
+  mode: PerformanceMode;
+  initialEmployees?: PerformanceEmployee[];
+  initialTasks?: Task[];
+  initialReviews?: PerformanceReviewWithPermissions[];
+  activeEmployeeIds?: string[];
+  limitation?: string | null;
 }
 
 export default function PerformanceDashboard({
   today,
+  mode,
+  initialEmployees,
+  initialTasks,
+  initialReviews,
+  activeEmployeeIds = [],
+  limitation,
 }: PerformanceDashboardProps) {
-  const employees = DEMO_PERFORMANCE_EMPLOYEES;
+  const router = useRouter();
+  const isDatabaseMode = mode === "database";
 
-  const tasks = createDemoPerformanceTasks(today);
+  const employees =
+    isDatabaseMode
+      ? initialEmployees ?? []
+      : DEMO_PERFORMANCE_EMPLOYEES;
+
+  const tasks =
+    isDatabaseMode
+      ? initialTasks ?? []
+      : createDemoPerformanceTasks(today);
 
   const [reviews, setReviews] =
-    useState<PerformanceReview[]>([]);
+    useState<PerformanceReview[]>(
+      isDatabaseMode
+        ? initialReviews ?? []
+        : []
+    );
 
   const [search, setSearch] = useState("");
 
@@ -142,7 +182,11 @@ export default function PerformanceDashboard({
   }
 
   function editReview(review: PerformanceReview) {
-    if (review.status === "Finalized") return;
+    if (
+      review.status === "Finalized" ||
+      ("canEdit" in review &&
+        review.canEdit === false)
+    ) return;
 
     setEditingReview(review);
     setSelectedEmployeeId(review.employeeId);
@@ -150,7 +194,7 @@ export default function PerformanceDashboard({
     setShowForm(true);
   }
 
-  function saveReview(input: PerformanceReviewInput) {
+  async function saveReview(input: PerformanceReviewInput) {
     const employee = employees.find(
       (item) => item.id === input.employeeId
     );
@@ -162,6 +206,15 @@ export default function PerformanceDashboard({
     if (editingReview?.status === "Finalized") {
       throw new Error(
         "Finalized reviews cannot be edited."
+      );
+    }
+
+    if (
+      isDatabaseMode &&
+      !activeEmployeeIds.includes(input.employeeId)
+    ) {
+      throw new Error(
+        "Select an active employee for this review."
       );
     }
 
@@ -177,6 +230,32 @@ export default function PerformanceDashboard({
       throw new Error(
         "A review already exists for this employee and period."
       );
+    }
+
+    if (isDatabaseMode) {
+      const result =
+        editingReview
+          ? input.status === "Finalized"
+            ? await finalizePerformanceReview(
+                editingReview.id,
+                input,
+                editingReview.updatedAt
+              )
+            : await updatePerformanceReview(
+                editingReview.id,
+                input,
+                editingReview.updatedAt
+              )
+          : await createPerformanceReview(input);
+
+      if (!result.ok) {
+        throw new Error(result.error);
+      }
+
+      setSuccess(result.success);
+      closeForm();
+      router.refresh();
+      return;
     }
 
     const timestamp = new Date().toISOString();
@@ -231,8 +310,12 @@ export default function PerformanceDashboard({
     closeForm();
   }
 
-  function deleteReview(review: PerformanceReview) {
-    if (review.status === "Finalized") return;
+  async function deleteReview(review: PerformanceReview) {
+    if (
+      review.status === "Finalized" ||
+      ("canDelete" in review &&
+        review.canDelete === false)
+    ) return;
 
     const confirmed = window.confirm(
       `Delete the draft review for ${review.employeeName}?`
@@ -240,12 +323,21 @@ export default function PerformanceDashboard({
 
     if (!confirmed) return;
 
-    setReviews((previous) =>
-      previous.filter(
-        (item) => item.id !== review.id
-      )
-    );
+    if (isDatabaseMode) {
+      const result = await deletePerformanceReview(review.id);
+      if (!result.ok) {
+        setSuccess("");
+        window.alert(result.error);
+        return;
+      }
+      setSuccess(result.success);
+      router.refresh();
+      return;
+    }
 
+    setReviews((previous) =>
+      previous.filter((item) => item.id !== review.id)
+    );
     setSuccess("Draft review deleted successfully.");
   }
 
@@ -283,9 +375,16 @@ export default function PerformanceDashboard({
       {/* Demo Warning */}
 
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-        Development preview: fictional employees and tasks.
-        Reviews are temporary and are not saved to Supabase.
+        {isDatabaseMode
+          ? "Live database mode: task metrics are current snapshots and manager reviews are persisted in Supabase."
+          : "Demo mode: fictional employees, tasks and temporary reviews are not saved to Supabase."}
       </div>
+
+      {isDatabaseMode && limitation && (
+        <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          {limitation}
+        </div>
+      )}
 
       {/* Success Message */}
 
@@ -461,6 +560,9 @@ export default function PerformanceDashboard({
       {showForm && (
         <ReviewForm
           employees={employees}
+          activeEmployeeIds={
+            isDatabaseMode ? activeEmployeeIds : undefined
+          }
           today={today}
           selectedEmployeeId={selectedEmployeeId}
           review={editingReview}

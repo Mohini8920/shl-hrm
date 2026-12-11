@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import PerformanceDashboard from
   "@/components/performance/performance-dashboard";
+import { getPerformanceWorkspaceData } from "@/lib/hrm/performance-data";
 
 async function PerformanceContent() {
   await connection();
@@ -18,8 +19,45 @@ async function PerformanceContent() {
     }
   ).format(new Date());
 
+  const databaseEnabled =
+    process.env.HRM_PERFORMANCE_LIVE_ENABLED === "true";
+
+  if (!databaseEnabled) {
+    return (
+      <PerformanceDashboard
+        today={today}
+        mode="demo"
+      />
+    );
+  }
+
+  const workspace = await getPerformanceWorkspaceData();
+
+  if (!workspace.ok) {
+    return (
+      <main className="min-h-screen bg-[#f8f9fc] p-4 md:p-8">
+        <div className="mx-auto mt-16 max-w-lg rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h1 className="text-xl font-bold text-slate-900">
+            Performance Management Unavailable
+          </h1>
+          <p role="alert" className="mt-3 text-sm text-slate-500">
+            {workspace.error}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <PerformanceDashboard today={today} />
+    <PerformanceDashboard
+      today={today}
+      mode="database"
+      initialEmployees={workspace.employees}
+      initialTasks={workspace.tasks}
+      initialReviews={workspace.reviews}
+      activeEmployeeIds={workspace.activeEmployeeIds}
+      limitation={workspace.limitation}
+    />
   );
 }
 
