@@ -7,7 +7,9 @@ export function getSupabaseConfig() {
 
   try {
     const parsedUrl = new URL(url);
-    if (parsedUrl.protocol !== "https:" && parsedUrl.hostname !== "localhost") {
+    const isLocalhost =
+      parsedUrl.hostname === "localhost" || parsedUrl.hostname === "127.0.0.1";
+    if (parsedUrl.protocol !== "https:" && !isLocalhost) {
       return null;
     }
     return { url: parsedUrl.toString().replace(/\/$/, ""), key };

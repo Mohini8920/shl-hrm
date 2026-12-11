@@ -16,7 +16,11 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   }
 
   return (
-    <AppShell organization={context.organizationName} user={context.session}>
+    <AppShell
+      canManage={context.canManage}
+      organization={context.organizationName}
+      user={context.session}
+    >
       {children}
     </AppShell>
   );

@@ -30,8 +30,10 @@ export async function getHrmContext() {
   return {
     ok: true as const,
     supabase,
+    user: session.user,
     session: session.user,
     organizationId: session.user.organizationId,
+    canManage: session.user.role === "admin" || session.user.role === "hr",
     organizationName: "Social House Learning",
   };
 }

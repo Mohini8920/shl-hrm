@@ -78,6 +78,9 @@ export async function saveHrmRecord(
   if (!isModuleKey(moduleKey)) return { error: "Unknown HRM module." };
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage && moduleKey !== "leaves") {
+    return { error: "Only an HRM manager or admin can modify this record." };
+  }
 
   const recordId = value(formData, "record_id");
   if (recordId && !z.string().uuid().safeParse(recordId).success) {
@@ -137,7 +140,24 @@ export async function saveHrmRecord(
       if (parsed.data.end_date < parsed.data.start_date) {
         return { error: "Leave end date cannot be before its start date." };
       }
-      data = { ...parsed.data, status: "pending" };
+      const { data: employee, error: employeeError } = await context.supabase
+        .from("employees")
+        .select("id")
+        .eq("organization_id", context.organizationId)
+        .eq("profile_id", context.user.id)
+        .maybeSingle();
+      if (employeeError) {
+        console.error("Could not resolve leave requester:", employeeError.message);
+        return { error: "Could not verify your employee profile." };
+      }
+      if (!employee) {
+        return { error: "Your employee profile is not linked to this account." };
+      }
+      data = {
+        ...parsed.data,
+        employee_id: employee.id,
+        status: "pending",
+      };
       break;
     }
     case "holidays": {
@@ -195,6 +215,9 @@ export async function deleteHrmRecord(
   }
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can delete this record." };
+  }
 
   const table = {
     employees: "employees",
@@ -237,6 +260,9 @@ export async function reviewHrmLeave(
   if (!parsed.success) return { error: "Check the leave review details." };
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can review leave requests." };
+  }
 
   const { error } = await context.supabase.rpc("review_hrm_leave_request", {
     target_leave_id: parsed.data.leave_id,
@@ -244,7 +270,7 @@ export async function reviewHrmLeave(
     manager_note: parsed.data.note || null,
   });
   if (error) {
-    console.error("Could not review HRM leave:", error?.message ?? "Leave request is not pending.");
+    console.error("Could not review HRM leave:", error.message);
     return { error: "Leave request was not updated. It may already be reviewed." };
   }
   revalidatePath("/leaves");

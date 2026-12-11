@@ -10,13 +10,36 @@ export function SettingsForm({
   hoursPerDay,
   leaveYearStartMonth,
   timezones,
+  canManage,
 }: {
   timezone: string;
   hoursPerDay: number;
   leaveYearStartMonth: number;
   timezones: string[];
+  canManage: boolean;
 }) {
   const [state, action, pending] = useActionState(saveHrmSettings, initialState);
+  if (!canManage) {
+    return (
+      <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs font-medium text-[#858a97]">Organization timezone</dt>
+          <dd className="mt-1 text-[#30333e]">{timezone}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-[#858a97]">Standard hours per workday</dt>
+          <dd className="mt-1 text-[#30333e]">{hoursPerDay}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-[#858a97]">Leave year starts in</dt>
+          <dd className="mt-1 text-[#30333e]">
+            {new Intl.DateTimeFormat("en", { month: "long" }).format(new Date(2024, leaveYearStartMonth - 1, 1))}
+          </dd>
+        </div>
+      </dl>
+    );
+  }
+
   return (
     <form action={action} className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="text-xs font-medium text-[#555b68]">

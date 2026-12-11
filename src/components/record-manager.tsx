@@ -154,6 +154,7 @@ export function RecordManager({
   records,
   options,
   canManage,
+  canRequestLeave,
   migrationError,
 }: {
   module: ModuleKey;
@@ -161,6 +162,7 @@ export function RecordManager({
   records: HrmRow[];
   options: Options;
   canManage: boolean;
+  canRequestLeave: boolean;
   migrationError?: string;
 }) {
   const [search, setSearch] = useState("");
@@ -192,8 +194,8 @@ export function RecordManager({
         </section>
       ) : (
         <>
-          {(canManage || module === "leaves") && (
-            <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0}>
+          {(canManage || (module === "leaves" && canRequestLeave)) && (
+            <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0 && (module !== "leaves" || canRequestLeave)}>
               <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[#30333e]">
                 <Plus size={16} className="text-[#514ed5]" />
                 {module === "leaves" ? "Apply for leave" : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
@@ -202,6 +204,11 @@ export function RecordManager({
                 <RecordForm definition={definition} module={module} options={options} />
               </div>
             </details>
+          )}
+          {module === "leaves" && !canRequestLeave && !canManage && (
+            <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+              Your employee profile is not linked to this account. Contact HR to request leave.
+            </p>
           )}
 
           <section className="mt-5 overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
@@ -217,7 +224,7 @@ export function RecordManager({
                 <p className="text-sm font-medium text-[#555b68]">
                   {records.length ? "No matching records." : module === "leaves" ? "No leave requests found." : `No ${definition.title.toLowerCase()} found.`}
                 </p>
-                {!records.length && (canManage || module === "leaves") && (
+                {!records.length && (canManage || (module === "leaves" && canRequestLeave)) && (
                   <p className="mt-1 text-xs text-[#898e9a]">Use the form above to add the first record.</p>
                 )}
               </div>

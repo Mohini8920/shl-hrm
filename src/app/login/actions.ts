@@ -5,7 +5,6 @@ import {
   authenticateUser,
   destroySession,
   getRoleHomePath,
-  type UserRole,
 } from "@/lib/auth";
 
 export async function loginAction(
@@ -16,15 +15,14 @@ export async function loginAction(
   const id = String(formData.get("id") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if (!["admin", "hr"].includes(roleValue)) {
+  if (roleValue !== "admin" && roleValue !== "hr") {
     return { error: "Please select a valid role." };
   }
   if (!id || id.length > 254 || !password || password.length > 1024) {
     return { error: "Enter your ID and password." };
   }
 
-  const role = roleValue as UserRole;
-  const result = await authenticateUser(role, id, password);
+  const result = await authenticateUser(roleValue, id, password);
   if (!result.user) return { error: result.error ?? "Sign-in failed. Try again." };
   redirect(getRoleHomePath(result.user.role));
 }
