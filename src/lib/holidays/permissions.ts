@@ -1,19 +1,76 @@
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { HolidayPermissions } from "./types";
 
+const PORTAL_SESSION_COOKIE = "shl_hrm_session";
+
+interface PortalSessionPayload {
+  id?: string;
+  role?: string;
+  name?: string;
+}
+
 /**
- * Resolves Holiday Calendar permissions using the existing Supabase auth session
- * and the existing `public.can_manage_hrm` RPC from the HRM foundation migration.
- *
- * - Authenticated user present -> delegates strictly to `can_manage_hrm(organizationId)`.
- *   Only `admin` / `manager` profiles receive write access; employees are read-only.
- * - No authenticated session -> matches the repository's current public-access mode
- *   enabled by `20261209180000_enable_public_hrm_access.sql`.
+ * Safely verifies the signed `shl_hrm_session` cookie created by the SHL HRM
+ * portal login (if present) without importing external auth modules so this
+ * module stays isolated and conflict-free across branches.
+ */
+async function readVerifiedPortalSession(): Promise<PortalSessionPayload | null> {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(PORTAL_SESSION_COOKIE)?.value;
+    if (!token) return null;
+
+    const dotIndex = token.indexOf(".");
+    if (dotIndex <= 0 || dotIndex === token.length - 1) return null;
+
+    const encoded = token.slice(0, dotIndex);
+    const providedSig = token.slice(dotIndex + 1);
+    const payload = Buffer.from(encoded, "base64url").toString("utf-8");
+
+    const secret = process.env.AUTH_SECRET || "fallback-dev-secret";
+    const expectedSig = crypto
+      .createHmac("sha256", secret)
+      .update(payload)
+      .digest("hex");
+
+    const providedBuf = Buffer.from(providedSig, "utf-8");
+    const expectedBuf = Buffer.from(expectedSig, "utf-8");
+    if (
+      providedBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(providedBuf, expectedBuf)
+    ) {
+      return null;
+    }
+
+    const parsed = JSON.parse(payload) as PortalSessionPayload;
+    return typeof parsed?.role === "string" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves Holiday Calendar permissions cleanly across all active SHL HRM modes:
+ * 1. Portal cookie session (`shl_hrm_session`): `admin` / `hr` can manage;
+ *    `employee` is strictly read-only in both UI and Server Actions.
+ * 2. Supabase Auth session: delegates to `public.can_manage_hrm(organizationId)`.
+ * 3. Unauthenticated public-workspace mode (when public HRM access is active).
  */
 export async function getHolidayPermissions(
   supabase: SupabaseClient,
   organizationId: string,
 ): Promise<HolidayPermissions> {
+  const portalSession = await readVerifiedPortalSession();
+  if (portalSession?.role) {
+    const role = portalSession.role.trim().toLowerCase();
+    if (role === "admin" || role === "hr" || role === "manager") {
+      return { canManage: true, mode: "authenticated-admin" };
+    }
+    return { canManage: false, mode: "authenticated-employee" };
+  }
+
   const { data: userData, error: userError } = await supabase.auth.getUser();
 
   if (!userError && userData?.user) {
