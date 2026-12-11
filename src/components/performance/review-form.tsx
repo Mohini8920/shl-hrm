@@ -278,7 +278,8 @@ export default function ReviewForm({
                 {employees
                   .filter((employee) =>
                     activeEmployeeIds
-                      ? activeEmployeeIds.includes(employee.id)
+                      ? activeEmployeeIds.includes(employee.id) ||
+                        employee.id === review?.employeeId
                       : employee.status === undefined ||
                         employee.status === "active"
                   )

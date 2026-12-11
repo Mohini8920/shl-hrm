@@ -10,6 +10,7 @@ import type {
 interface EmployeeScorecardProps {
   performance: EmployeePerformance;
   onReview: (employeeId: string) => void;
+  canReview?: boolean;
 }
 
 interface ProgressMetricProps {
@@ -60,6 +61,7 @@ function ProgressMetric({
 export default function EmployeeScorecard({
   performance,
   onReview,
+  canReview = true,
 }: EmployeeScorecardProps) {
   const {
     employee,
@@ -173,11 +175,19 @@ export default function EmployeeScorecard({
 
       <button
         type="button"
+        disabled={!canReview}
+        title={
+          canReview
+            ? undefined
+            : "Only active employees can receive a new review."
+        }
         onClick={() => onReview(employee.id)}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 px-4 py-2.5 text-sm font-semibold text-[#514ed5] transition hover:bg-indigo-50"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 px-4 py-2.5 text-sm font-semibold text-[#514ed5] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <ClipboardCheck size={16} aria-hidden="true" />
-        Create Performance Review
+        {canReview
+          ? "Create Performance Review"
+          : "New Review Unavailable"}
       </button>
     </article>
   );

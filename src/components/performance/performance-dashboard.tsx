@@ -81,12 +81,13 @@ export default function PerformanceDashboard({
       ? initialTasks ?? []
       : createDemoPerformanceTasks(today);
 
-  const [reviews, setReviews] =
-    useState<PerformanceReview[]>(
-      isDatabaseMode
-        ? initialReviews ?? []
-        : []
-    );
+  const [demoReviews, setDemoReviews] =
+    useState<PerformanceReview[]>([]);
+
+  const reviews =
+    isDatabaseMode
+      ? initialReviews ?? []
+      : demoReviews;
 
   const [search, setSearch] = useState("");
 
@@ -211,6 +212,7 @@ export default function PerformanceDashboard({
 
     if (
       isDatabaseMode &&
+      input.employeeId !== editingReview?.employeeId &&
       !activeEmployeeIds.includes(input.employeeId)
     ) {
       throw new Error(
@@ -281,7 +283,7 @@ export default function PerformanceDashboard({
     };
 
     if (editingReview) {
-      setReviews((previous) =>
+      setDemoReviews((previous) =>
         previous.map((item) =>
           item.id === editingReview.id
             ? review
@@ -295,7 +297,7 @@ export default function PerformanceDashboard({
           : "Performance review updated successfully."
       );
     } else {
-      setReviews((previous) => [
+      setDemoReviews((previous) => [
         review,
         ...previous,
       ]);
@@ -335,7 +337,7 @@ export default function PerformanceDashboard({
       return;
     }
 
-    setReviews((previous) =>
+    setDemoReviews((previous) =>
       previous.filter((item) => item.id !== review.id)
     );
     setSuccess("Draft review deleted successfully.");
@@ -511,6 +513,12 @@ export default function PerformanceDashboard({
                 key={performance.employee.id}
                 performance={performance}
                 onReview={openCreateForm}
+                canReview={
+                  !isDatabaseMode ||
+                  activeEmployeeIds.includes(
+                    performance.employee.id
+                  )
+                }
               />
             ))}
           </div>

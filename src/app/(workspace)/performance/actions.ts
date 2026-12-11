@@ -110,7 +110,9 @@ async function verifyActiveEmployee(
   context: Awaited<ReturnType<typeof getPerformanceManagerContext>>,
   employeeId: string
 ) {
-  if (!context.ok) return false;
+  if (!context.ok) {
+    return { ok: false as const, error: context.error };
+  }
 
   const { data, error } = await context.supabase
     .from("employees")
@@ -120,7 +122,22 @@ async function verifyActiveEmployee(
     .eq("status", "active")
     .maybeSingle();
 
-  return !error && Boolean(data);
+  if (error) {
+    console.error("Employee verification failed:", error.message);
+    return {
+      ok: false as const,
+      error: "Unable to verify the selected employee. Please try again.",
+    };
+  }
+
+  if (!data) {
+    return {
+      ok: false as const,
+      error: "Select an active employee for this review.",
+    };
+  }
+
+  return { ok: true as const };
 }
 
 function refreshPerformancePage() {
@@ -141,11 +158,12 @@ export async function createPerformanceReview(
   const context = await getPerformanceManagerContext();
   if (!context.ok) return { ok: false, error: context.error };
 
-  if (!(await verifyActiveEmployee(context, parsed.data.employeeId))) {
-    return {
-      ok: false,
-      error: "Select an active employee for this review.",
-    };
+  const employeeCheck = await verifyActiveEmployee(
+    context,
+    parsed.data.employeeId
+  );
+  if (!employeeCheck.ok) {
+    return employeeCheck;
   }
 
   const { data, error } = await context.supabase
@@ -204,17 +222,10 @@ export async function updatePerformanceReview(
   const context = await getPerformanceManagerContext();
   if (!context.ok) return { ok: false, error: context.error };
 
-  if (!(await verifyActiveEmployee(context, parsed.data.employeeId))) {
-    return {
-      ok: false,
-      error: "Select an active employee for reassignment.",
-    };
-  }
-
   const { data: existing, error: fetchError } =
     await context.supabase
       .from("performance_reviews")
-      .select("id, reviewer_id, status, updated_at")
+      .select("id, employee_id, reviewer_id, status, updated_at")
       .eq("id", reviewId)
       .eq("organization_id", context.organizationId)
       .maybeSingle();
@@ -237,6 +248,23 @@ export async function updatePerformanceReview(
       ok: false,
       error: "Only the original reviewer can edit this draft.",
     };
+  }
+
+  if (parsed.data.employeeId !== existing.employee_id) {
+    const employeeCheck = await verifyActiveEmployee(
+      context,
+      parsed.data.employeeId
+    );
+    if (!employeeCheck.ok) {
+      return {
+        ok: false,
+        error:
+          employeeCheck.error ===
+          "Select an active employee for this review."
+            ? "Select an active employee for reassignment."
+            : employeeCheck.error,
+      };
+    }
   }
 
   let updateQuery = context.supabase
@@ -281,7 +309,7 @@ export async function deletePerformanceReview(
   const { data: existing, error: fetchError } =
     await context.supabase
       .from("performance_reviews")
-      .select("reviewer_id, status")
+      .select("employee_id, reviewer_id, status")
       .eq("id", reviewId)
       .eq("organization_id", context.organizationId)
       .maybeSingle();
@@ -352,17 +380,10 @@ export async function finalizePerformanceReview(
   const context = await getPerformanceManagerContext();
   if (!context.ok) return { ok: false, error: context.error };
 
-  if (!(await verifyActiveEmployee(context, parsed.data.employeeId))) {
-    return {
-      ok: false,
-      error: "Select an active employee for this review.",
-    };
-  }
-
   const { data: existing, error: fetchError } =
     await context.supabase
       .from("performance_reviews")
-      .select("reviewer_id, status")
+      .select("employee_id, reviewer_id, status")
       .eq("id", reviewId)
       .eq("organization_id", context.organizationId)
       .maybeSingle();
@@ -383,6 +404,23 @@ export async function finalizePerformanceReview(
       ok: false,
       error: "Only the original reviewer can finalize this draft.",
     };
+  }
+
+  if (parsed.data.employeeId !== existing.employee_id) {
+    const employeeCheck = await verifyActiveEmployee(
+      context,
+      parsed.data.employeeId
+    );
+    if (!employeeCheck.ok) {
+      return {
+        ok: false,
+        error:
+          employeeCheck.error ===
+          "Select an active employee for this review."
+            ? "Select an active employee for reassignment."
+            : employeeCheck.error,
+      };
+    }
   }
 
   let updateQuery = context.supabase
