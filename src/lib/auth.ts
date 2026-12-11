@@ -12,21 +12,49 @@ export interface SessionUser {
 
 const COOKIE_NAME = "shl_hrm_session";
 
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function getAuthSecret(): string {
+  return cleanEnvValue(process.env.AUTH_SECRET) || "fallback-dev-secret";
+}
+
 function sign(payload: string): string {
-  const secret = process.env.AUTH_SECRET || "fallback-dev-secret";
+  const secret = getAuthSecret();
   const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${Buffer.from(payload).toString("base64url")}.${hmac}`;
 }
 
 function verify(token: string): SessionUser | null {
-  const [encoded, signature] = token.split(".");
-  if (!encoded || !signature) return null;
+  const dotIndex = token.indexOf(".");
+  if (dotIndex <= 0 || dotIndex === token.length - 1) return null;
 
-  const payload = Buffer.from(encoded, "base64url").toString("utf-8");
-  const expectedToken = sign(payload);
-  if (token !== expectedToken) return null;
+  const encoded = token.slice(0, dotIndex);
+  const signature = token.slice(dotIndex + 1);
 
   try {
+    const payload = Buffer.from(encoded, "base64url").toString("utf-8");
+    const expectedSig = crypto
+      .createHmac("sha256", getAuthSecret())
+      .update(payload)
+      .digest("hex");
+
+    const sigBuf = Buffer.from(signature, "utf-8");
+    const expBuf = Buffer.from(expectedSig, "utf-8");
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+
     return JSON.parse(payload) as SessionUser;
   } catch {
     return null;
@@ -36,58 +64,68 @@ function verify(token: string): SessionUser | null {
 export async function authenticateUser(
   role: UserRole,
   id: string,
-  password: string
+  password: string,
 ): Promise<SessionUser | null> {
   const trimmedId = id.trim();
   const normalizedId = trimmedId.toLowerCase();
 
   if (role === "admin") {
+    const adminId = cleanEnvValue(process.env.ADMIN_ID);
+    const adminPassword = cleanEnvValue(process.env.ADMIN_PASSWORD);
     if (
-      process.env.ADMIN_ID &&
-      process.env.ADMIN_PASSWORD &&
-      normalizedId === process.env.ADMIN_ID.trim().toLowerCase() &&
-      password === process.env.ADMIN_PASSWORD
+      adminId &&
+      adminPassword &&
+      normalizedId === adminId.toLowerCase() &&
+      password === adminPassword
     ) {
-      return { id: process.env.ADMIN_ID.trim(), name: "Administrator", role: "admin" };
+      return { id: adminId, name: "Administrator", role: "admin" };
     }
     return null;
   }
 
   if (role === "hr") {
+    const hrId = cleanEnvValue(process.env.HR_ID);
+    const hrPassword = cleanEnvValue(process.env.HR_PASSWORD);
     if (
-      process.env.HR_ID &&
-      process.env.HR_PASSWORD &&
-      normalizedId === process.env.HR_ID.trim().toLowerCase() &&
-      password === process.env.HR_PASSWORD
+      hrId &&
+      hrPassword &&
+      normalizedId === hrId.toLowerCase() &&
+      password === hrPassword
     ) {
-      return { id: process.env.HR_ID.trim(), name: "HR Manager", role: "hr" };
+      return { id: hrId, name: "HR Manager", role: "hr" };
     }
     return null;
   }
 
   if (role === "employee") {
-    const employees = await readEmployees();
-    const matched = employees.find(
-      (emp) =>
-        emp.id.trim().toLowerCase() === normalizedId &&
-        emp.password === password
-    );
-    if (matched) {
-      return {
-        id: matched.id.trim(),
-        name: matched.name.trim(),
-        role: "employee",
-      };
+    try {
+      const employees = await readEmployees();
+      const matched = employees.find(
+        (emp) =>
+          emp.id.trim().toLowerCase() === normalizedId &&
+          emp.password === password,
+      );
+      if (matched) {
+        return {
+          id: matched.id.trim(),
+          name: matched.name.trim(),
+          role: "employee",
+        };
+      }
+    } catch (error) {
+      console.error("Failed to read employee store during login:", error);
     }
 
     // Fallback to single .env EMPLOYEE_ID / EMPLOYEE_PASSWORD if configured
+    const employeeId = cleanEnvValue(process.env.EMPLOYEE_ID);
+    const employeePassword = cleanEnvValue(process.env.EMPLOYEE_PASSWORD);
     if (
-      process.env.EMPLOYEE_ID &&
-      process.env.EMPLOYEE_PASSWORD &&
-      normalizedId === process.env.EMPLOYEE_ID.trim().toLowerCase() &&
-      password === process.env.EMPLOYEE_PASSWORD
+      employeeId &&
+      employeePassword &&
+      normalizedId === employeeId.toLowerCase() &&
+      password === employeePassword
     ) {
-      return { id: process.env.EMPLOYEE_ID.trim(), name: "Employee", role: "employee" };
+      return { id: employeeId, name: "Employee", role: "employee" };
     }
   }
 
@@ -97,7 +135,7 @@ export async function authenticateUser(
 export async function validateCredentials(
   role: UserRole,
   id: string,
-  password: string
+  password: string,
 ): Promise<boolean> {
   const user = await authenticateUser(role, id, password);
   return user !== null;
@@ -130,8 +168,9 @@ export async function destroySession() {
 export function getRoleHomePath(role: UserRole): string {
   switch (role) {
     case "hr":
-      // return "/hr";
+      return "/dashboard";
     case "admin":
+      return "/dashboard";
     case "employee":
     default:
       return "/dashboard";

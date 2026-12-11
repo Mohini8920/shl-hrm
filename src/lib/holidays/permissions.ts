@@ -11,6 +11,19 @@ interface PortalSessionPayload {
   name?: string;
 }
 
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 /**
  * Safely verifies the signed `shl_hrm_session` cookie created by the SHL HRM
  * portal login (if present) without importing external auth modules so this
@@ -29,7 +42,7 @@ async function readVerifiedPortalSession(): Promise<PortalSessionPayload | null>
     const providedSig = token.slice(dotIndex + 1);
     const payload = Buffer.from(encoded, "base64url").toString("utf-8");
 
-    const secret = process.env.AUTH_SECRET || "fallback-dev-secret";
+    const secret = cleanEnvValue(process.env.AUTH_SECRET) || "fallback-dev-secret";
     const expectedSig = crypto
       .createHmac("sha256", secret)
       .update(payload)
