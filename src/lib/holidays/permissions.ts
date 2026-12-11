@@ -6,24 +6,19 @@ export async function getHolidayPermissions(
   organizationId: string,
 ): Promise<HolidayPermissions> {
   const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError) {
-    console.error("Could not verify holiday permissions user:", userError.message);
-    return { canManage: false, mode: "unauthenticated" };
-  }
-  if (!userData.user) {
-    return { canManage: false, mode: "unauthenticated" };
+  if (userError || !userData.user) {
+    return { canManage: false, mode: "authenticated-member" };
   }
 
-  const { data: canManage, error: rpcError } = await supabase.rpc(
-    "can_manage_hrm",
-    { target_organization_id: organizationId },
-  );
-  if (rpcError) {
-    console.error("Could not evaluate can_manage_hrm RPC:", rpcError.message);
-    return { canManage: false, mode: "authenticated-employee" };
+  const { data, error } = await supabase.rpc("can_manage_hrm", {
+    target_organization_id: organizationId,
+  });
+  if (error) {
+    console.error("Could not evaluate HRM permissions:", error.message);
+    return { canManage: false, mode: "authenticated-member" };
   }
 
-  return canManage === true
-    ? { canManage: true, mode: "authenticated-admin" }
-    : { canManage: false, mode: "authenticated-employee" };
+  return data === true
+    ? { canManage: true, mode: "authenticated-manager" }
+    : { canManage: false, mode: "authenticated-member" };
 }

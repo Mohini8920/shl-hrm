@@ -7,7 +7,7 @@ export async function getHrmContext() {
     return {
       ok: false as const,
       reason: "unavailable" as const,
-      error: "Supabase is not configured. Set the required environment variables.",
+      error: "Supabase is not configured. Add the project URL and public key to the app environment.",
     };
   }
 
@@ -23,7 +23,7 @@ export async function getHrmContext() {
     return {
       ok: false as const,
       reason: "unauthenticated" as const,
-      error: "Please sign in to access the HRM workspace.",
+      error: "Sign in with an HR or Admin account to access the HRM workspace.",
     };
   }
 
@@ -31,8 +31,9 @@ export async function getHrmContext() {
     ok: true as const,
     supabase,
     user: session.user,
+    session: session.user,
     organizationId: session.user.organizationId,
-    canManage: session.user.role === "admin" || session.user.role === "manager",
+    canManage: session.user.role === "admin" || session.user.role === "hr",
     organizationName: "Social House Learning",
   };
 }

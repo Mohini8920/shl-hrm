@@ -5,38 +5,34 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 const LEGACY_SESSION_COOKIE = "shl_hrm_session";
 
 export async function proxy(request: NextRequest) {
-  const response = NextResponse.next({ request });
-  const supabaseConfig = getSupabaseConfig();
-  if (!supabaseConfig) {
+  let response = NextResponse.next({ request });
+  const config = getSupabaseConfig();
+  if (!config) {
     response.cookies.delete(LEGACY_SESSION_COOKIE);
     return response;
   }
 
-  let refreshedResponse = response;
-  const supabase = createServerClient(
-    supabaseConfig.url,
-    supabaseConfig.key,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          for (const { name, value } of cookiesToSet) {
-            request.cookies.set(name, value);
-          }
-          refreshedResponse = NextResponse.next({ request });
-          for (const { name, value, options } of cookiesToSet) {
-            refreshedResponse.cookies.set(name, value, options);
-          }
-        },
+  const supabase = createServerClient(config.url, config.key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) {
+          request.cookies.set(name, value);
+        }
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
       },
     },
-  );
+  });
 
-  await supabase.auth.getUser();
-  refreshedResponse.cookies.delete(LEGACY_SESSION_COOKIE);
-  return refreshedResponse;
+  // Refresh expiring sessions before server components read the request.
+  await supabase.auth.getClaims();
+  response.cookies.delete(LEGACY_SESSION_COOKIE);
+  return response;
 }
 
 export const config = {

@@ -714,7 +714,7 @@ export function HolidayCalendarModule({
                   <Globe2 size={10} className="text-indigo-600" />
                   India · {timezone}
                 </span>
-                {permissions.mode === "authenticated-employee" && (
+                {permissions.mode === "authenticated-member" && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/85 px-2.5 py-0.5 text-[10px] font-medium text-[#5d6475]">
                     <ShieldCheck size={10} />
                     View only

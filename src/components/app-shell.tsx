@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import {
   CalendarDays,
   ClipboardCheck,
@@ -11,6 +12,8 @@ import {
   UserRoundCheck,
   ChartNoAxesCombined,
 } from "lucide-react";
+import type { SessionUser } from "@/lib/auth";
+import { logoutAction } from "@/app/login/actions";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -21,7 +24,7 @@ const navigation = [
   { href: "/leaves", label: "Leave management", icon: CalendarDays },
   { href: "/holidays", label: "Holiday calendar", icon: UserRoundCheck },
   { href: "/tasks", label: "Task management", icon: ClipboardCheck, managerOnly: true },
-    {
+  {
     href: "/performance",
     label: "Performance management",
     icon: ChartNoAxesCombined,
@@ -34,10 +37,12 @@ export function AppShell({
   children,
   canManage,
   organization,
+  user,
 }: {
   children: React.ReactNode;
   canManage: boolean;
   organization: string;
+  user: SessionUser;
 }) {
   const gatewayOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN?.replace(/\/+$/, "");
   const gatewayEnabled =
@@ -76,9 +81,15 @@ export function AppShell({
           ))}
         </nav>
         <div className="border-t border-[#eceef2] p-4">
-          <p className="text-[11px] leading-5 text-[#747a87]">
-            Access is limited by your organization membership and role.
+          <p className="truncate text-xs font-semibold text-[#292b29]">{user.name}</p>
+          <p className="mt-1 truncate text-[11px] text-[#858a97]">
+            {user.email} · {user.role === "admin" ? "Admin" : "HR"}
           </p>
+          <form action={logoutAction} className="mt-3">
+            <button className="inline-flex items-center gap-2 text-xs font-medium text-[#646a78] transition hover:text-[#b64038]" type="submit">
+              <LogOut size={14} /> Sign out
+            </button>
+          </form>
         </div>
       </aside>
       <div className="min-w-0 flex-1 md:ml-64">{children}</div>

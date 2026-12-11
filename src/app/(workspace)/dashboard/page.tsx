@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Activity, CalendarCheck, CalendarClock, LogOut, UsersRound } from "lucide-react";
+import { Activity, CalendarCheck, CalendarClock, UsersRound } from "lucide-react";
 import { getHrmContext } from "@/lib/hrm/context";
-import { logoutAction } from "@/app/login/actions";
 
 export const metadata: Metadata = { title: "Dashboard" };
 export const instant = false;
@@ -78,15 +77,6 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#e8eaf0] bg-white px-4 text-xs font-semibold text-[#252833] shadow-2xs transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-          >
-            <LogOut size={14} />
-            Logout
-          </button>
-        </form>
       </header>
       <section aria-label="HRM metrics" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {metrics.map(({ label, value, icon: Icon, tone }) => (

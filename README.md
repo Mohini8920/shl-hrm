@@ -1,86 +1,85 @@
 # SHL HRM
 
-The Human Resource Management application for Social House Learning. This
-repository is separate from the SHL CRM and gateway repositories.
+The Human Resource Management application for Social House Learning. The HRM
+app uses Supabase Auth for sign-in and Supabase for HRM data.
 
-## Authentication and authorization
+## Access and authentication
 
-- User identity comes from the existing Supabase Auth service. The application
-  validates the Auth user on the server and reads only that user's profile
-  through `get_my_hrm_profile()`.
-- The login portal choice is not an authorization source. Admin, Manager, and
-  Employee access is derived from the trusted `profiles.role` value and
-  enforced again by organization-scoped RLS policies.
-- The existing HR portal option provisionally maps to a profile with the
-  existing `manager` role for isolated local development and testing. This
-  grants the same permissions as Manager and requires team approval before
-  production deployment. Do not add a separate `hr` database role without an
-  approved role and RLS design.
-- Sign-in requires the account's real email address. The app does not resolve
-  employee IDs to emails or expose an unauthenticated email lookup.
-- Employees can read their own employee, attendance, and leave records, submit
-  their own leave requests, and view organization-wide non-personal metadata.
-  Admins and managers can manage organization records. Tasks and performance
-  reviews are restricted to admins and managers.
-- Never add a Supabase service-role key to application code or browser
-  configuration. Provision identities through Supabase Auth; do not insert
-  identities directly into `auth.users`.
+- Only Admin and HR can sign in. Admin uses the `admin` profile role; HR maps
+  to the existing `manager` profile role. Employee records remain HRM data and
+  do not have a separate sign-in option.
+- User identity comes from Supabase Auth. The application validates the
+  authenticated user and reads that user's organization and role through
+  `get_my_hrm_profile()`. Portal selection does not grant authorization.
+- HRM data and the Task Management and Performance Management modules are
+  protected by organization-scoped row-level security. Task and performance
+  mutations also verify manager/admin permissions and reviewer ownership.
+- Sign-in requires the account's real email address; employee IDs are not
+  resolved through an unauthenticated lookup.
+- Provision identities through Supabase Auth. Never put a service-role key in
+  application or browser configuration, or insert identities directly into
+  `auth.users`.
 
-The legacy `data/employees.json` now retains only identifiers and names for
-manual reconciliation. It is not an authentication source. Earlier commits
-contained plaintext passwords; treat those credentials as exposed and rotate
-them if they are or were active. Removing values from the current tree does not
-remove them from Git history.
+Earlier commits contained plaintext passwords in employee data. Treat those
+credentials as exposed and rotate them if they were active; removing them from
+the current tree does not remove them from Git history.
 
 ## Local setup
 
-1. Configure `NEXT_PUBLIC_SUPABASE_URL` and either
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-   for the isolated local Supabase stack. Do not use shared or production
-   credentials for local testing.
-2. The HRM foundation migration expects the existing
-   `public.organizations` and `public.profiles` tables. Use the local-only
-   fixture in the isolated test project to provide those tables.
-3. Apply the repository migrations in chronological order only to the
-   isolated local database. The historical
-   `20261209180000_enable_public_hrm_access.sql` migration grants anonymous
-   access; the later `20261211100000_harden_hrm_auth.sql` migration removes
-   that access and restores authenticated, role-based policies. Do not leave
-   the local database between those migrations.
-4. Create fictional local test users through the local Supabase Auth/admin
-   interface, then link their Auth UUIDs to local profiles and employee
-   records. Do not create Auth identities with SQL.
-5. Install dependencies and start the app:
+1. Start an isolated local Supabase stack and configure
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from
+   that local stack. The older `NEXT_PUBLIC_SUPABASE_ANON_KEY` name is also
+   accepted. Never use shared or production credentials for local testing.
+2. The foundation migration expects `public.organizations` and
+   `public.profiles`; provide them with local-only test fixtures.
+3. Apply the repository migrations chronologically only to the isolated local
+   database. The historical `20261209180000_enable_public_hrm_access.sql`
+   briefly grants anonymous access; later authentication migrations remove
+   that access. The `20261211100000_harden_hrm_auth.sql` integration migration
+   precedes main's `20261211103000_authenticate_hrm_access.sql`; the latter
+   defines the Admin/HR authenticated policy model. The subsequent
+   `20261211110000_reconcile_hrm_auth_permissions.sql` removes the earlier
+   direct leave-review policy and column grants so reviews use the authenticated
+   RPC path. Do not stop a test database between these migrations. Shared
+   migration deployment history is not recorded here; confirm applied
+   versions with the database owner before any shared rollout.
+4. Create fictional local Auth users with the local Supabase Auth/admin
+   interface, then link their UUIDs to local profiles and employee records.
+   Never create Auth identities with SQL.
+5. To exercise the one-time provisioner locally, set
+   `SUPABASE_SECRET_KEY`, `ADMIN_ID`, `ADMIN_PASSWORD`, `HR_ID`, and
+   `HR_PASSWORD` in ignored `.env.local`, then run:
+
+   ```sh
+   npm run provision:hrm-users
+   ```
+
+   It creates or updates the Auth users and their `public.profiles` rows for
+   the local Social House Learning organization. It prints role-level success
+   only. Remove the secret key and bootstrap credentials after use; never put
+   the secret key in a deployment environment or any `NEXT_PUBLIC_` variable.
+6. Install dependencies and start the app:
 
    ```sh
    npm ci
    npm run dev
    ```
 
-   Open `http://localhost:3000`. If the development port is occupied, Next.js
-   prints the port it selected.
+   Open `http://localhost:3000/login`. If the development port is occupied,
+   Next.js prints the port it selected.
 
-No production migration, account provisioning, or deployment is authorized by
-this branch. Before production rollout, obtain team approval for the provisional
-HR-to-Manager mapping, review the security migration with the shared-schema
-owners, and reconcile existing employee accounts to real work emails and
-profiles.
+No shared-database migration, account provisioning, or deployment is
+authorized by this branch. Before rollout, confirm the HR-to-Manager mapping,
+review the migrations with the shared-schema owners, and reconcile existing
+accounts to real work emails and profiles.
 
 ## Modules
 
-- Dashboard: management metrics for admins/managers and personal attendance
-  and leave counts for employees.
-- Employees: organization-wide management for admins/managers; employees can
-  view only their own linked record.
-- Departments and designations: organization-scoped metadata.
-- Attendance: managers/admins can manage attendance; employees see only their
-  own records.
-- Leave management: employees submit their own requests; managers/admins
-  review requests, with self-review blocked by the database function.
-- Holiday calendar and HRM settings: organization-scoped, with management
-  actions limited to admins/managers.
-- Task Management and Performance Management: manager/admin only, with
-  organization isolation and reviewer ownership enforced by RLS.
+- Dashboard, employee records, departments, designations, attendance, leave
+  management, holiday calendar, and HRM settings.
+- Task Management and Performance Management: HR/Admin only, with
+  organization isolation and reviewer ownership enforced by server actions and
+  row-level security.
 
 ## Checks
 
