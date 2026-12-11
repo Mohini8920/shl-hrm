@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getRoleHomePath, getSession } from "@/lib/auth";
 
 export const instant = false;
 
@@ -8,5 +8,5 @@ export default async function HomePage(): Promise<never> {
   if (!session) {
     redirect("/login");
   }
-  redirect("/dashboard");
+  redirect(getRoleHomePath(session.role));
 }

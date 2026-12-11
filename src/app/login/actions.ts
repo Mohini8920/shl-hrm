@@ -13,20 +13,27 @@ export async function loginAction(
   _prevState: { error?: string } | null,
   formData: FormData
 ) {
-  const role = String(formData.get("role") || "").trim() as UserRole;
-  const id = String(formData.get("id") || "");
+  const roleValue = String(formData.get("role") || "").trim();
+  const id = String(formData.get("id") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if (!["admin", "hr", "employee"].includes(role)) {
+  if (!["admin", "hr", "employee"].includes(roleValue)) {
     return { error: "Please select a valid role." };
   }
+  if (!id || id.length > 254 || !password || password.length > 1024) {
+    return { error: "Enter your ID and password." };
+  }
+
+  const role = roleValue as UserRole;
 
   const user = await authenticateUser(role, id, password);
   if (!user || user.role !== role) {
     return { error: "Invalid ID or password for the selected role." };
   }
 
-  await createSession(user);
+  if (!(await createSession(user))) {
+    return { error: "Sign-in is not configured. Ask an administrator to set AUTH_SECRET." };
+  }
   redirect(getRoleHomePath(user.role));
 }
 

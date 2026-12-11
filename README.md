@@ -7,9 +7,13 @@ repository is separate from the SHL CRM and gateway repositories.
 
 - Next.js App Router, TypeScript, Tailwind CSS, and the shared SHL Supabase
   project.
-- No HRM sign-in screen or route protection. HRM uses the public Supabase
-  anon/publishable key and does not create duplicate identity or organization
-  tables.
+- The sign-in form checks Admin and HR credentials from server environment
+  variables and employee credentials from `data/employees.json`. It creates a
+  signed, HTTP-only session cookie with an eight-hour expiry; it does not
+  create Supabase Auth users.
+- HRM data continues to use the shared Supabase project and public
+  anon/publishable key. The public-data access section below explains the
+  limits of that setup.
 - Reuses the existing `public.organizations` table to resolve the single
   `Social House Learning` organization; the `public.profiles` table and CRM
   schema are not modified.
@@ -21,10 +25,9 @@ repository is separate from the SHL CRM and gateway repositories.
 
 ## Local setup
 
-1. Copy `.env.example` to `.env.local` and set
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the
-   existing SHL Supabase project. Do not copy service-role or secret keys into
-   the application.
+1. Copy `.env.example` to `.env.local`. Set the Supabase URL and anon key from
+   the existing SHL project, the Admin and HR credentials, and a long random
+   `AUTH_SECRET`. Never commit `.env.local` or put service-role keys in the app.
 2. Apply these migrations in order to the existing SHL Supabase project:
    - `supabase/migrations/20261209153000_create_hrm_foundation.sql` expects the
      existing `public.organizations` and `public.profiles` tables.
@@ -43,8 +46,10 @@ repository is separate from the SHL CRM and gateway repositories.
    npm run dev
    ```
 
-   Open `http://localhost:3000`. If the development port is occupied, Next.js
-   prints the port it selected. `/login` redirects to the HRM dashboard.
+   Open `http://localhost:3000/login`. If the development port is occupied,
+   Next.js prints the port it selected. Choose Employee, HR, or Admin and sign
+   in with the matching account. Employee credentials are read from
+   `data/employees.json`.
 
 ## Modules
 
@@ -63,12 +68,17 @@ employees before using attendance and leave features.
 
 ## Public data access
 
-The public-access migration grants anonymous read/write access to HRM records
-for the single `Social House Learning` organization. RLS remains enabled and
-rejects other organization IDs, but anyone who can reach the HRM site can view,
+The signed portal cookie protects the app pages and server actions. The
+public-access migration still grants anonymous read/write access to HRM records
+for the single `Social House Learning` organization. The cookie does not
+protect direct requests to Supabase; anyone who can reach its API can view,
 create, update, and delete SHL HRM records, including employee personal data.
-Use this mode only with the explicit understanding that HRM data is public.
-CRM and shared organization/profile tables are not granted public access.
+This setup is suitable only for a demo until database access is moved behind a
+proper authenticated data layer. CRM and shared organization/profile tables
+are not granted public access.
+
+Employee passwords in the JSON credential file are plain text. Use demo
+credentials only there; do not commit real employee passwords.
 
 ## Vercel and future gateway
 

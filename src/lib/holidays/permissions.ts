@@ -42,7 +42,8 @@ async function readVerifiedPortalSession(): Promise<PortalSessionPayload | null>
     const providedSig = token.slice(dotIndex + 1);
     const payload = Buffer.from(encoded, "base64url").toString("utf-8");
 
-    const secret = cleanEnvValue(process.env.AUTH_SECRET) || "fallback-dev-secret";
+    const secret = cleanEnvValue(process.env.AUTH_SECRET);
+    if (!secret) return null;
     const expectedSig = crypto
       .createHmac("sha256", secret)
       .update(payload)
@@ -57,8 +58,12 @@ async function readVerifiedPortalSession(): Promise<PortalSessionPayload | null>
       return null;
     }
 
-    const parsed = JSON.parse(payload) as PortalSessionPayload;
-    return typeof parsed?.role === "string" ? parsed : null;
+    const parsed = JSON.parse(payload) as PortalSessionPayload & { expiresAt?: number };
+    return typeof parsed?.role === "string" &&
+      typeof parsed.expiresAt === "number" &&
+      parsed.expiresAt > Date.now()
+      ? parsed
+      : null;
   } catch {
     return null;
   }

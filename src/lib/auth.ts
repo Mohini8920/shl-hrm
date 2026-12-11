@@ -8,6 +8,7 @@ export interface SessionUser {
   id: string;
   role: UserRole;
   name?: string;
+  expiresAt?: number;
 }
 
 const COOKIE_NAME = "shl_hrm_session";
@@ -26,16 +27,21 @@ function cleanEnvValue(value: string | undefined): string {
 }
 
 function getAuthSecret(): string {
-  return cleanEnvValue(process.env.AUTH_SECRET) || "fallback-dev-secret";
+  const configured = cleanEnvValue(process.env.AUTH_SECRET);
+  if (configured) return configured;
+  return process.env.NODE_ENV === "production" ? "" : "local-development-only";
 }
 
-function sign(payload: string): string {
+function sign(payload: string): string | null {
   const secret = getAuthSecret();
+  if (!secret) return null;
   const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${Buffer.from(payload).toString("base64url")}.${hmac}`;
 }
 
 function verify(token: string): SessionUser | null {
+  const secret = getAuthSecret();
+  if (!secret) return null;
   const dotIndex = token.indexOf(".");
   if (dotIndex <= 0 || dotIndex === token.length - 1) return null;
 
@@ -55,7 +61,18 @@ function verify(token: string): SessionUser | null {
       return null;
     }
 
-    return JSON.parse(payload) as SessionUser;
+    const session = JSON.parse(payload) as Partial<SessionUser>;
+    if (
+      !session ||
+      typeof session.id !== "string" ||
+      !["admin", "hr", "employee"].includes(String(session.role)) ||
+      typeof session.expiresAt !== "number" ||
+      session.expiresAt <= Date.now() ||
+      (session.name !== undefined && typeof session.name !== "string")
+    ) {
+      return null;
+    }
+    return session as SessionUser;
   } catch {
     return null;
   }
@@ -142,7 +159,9 @@ export async function validateCredentials(
 }
 
 export async function createSession(user: SessionUser) {
-  const token = sign(JSON.stringify(user));
+  const expiresAt = Date.now() + 60 * 60 * 8 * 1000;
+  const token = sign(JSON.stringify({ ...user, expiresAt }));
+  if (!token) return false;
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
@@ -151,6 +170,7 @@ export async function createSession(user: SessionUser) {
     path: "/",
     maxAge: 60 * 60 * 8, // 8 hours
   });
+  return true;
 }
 
 export async function getSession(): Promise<SessionUser | null> {

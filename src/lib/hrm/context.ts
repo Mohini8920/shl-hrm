@@ -1,6 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 
 export async function getHrmContext() {
+  const session = await getSession();
+  if (!session) {
+    return { ok: false as const, error: "Sign in to access the HRM workspace." };
+  }
+
   const supabase = await createClient();
   if (!supabase) {
     return { ok: false as const, error: "Supabase is not configured. Set the required environment variables." };
@@ -18,6 +24,7 @@ export async function getHrmContext() {
   return {
     ok: true as const,
     supabase,
+    session,
     organizationId,
     organizationName: "Social House Learning",
   };
