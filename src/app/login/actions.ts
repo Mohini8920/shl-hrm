@@ -17,7 +17,7 @@ export async function loginAction(
   const id = String(formData.get("id") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if (!["admin", "hr", "employee"].includes(roleValue)) {
+  if (!["admin", "hr"].includes(roleValue)) {
     return { error: "Please select a valid role." };
   }
   if (!id || id.length > 254 || !password || password.length > 1024) {

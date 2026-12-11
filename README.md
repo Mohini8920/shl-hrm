@@ -8,9 +8,9 @@ repository is separate from the SHL CRM and gateway repositories.
 - Next.js App Router, TypeScript, Tailwind CSS, and the shared SHL Supabase
   project.
 - The sign-in form checks Admin and HR credentials from server environment
-  variables and employee credentials from `data/employees.json`. It creates a
-  signed, HTTP-only session cookie with an eight-hour expiry; it does not
-  create Supabase Auth users.
+  variables. It creates a signed, HTTP-only session cookie with an eight-hour
+  expiry; it does not create Supabase Auth users. Employee records remain HRM
+  data and do not have a separate sign-in option.
 - HRM data continues to use the shared Supabase project and public
   anon/publishable key. The public-data access section below explains the
   limits of that setup.
@@ -47,9 +47,8 @@ repository is separate from the SHL CRM and gateway repositories.
    ```
 
    Open `http://localhost:3000/login`. If the development port is occupied,
-   Next.js prints the port it selected. Choose Employee, HR, or Admin and sign
-   in with the matching account. Employee credentials are read from
-   `data/employees.json`.
+   Next.js prints the port it selected. Choose HR or Admin and sign in with
+   the matching account.
 
 ## Modules
 
@@ -76,9 +75,6 @@ create, update, and delete SHL HRM records, including employee personal data.
 This setup is suitable only for a demo until database access is moved behind a
 proper authenticated data layer. CRM and shared organization/profile tables
 are not granted public access.
-
-Employee passwords in the JSON credential file are plain text. Use demo
-credentials only there; do not commit real employee passwords.
 
 ## Vercel and future gateway
 

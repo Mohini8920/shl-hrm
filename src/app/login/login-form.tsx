@@ -9,13 +9,12 @@ import type { UserRole } from "@/lib/auth";
 import { loginAction } from "./actions";
 
 const roles: { value: UserRole; label: string; placeholder: string }[] = [
-  { value: "employee", label: "Employee", placeholder: "Employee ID or email" },
-  { value: "hr", label: "HR", placeholder: "HR ID or email" },
-  { value: "admin", label: "Admin", placeholder: "Admin ID or email" },
+  { value: "hr", label: "HR", placeholder: "hr@shl.com" },
+  { value: "admin", label: "Admin", placeholder: "admin@shl.com" },
 ];
 
 export function LoginForm() {
-  const [role, setRole] = useState<UserRole>("employee");
+  const [role, setRole] = useState<UserRole>("hr");
   const [showPassword, setShowPassword] = useState(false);
   const [state, formAction, isPending] = useActionState(loginAction, null);
   const selectedRole = roles.find((item) => item.value === role) ?? roles[0];
@@ -23,8 +22,8 @@ export function LoginForm() {
   return (
     <form action={formAction} className="mt-8 space-y-6" aria-busy={isPending}>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-[#292b29]">Portal</legend>
-        <div className="grid grid-cols-3 gap-2">
+        <legend className="text-sm font-medium text-[#292b29]">Sign in as</legend>
+        <div className="grid grid-cols-2 gap-2">
           {roles.map((item) => (
             <label className="cursor-pointer" key={item.value}>
               <input

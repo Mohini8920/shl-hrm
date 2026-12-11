@@ -1,8 +1,7 @@
 import { cookies } from "next/headers";
 import crypto from "crypto";
-import { readEmployees } from "@/lib/employee-store";
 
-export type UserRole = "admin" | "hr" | "employee";
+export type UserRole = "admin" | "hr";
 
 export interface SessionUser {
   id: string;
@@ -65,7 +64,7 @@ function verify(token: string): SessionUser | null {
     if (
       !session ||
       typeof session.id !== "string" ||
-      !["admin", "hr", "employee"].includes(String(session.role)) ||
+      !["admin", "hr"].includes(String(session.role)) ||
       typeof session.expiresAt !== "number" ||
       session.expiresAt <= Date.now() ||
       (session.name !== undefined && typeof session.name !== "string")
@@ -114,38 +113,6 @@ export async function authenticateUser(
     return null;
   }
 
-  if (role === "employee") {
-    try {
-      const employees = await readEmployees();
-      const matched = employees.find(
-        (emp) =>
-          emp.id.trim().toLowerCase() === normalizedId &&
-          emp.password === password,
-      );
-      if (matched) {
-        return {
-          id: matched.id.trim(),
-          name: matched.name.trim(),
-          role: "employee",
-        };
-      }
-    } catch (error) {
-      console.error("Failed to read employee store during login:", error);
-    }
-
-    // Fallback to single .env EMPLOYEE_ID / EMPLOYEE_PASSWORD if configured
-    const employeeId = cleanEnvValue(process.env.EMPLOYEE_ID);
-    const employeePassword = cleanEnvValue(process.env.EMPLOYEE_PASSWORD);
-    if (
-      employeeId &&
-      employeePassword &&
-      normalizedId === employeeId.toLowerCase() &&
-      password === employeePassword
-    ) {
-      return { id: employeeId, name: "Employee", role: "employee" };
-    }
-  }
-
   return null;
 }
 
@@ -191,7 +158,6 @@ export function getRoleHomePath(role: UserRole): string {
       return "/dashboard";
     case "admin":
       return "/dashboard";
-    case "employee":
     default:
       return "/dashboard";
   }
