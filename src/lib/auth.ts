@@ -1,164 +1,144 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import crypto from "crypto";
+import { createClient } from "@/lib/supabase/server";
 
 export type UserRole = "admin" | "hr";
 
 export interface SessionUser {
   id: string;
+  email: string;
+  name: string;
+  organizationId: string;
   role: UserRole;
-  name?: string;
-  expiresAt?: number;
 }
 
-const COOKIE_NAME = "shl_hrm_session";
+type HrmProfile = {
+  organization_id: string;
+  full_name: string;
+  role: string;
+};
 
-function cleanEnvValue(value: string | undefined): string {
-  if (!value) return "";
-  const trimmed = value.trim();
-  if (
-    trimmed.length >= 2 &&
-    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
-  ) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
+function isHrmProfile(value: unknown): value is HrmProfile {
+  if (!value || typeof value !== "object") return false;
+  const profile = value as Partial<HrmProfile>;
+  return (
+    typeof profile.organization_id === "string" &&
+    typeof profile.full_name === "string" &&
+    (profile.role === "admin" || profile.role === "manager")
+  );
 }
 
-function getAuthSecret(): string {
-  const configured = cleanEnvValue(process.env.AUTH_SECRET);
-  if (configured) return configured;
-  return process.env.NODE_ENV === "production" ? "" : "local-development-only";
-}
-
-function sign(payload: string): string | null {
-  const secret = getAuthSecret();
-  if (!secret) return null;
-  const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
-  return `${Buffer.from(payload).toString("base64url")}.${hmac}`;
-}
-
-function verify(token: string): SessionUser | null {
-  const secret = getAuthSecret();
-  if (!secret) return null;
-  const dotIndex = token.indexOf(".");
-  if (dotIndex <= 0 || dotIndex === token.length - 1) return null;
-
-  const encoded = token.slice(0, dotIndex);
-  const signature = token.slice(dotIndex + 1);
-
-  try {
-    const payload = Buffer.from(encoded, "base64url").toString("utf-8");
-    const expectedSig = crypto
-      .createHmac("sha256", getAuthSecret())
-      .update(payload)
-      .digest("hex");
-
-    const sigBuf = Buffer.from(signature, "utf-8");
-    const expBuf = Buffer.from(expectedSig, "utf-8");
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-      return null;
+export async function resolveSessionUser(supabase: SupabaseClient) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) {
+    if (error.name === "AuthSessionMissingError") {
+      return { ok: true as const, user: null };
     }
-
-    const session = JSON.parse(payload) as Partial<SessionUser>;
-    if (
-      !session ||
-      typeof session.id !== "string" ||
-      !["admin", "hr"].includes(String(session.role)) ||
-      typeof session.expiresAt !== "number" ||
-      session.expiresAt <= Date.now() ||
-      (session.name !== undefined && typeof session.name !== "string")
-    ) {
-      return null;
-    }
-    return session as SessionUser;
-  } catch {
-    return null;
+    console.error("Could not verify the Supabase Auth user:", error.message);
+    return { ok: false as const, error: "Unable to verify your sign-in." };
   }
+  if (!data.user) return { ok: true as const, user: null };
+
+  const { data: profileData, error: profileError } = await supabase.rpc(
+    "get_my_hrm_profile",
+  );
+  if (profileError) {
+    console.error("Could not load the authenticated HRM profile:", profileError.message);
+    return { ok: false as const, error: "Unable to verify your HRM profile." };
+  }
+
+  const profile = Array.isArray(profileData) ? profileData[0] : null;
+  if (!isHrmProfile(profile)) return { ok: true as const, user: null };
+
+  return {
+    ok: true as const,
+    user: {
+      id: data.user.id,
+      email: data.user.email ?? "",
+      name: profile.full_name,
+      organizationId: profile.organization_id,
+      role: profile.role === "admin" ? "admin" as const : "hr" as const,
+    },
+  };
 }
 
 export async function authenticateUser(
   role: UserRole,
-  id: string,
+  email: string,
   password: string,
-): Promise<SessionUser | null> {
-  const trimmedId = id.trim();
-  const normalizedId = trimmedId.toLowerCase();
-
-  if (role === "admin") {
-    const adminId = cleanEnvValue(process.env.ADMIN_ID);
-    const adminPassword = cleanEnvValue(process.env.ADMIN_PASSWORD);
-    if (
-      adminId &&
-      adminPassword &&
-      normalizedId === adminId.toLowerCase() &&
-      password === adminPassword
-    ) {
-      return { id: adminId, name: "Administrator", role: "admin" };
-    }
-    return null;
+): Promise<{ user: SessionUser | null; error?: string }> {
+  const supabase = await createClient();
+  if (!supabase) {
+    return {
+      user: null,
+      error: "Supabase is not configured. Add the project URL and public key to the app environment.",
+    };
   }
 
-  if (role === "hr") {
-    const hrId = cleanEnvValue(process.env.HR_ID);
-    const hrPassword = cleanEnvValue(process.env.HR_PASSWORD);
-    if (
-      hrId &&
-      hrPassword &&
-      normalizedId === hrId.toLowerCase() &&
-      password === hrPassword
-    ) {
-      return { id: hrId, name: "HR Manager", role: "hr" };
-    }
-    return null;
+  // Clear a previous account first so changing portals cannot reuse its session.
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+  if (signOutError) {
+    console.error("Could not clear the previous Supabase session:", signOutError.message);
+    return { user: null, error: "Could not switch accounts. Please try again." };
   }
 
-  return null;
-}
-
-export async function validateCredentials(
-  role: UserRole,
-  id: string,
-  password: string,
-): Promise<boolean> {
-  const user = await authenticateUser(role, id, password);
-  return user !== null;
-}
-
-export async function createSession(user: SessionUser) {
-  const expiresAt = Date.now() + 60 * 60 * 8 * 1000;
-  const token = sign(JSON.stringify({ ...user, expiresAt }));
-  if (!token) return false;
-  const cookieStore = await cookies();
-  cookieStore.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 8, // 8 hours
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
   });
-  return true;
+  if (signInError) {
+    if (signInError.status !== 400 && signInError.status !== 422) {
+      console.error("Supabase Auth sign-in failed:", signInError.message);
+    }
+    return { user: null, error: "Sign-in failed. Check your email and password." };
+  }
+
+  const session = await resolveSessionUser(supabase);
+  if (!session.ok || !session.user) {
+    await supabase.auth.signOut({ scope: "local" });
+    return {
+      user: null,
+      error: session.ok
+        ? "This account does not have HR or Admin access. Contact your administrator."
+        : session.error,
+    };
+  }
+
+  if (session.user.role !== role) {
+    await supabase.auth.signOut({ scope: "local" });
+    const correctPortal = session.user.role === "admin" ? "Admin" : "HR";
+    return {
+      user: null,
+      error: `This account belongs to the ${correctPortal} portal. Select ${correctPortal} and try again.`,
+    };
+  }
+
+  return { user: session.user };
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verify(token);
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const result = await resolveSessionUser(supabase);
+  return result.ok ? result.user : null;
 }
 
-export async function destroySession() {
+export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  cookieStore.delete("shl_hrm_session");
+
+  const supabase = await createClient();
+  if (!supabase) return;
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) {
+    console.error("Supabase Auth sign-out failed:", error.message);
+  }
 }
 
 export function getRoleHomePath(role: UserRole): string {
-  switch (role) {
-    case "hr":
-      return "/dashboard";
-    case "admin":
-      return "/dashboard";
-    default:
-      return "/dashboard";
-  }
+  const paths: Record<UserRole, string> = {
+    admin: "/dashboard",
+    hr: "/dashboard",
+  };
+  return paths[role];
 }

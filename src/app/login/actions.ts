@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import {
   authenticateUser,
-  createSession,
   destroySession,
   getRoleHomePath,
   type UserRole,
@@ -25,16 +24,9 @@ export async function loginAction(
   }
 
   const role = roleValue as UserRole;
-
-  const user = await authenticateUser(role, id, password);
-  if (!user || user.role !== role) {
-    return { error: "Invalid ID or password for the selected role." };
-  }
-
-  if (!(await createSession(user))) {
-    return { error: "Sign-in is not configured. Ask an administrator to set AUTH_SECRET." };
-  }
-  redirect(getRoleHomePath(user.role));
+  const result = await authenticateUser(role, id, password);
+  if (!result.user) return { error: result.error ?? "Sign-in failed. Try again." };
+  redirect(getRoleHomePath(result.user.role));
 }
 
 export async function logoutAction() {

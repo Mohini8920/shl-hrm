@@ -13,14 +13,11 @@ const roles: { value: UserRole; label: string; placeholder: string }[] = [
   { value: "admin", label: "Admin", placeholder: "admin@shl.com" },
 ];
 
-export function LoginForm() {
-  const [role, setRole] = useState<UserRole>("hr");
-  const [showPassword, setShowPassword] = useState(false);
-  const [state, formAction, isPending] = useActionState(loginAction, null);
-  const selectedRole = roles.find((item) => item.value === role) ?? roles[0];
+export function LoginForm({ initialRole = "hr" }: { initialRole?: UserRole }) {
+  const [role, setRole] = useState<UserRole>(initialRole);
 
   return (
-    <form action={formAction} className="mt-8 space-y-6" aria-busy={isPending}>
+    <div className="mt-8 space-y-6">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-[#292b29]">Sign in as</legend>
         <div className="grid grid-cols-2 gap-2">
@@ -29,7 +26,7 @@ export function LoginForm() {
               <input
                 checked={role === item.value}
                 className="peer sr-only"
-                name="role"
+                name="portal"
                 onChange={() => setRole(item.value)}
                 type="radio"
                 value={item.value}
@@ -42,8 +39,22 @@ export function LoginForm() {
         </div>
       </fieldset>
 
+      {/* Remount on portal changes so an old role's error and credentials disappear. */}
+      <CredentialsForm key={role} role={role} />
+    </div>
+  );
+}
+
+function CredentialsForm({ role }: { role: UserRole }) {
+  const [showPassword, setShowPassword] = useState(false);
+  const [state, formAction, isPending] = useActionState(loginAction, null);
+  const selectedRole = roles.find((item) => item.value === role) ?? roles[0];
+
+  return (
+    <form action={formAction} className="space-y-6" aria-busy={isPending}>
+      <input name="role" type="hidden" value={role} />
       <div className="space-y-2">
-        <Label htmlFor="id">{selectedRole.label} ID</Label>
+        <Label htmlFor="id">{selectedRole.label} email</Label>
         <Input
           autoCapitalize="none"
           autoComplete="username"
@@ -55,7 +66,7 @@ export function LoginForm() {
           placeholder={selectedRole.placeholder}
           required
           spellCheck={false}
-          type="text"
+          type="email"
         />
       </div>
 

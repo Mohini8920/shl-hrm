@@ -238,19 +238,12 @@ export async function reviewHrmLeave(
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
 
-  const { data, error } = await context.supabase
-    .from("leave_requests")
-    .update({
-      status: parsed.data.decision,
-      review_note: parsed.data.note || null,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", parsed.data.leave_id)
-    .eq("organization_id", context.organizationId)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-  if (error || !data) {
+  const { error } = await context.supabase.rpc("review_hrm_leave_request", {
+    target_leave_id: parsed.data.leave_id,
+    decision: parsed.data.decision,
+    manager_note: parsed.data.note || null,
+  });
+  if (error) {
     console.error("Could not review HRM leave:", error?.message ?? "Leave request is not pending.");
     return { error: "Leave request was not updated. It may already be reviewed." };
   }

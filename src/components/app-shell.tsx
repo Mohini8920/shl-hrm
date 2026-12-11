@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import {
   CalendarDays,
   ClipboardCheck,
@@ -10,6 +11,8 @@ import {
   Tags,
   UserRoundCheck,
 } from "lucide-react";
+import type { SessionUser } from "@/lib/auth";
+import { logoutAction } from "@/app/login/actions";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -25,9 +28,11 @@ const navigation = [
 export function AppShell({
   children,
   organization,
+  user,
 }: {
   children: React.ReactNode;
   organization: string;
+  user: SessionUser;
 }) {
   const gatewayOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN?.replace(/\/+$/, "");
   const gatewayEnabled =
@@ -66,9 +71,15 @@ export function AppShell({
           ))}
         </nav>
         <div className="border-t border-[#eceef2] p-4">
-          <p className="text-[11px] leading-5 text-amber-900">
-            Public access is enabled. Anyone who can reach this site may view and change HRM records.
+          <p className="truncate text-xs font-semibold text-[#292b29]">{user.name}</p>
+          <p className="mt-1 truncate text-[11px] text-[#858a97]">
+            {user.email} · {user.role === "admin" ? "Admin" : "HR"}
           </p>
+          <form action={logoutAction} className="mt-3">
+            <button className="inline-flex items-center gap-2 text-xs font-medium text-[#646a78] transition hover:text-[#b64038]" type="submit">
+              <LogOut size={14} /> Sign out
+            </button>
+          </form>
         </div>
       </aside>
       <div className="min-w-0 flex-1 md:ml-64">{children}</div>

@@ -1,31 +1,37 @@
 import { createClient } from "@/lib/supabase/server";
-import { getSession } from "@/lib/auth";
+import { resolveSessionUser } from "@/lib/auth";
 
 export async function getHrmContext() {
-  const session = await getSession();
-  if (!session) {
-    return { ok: false as const, error: "Sign in to access the HRM workspace." };
-  }
-
   const supabase = await createClient();
   if (!supabase) {
-    return { ok: false as const, error: "Supabase is not configured. Set the required environment variables." };
-  }
-
-  const { data: organizationId, error } = await supabase.rpc("hrm_public_organization_id");
-  if (error || typeof organizationId !== "string") {
-    console.error("Could not resolve the public HRM organization:", error?.message ?? "No organization ID returned.");
     return {
       ok: false as const,
-      error: "HRM database setup is incomplete. Apply the HRM foundation and public-access migrations, and ensure exactly one Social House Learning organization exists.",
+      reason: "unavailable" as const,
+      error: "Supabase is not configured. Add the project URL and public key to the app environment.",
+    };
+  }
+
+  const session = await resolveSessionUser(supabase);
+  if (!session.ok) {
+    return {
+      ok: false as const,
+      reason: "unavailable" as const,
+      error: session.error,
+    };
+  }
+  if (!session.user) {
+    return {
+      ok: false as const,
+      reason: "unauthenticated" as const,
+      error: "Sign in with an HR or Admin account to access the HRM workspace.",
     };
   }
 
   return {
     ok: true as const,
     supabase,
-    session,
-    organizationId,
+    session: session.user,
+    organizationId: session.user.organizationId,
     organizationName: "Social House Learning",
   };
 }
