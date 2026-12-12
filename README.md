@@ -16,6 +16,11 @@ app uses Supabase Auth for sign-in and Supabase for HRM data.
   mutations also verify manager/admin permissions and reviewer ownership.
 - Sign-in requires the account's real email address; employee IDs are not
   resolved through an unauthenticated lookup.
+- The sign-in page includes Supabase password recovery. Set
+  `NEXT_PUBLIC_APP_ORIGIN` to the app's origin and add
+  `http://localhost:3000/auth/callback` plus the deployed callback URL to the
+  Supabase Auth redirect allow-list. Include `/hrm` in the deployed callback
+  path when using the gateway base path.
 - Provision identities through Supabase Auth. Never put a service-role key in
   application or browser configuration, or insert identities directly into
   `auth.users`.

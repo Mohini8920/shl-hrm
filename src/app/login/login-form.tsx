@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,9 +9,24 @@ import { Label } from "@/components/ui/label";
 import type { UserRole } from "@/lib/auth";
 import { loginAction } from "./actions";
 
-const roles: { value: UserRole; label: string; placeholder: string }[] = [
-  { value: "hr", label: "HR", placeholder: "hr@shl.com" },
-  { value: "admin", label: "Admin", placeholder: "admin@shl.com" },
+const roles: {
+  value: UserRole;
+  label: string;
+  description: string;
+  placeholder: string;
+}[] = [
+  {
+    value: "hr",
+    label: "HR",
+    description: "People operations and employee records.",
+    placeholder: "hr@shl.com",
+  },
+  {
+    value: "admin",
+    label: "Admin",
+    description: "Organization settings and HRM access.",
+    placeholder: "admin@shl.com",
+  },
 ];
 
 export function LoginForm({ initialRole = "hr" }: { initialRole?: UserRole }) {
@@ -19,7 +35,7 @@ export function LoginForm({ initialRole = "hr" }: { initialRole?: UserRole }) {
   return (
     <div className="mt-8 space-y-6">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-[#292b29]">Sign in as</legend>
+        <legend className="text-sm font-medium text-[#292b29]">Choose your workspace</legend>
         <div className="grid grid-cols-2 gap-2">
           {roles.map((item) => (
             <label className="cursor-pointer" key={item.value}>
@@ -31,13 +47,17 @@ export function LoginForm({ initialRole = "hr" }: { initialRole?: UserRole }) {
                 type="radio"
                 value={item.value}
               />
-              <span className="flex h-11 items-center justify-center rounded-md border border-[#d8d6cf] bg-white text-sm text-[#5d5e59] transition-colors peer-checked:border-[#11171a] peer-checked:bg-[#11171a] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#a98e54]">
+              <span className="flex h-11 items-center justify-center rounded-md border border-[#d8d6cf] bg-white text-sm font-medium text-[#5d5e59] transition-colors peer-checked:border-[#11171a] peer-checked:bg-[#11171a] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#a98e54]">
                 {item.label}
               </span>
             </label>
           ))}
         </div>
       </fieldset>
+
+      <p className="-mt-4 text-xs leading-5 text-[#777770]" aria-live="polite">
+        {roles.find((item) => item.value === role)?.description}
+      </p>
 
       {/* Remount on portal changes so an old role's error and credentials disappear. */}
       <CredentialsForm key={role} role={role} />
@@ -71,7 +91,15 @@ function CredentialsForm({ role }: { role: UserRole }) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="password">Password</Label>
+          <Link
+            className="rounded-sm text-xs font-medium text-[#766239] underline-offset-4 hover:text-[#4e422a] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a98e54]"
+            href="/forgot-password"
+          >
+            Forgot password?
+          </Link>
+        </div>
         <div className="relative">
           <Input
             autoComplete="current-password"
@@ -104,6 +132,7 @@ function CredentialsForm({ role }: { role: UserRole }) {
       {state?.error && (
         <div
           aria-live="assertive"
+          id="login-error"
           className="rounded-md border border-[#e2c9c4] bg-[#fff8f6] px-4 py-3 text-sm leading-5 text-[#87463c]"
           role="alert"
         >

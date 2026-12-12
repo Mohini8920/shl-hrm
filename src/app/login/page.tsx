@@ -9,7 +9,9 @@ export default async function LoginPage() {
   const session = await getSession();
 
   return (
-    <AuthLayout>
+    <AuthLayout
+      footer={<p>Sign in with your SHL work email. Access is limited to HR and Admin accounts.</p>}
+    >
       {session && (
         <div className="mt-6 flex items-center justify-between gap-4 rounded-md border border-[#dfddd5] bg-white px-4 py-3">
           <p className="min-w-0 text-xs leading-5 text-[#65655f]">
