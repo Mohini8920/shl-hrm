@@ -198,7 +198,11 @@ export function RecordManager({
             <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0 && (module !== "leaves" || canRequestLeave)}>
               <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[#30333e]">
                 <Plus size={16} className="text-[#514ed5]" />
-                {module === "leaves" ? "Apply for leave" : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
+                {module === "leaves"
+                  ? canManage
+                    ? "Create leave request"
+                    : "Apply for leave"
+                  : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
               </summary>
               <div className="mt-5">
                 <RecordForm definition={definition} module={module} options={options} />

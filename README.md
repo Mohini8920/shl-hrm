@@ -47,7 +47,13 @@ the current tree does not remove them from Git history.
    direct leave-review policy and column grants so reviews use the authenticated
    RPC path. Do not stop a test database between these migrations. Shared
    migration deployment history is not recorded here; confirm applied
-   versions with the database owner before any shared rollout.
+   versions with the database owner before any shared rollout. The new payroll
+   migration adds HR/Admin-only payroll runs and employee entries. Payroll
+   actions stay disabled unless `HRM_PAYROLL_LIVE_ENABLED=true` is set in the
+   server environment. Enter gross pay and deductions manually; net pay is
+   their difference. A different HR/Admin must approve the draft than the user
+   who created it. Marking a run paid records its status but does not transfer
+   funds. No statutory or tax calculations are performed.
 4. Create fictional local Auth users with the local Supabase Auth/admin
    interface, then link their UUIDs to local profiles and employee records.
    Never create Auth identities with SQL.
@@ -82,6 +88,10 @@ accounts to real work emails and profiles.
 
 - Dashboard, employee records, departments, designations, attendance, leave
   management, holiday calendar, and HRM settings.
+- Payroll backend: HR/Admin-only draft, approval, and paid workflows. It stores
+  manually entered gross pay and deductions; there is no payroll UI or tax
+  calculation or payment transfer yet. Approval requires a different HR/Admin
+  from the creator.
 - Task Management and Performance Management: HR/Admin only, with
   organization isolation and reviewer ownership enforced by server actions and
   row-level security.

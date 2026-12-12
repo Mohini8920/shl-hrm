@@ -44,7 +44,19 @@ export default async function HrmModulePage({
   const options: Record<string, SelectOption[]> = {};
   const relatedErrors: string[] = [];
 
-  if (canManage && module !== "leaves") {
+  if (canManage && module === "leaves") {
+    const { data: employees, error } = await context.supabase
+      .from("employees")
+      .select("id,first_name,last_name,employee_code")
+      .eq("organization_id", context.organizationId)
+      .eq("status", "active")
+      .order("last_name");
+    if (error) relatedErrors.push(error.message);
+    options.employees = (employees ?? []).map((item) => ({
+      value: item.id,
+      label: `${item.first_name} ${item.last_name} · ${item.employee_code}`,
+    }));
+  } else if (canManage) {
     const [departments, designations, employees] = await Promise.all([
       context.supabase.from("departments").select("id,name").eq("organization_id", context.organizationId).order("name"),
       context.supabase.from("designations").select("id,title").eq("organization_id", context.organizationId).order("title"),
@@ -62,7 +74,7 @@ export default async function HrmModulePage({
   }
 
   let canRequestLeave = false;
-  if (module === "leaves") {
+  if (module === "leaves" && !canManage) {
     const { data: employee, error: employeeError } = await context.supabase
       .from("employees")
       .select("id,first_name,last_name,employee_code")

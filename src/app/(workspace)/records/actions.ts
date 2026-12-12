@@ -78,7 +78,7 @@ export async function saveHrmRecord(
   if (!isModuleKey(moduleKey)) return { error: "Unknown HRM module." };
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
-  if (!context.canManage && moduleKey !== "leaves") {
+  if (!context.canManage) {
     return { error: "Only an HRM manager or admin can modify this record." };
   }
 
@@ -144,19 +144,19 @@ export async function saveHrmRecord(
         .from("employees")
         .select("id")
         .eq("organization_id", context.organizationId)
-        .eq("profile_id", context.user.id)
+        .eq("id", parsed.data.employee_id)
+        .eq("status", "active")
         .maybeSingle();
       if (employeeError) {
-        console.error("Could not resolve leave requester:", employeeError.message);
-        return { error: "Could not verify your employee profile." };
+        console.error("Could not verify leave employee:", employeeError.message);
+        return { error: "Could not verify the selected employee." };
       }
       if (!employee) {
-        return { error: "Your employee profile is not linked to this account." };
+        return { error: "Select an active employee from your organization." };
       }
       data = {
         ...parsed.data,
         employee_id: employee.id,
-        status: "pending",
       };
       break;
     }
