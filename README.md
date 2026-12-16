@@ -21,6 +21,9 @@ app uses Supabase Auth for sign-in and Supabase for HRM data.
   `http://localhost:3000/auth/callback` plus the deployed callback URL to the
   Supabase Auth redirect allow-list. Include `/hrm` in the deployed callback
   path when using the gateway base path.
+- Production is hosted under `/hrm`; use
+  <https://shl-hrm.vercel.app/hrm/login>. Only existing Admin and HR accounts
+  are supported; interns do not have a separate production role.
 - Provision identities through Supabase Auth. Never put a service-role key in
   application or browser configuration, or insert identities directly into
   `auth.users`.
@@ -31,58 +34,64 @@ the current tree does not remove them from Git history.
 
 ## Local setup
 
-1. Start an isolated local Supabase stack and configure
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from
-   that local stack. The older `NEXT_PUBLIC_SUPABASE_ANON_KEY` name is also
-   accepted. Never use shared or production credentials for local testing.
-2. The foundation migration expects `public.organizations` and
-   `public.profiles`; provide them with local-only test fixtures.
-3. Apply the repository migrations chronologically only to the isolated local
-   database. The historical `20261209180000_enable_public_hrm_access.sql`
-   briefly grants anonymous access; later authentication migrations remove
-   that access. The `20261211100000_harden_hrm_auth.sql` integration migration
-   precedes main's `20261211103000_authenticate_hrm_access.sql`; the latter
-   defines the Admin/HR authenticated policy model. The subsequent
-   `20261211110000_reconcile_hrm_auth_permissions.sql` removes the earlier
-   direct leave-review policy and column grants so reviews use the authenticated
-   RPC path. Do not stop a test database between these migrations. Shared
-   migration deployment history is not recorded here; confirm applied
-   versions with the database owner before any shared rollout. The new payroll
-   migration adds HR/Admin-only payroll runs and employee entries. Payroll
-   actions stay disabled unless `HRM_PAYROLL_LIVE_ENABLED=true` is set in the
-   server environment. Enter gross pay and deductions manually; net pay is
-   their difference. A different HR/Admin must approve the draft than the user
-   who created it. Marking a run paid records its status but does not transfer
-   funds. No statutory or tax calculations are performed.
-4. Create fictional local Auth users with the local Supabase Auth/admin
-   interface, then link their UUIDs to local profiles and employee records.
-   Never create Auth identities with SQL.
-5. To exercise the one-time provisioner locally, set
-   `SUPABASE_SECRET_KEY`, `ADMIN_ID`, `ADMIN_PASSWORD`, `HR_ID`, and
-   `HR_PASSWORD` in ignored `.env.local`, then run:
+1. Install Docker Desktop and the Supabase CLI. Local development does not
+   require access to the shared Supabase project or Vercel.
+2. From this directory, start and initialize the isolated local stack:
 
    ```sh
-   npm run provision:hrm-users
+   supabase start
+   supabase db reset
    ```
 
-   It creates or updates the Auth users and their `public.profiles` rows for
-   the local Social House Learning organization. It prints role-level success
-   only. Remove the secret key and bootstrap credentials after use; never put
-   the secret key in a deployment environment or any `NEXT_PUBLIC_` variable.
-6. Install dependencies and start the app:
+   Review the migration set before resetting. In particular,
+   `20261210120000_extend_holidays_calendar.sql` is marked for team review.
+   `db reset` applies every migration to this local database.
+
+   The local-only bootstrap migration creates the shared `organizations` and
+   `profiles` tables expected by HRM. `seed.sql` adds the fictional local
+   organization. Never run `supabase link` or `supabase db push` for this
+   project as part of intern setup.
+3. Run `supabase status` and use its local API URL, `anon` key, and
+   `service_role` key in ignored `.env.local`:
+
+   ```dotenv
+   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<local anon key>
+   SUPABASE_SECRET_KEY=<local service_role key>
+   ADMIN_ID=admin.local@example.test
+   ADMIN_PASSWORD=<local-only password>
+   HR_ID=hr.local@example.test
+   HR_PASSWORD=<local-only password>
+   NEXT_PUBLIC_APP_ORIGIN=http://localhost:3000
+   NEXT_PUBLIC_BASE_PATH=
+   ```
+
+   Do not copy production Supabase URLs or keys into this file.
+4. Install dependencies, provision fictional local accounts, and start the app:
 
    ```sh
    npm ci
+   npm run provision:hrm-users
    npm run dev
    ```
 
-   Open `http://localhost:3000/login`. If the development port is occupied,
-   Next.js prints the port it selected.
+   Open `http://localhost:3000/login`. The provisioner refuses a remote
+   Supabase URL unless `ALLOW_REMOTE_HRM_PROVISIONING=1` is explicitly set
+   after approval. Remove local secret and bootstrap credentials after use.
 
-No shared-database migration, account provisioning, or deployment is
-authorized by this branch. Before rollout, confirm the HR-to-Manager mapping,
-review the migrations with the shared-schema owners, and reconcile existing
-accounts to real work emails and profiles.
+The historical `20261209180000_enable_public_hrm_access.sql` briefly grants
+anonymous access; later authentication migrations remove that access. The
+`20261211100000_harden_hrm_auth.sql` integration migration precedes
+`20261211103000_authenticate_hrm_access.sql`, which defines the Admin/HR
+authenticated policy model. The subsequent
+`20261211110000_reconcile_hrm_auth_permissions.sql` removes the earlier direct
+leave-review policy and column grants so reviews use the authenticated RPC
+path. Keep the local database running while these migrations are applied.
+
+Shared migration deployment history is not recorded here. Production database
+changes, account provisioning, and deployment require explicit project-owner
+approval; confirm applied migration versions with the database owner before
+any shared rollout.
 
 ## Modules
 
@@ -90,8 +99,10 @@ accounts to real work emails and profiles.
   management, holiday calendar, and HRM settings.
 - Payroll backend: HR/Admin-only draft, approval, and paid workflows. It stores
   manually entered gross pay and deductions; there is no payroll UI or tax
-  calculation or payment transfer yet. Approval requires a different HR/Admin
-  from the creator.
+  calculation or payment transfer yet. Actions stay disabled unless
+  `HRM_PAYROLL_LIVE_ENABLED=true` is set in the server environment. Approval
+  requires a different HR/Admin from the creator; marking a run paid only
+  records its status and does not transfer funds.
 - Task Management and Performance Management: HR/Admin only, with
   organization isolation and reviewer ownership enforced by server actions and
   row-level security.

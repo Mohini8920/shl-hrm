@@ -27,6 +27,17 @@ function required(name) {
 }
 
 const url = required("NEXT_PUBLIC_SUPABASE_URL");
+const supabaseUrl = new URL(url);
+const localHosts = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+if (
+  !localHosts.has(supabaseUrl.hostname) &&
+  process.env.ALLOW_REMOTE_HRM_PROVISIONING?.trim() !== "1"
+) {
+  throw new Error(
+    "Refusing to provision a non-local Supabase project. After explicit approval, set ALLOW_REMOTE_HRM_PROVISIONING=1 to continue.",
+  );
+}
+
 const serviceKey =
   process.env.SUPABASE_SECRET_KEY?.trim() ||
   process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
