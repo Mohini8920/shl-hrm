@@ -137,19 +137,24 @@ for (const account of accounts) {
   }
   const fullName = currentProfile?.full_name || account.fullName;
 
-  const { error: profileError } = await supabase.from("profiles").upsert(
-    {
-      id: authResult.data.user.id,
-      organization_id: organization.id,
-      full_name: fullName,
-      role: account.role,
-    },
-    { onConflict: "id" },
-  );
+  const profileFields = {
+    organization_id: organization.id,
+    full_name: fullName,
+    role: account.role,
+  };
+  const profileWrite = currentProfile
+    ? await supabase
+        .from("profiles")
+        .update(profileFields)
+        .eq("id", authResult.data.user.id)
+    : await supabase.from("profiles").insert({
+        id: authResult.data.user.id,
+        ...profileFields,
+      });
 
-  if (profileError) {
+  if (profileWrite.error) {
     throw new Error(
-      `Auth user was created, but the ${account.portal} profile could not be saved: ${profileError.message}`,
+      `Auth user was created, but the ${account.portal} profile could not be saved: ${profileWrite.error.message}`,
     );
   }
 
