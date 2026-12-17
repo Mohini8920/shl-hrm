@@ -25,6 +25,9 @@ export async function saveHrmSettings(
 
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can update settings." };
+  }
 
   const { error } = await context.supabase.from("hrm_settings").upsert(
     {

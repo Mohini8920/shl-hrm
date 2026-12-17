@@ -4,6 +4,7 @@ import { getHrmContext } from "@/lib/hrm/context";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Settings" };
+export const instant = false;
 
 const timezones = ["Asia/Kolkata", "UTC", "Europe/London", "America/New_York", "Australia/Sydney"] as const;
 
@@ -25,7 +26,7 @@ export default async function SettingsPage() {
     return (
       <SettingsMessage
         title={settingsError?.code === "42P01" || settingsError?.code === "PGRST205" ? "HRM database setup required" : "Settings unavailable"}
-        message={settingsError?.code === "42P01" || settingsError?.code === "PGRST205" ? "Apply the HRM foundation and public-access migrations to the existing SHL Supabase project." : "Check the Supabase connection and public HRM RLS policies."}
+        message={settingsError?.code === "42P01" || settingsError?.code === "PGRST205" ? "Apply the HRM foundation and authentication migrations to the isolated Supabase project." : "Check the Supabase connection and authenticated HRM RLS policies."}
       />
     );
   }
@@ -43,6 +44,7 @@ export default async function SettingsPage() {
       <section className="mt-5 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
         <h2 className="text-sm font-semibold">HRM preferences</h2>
         <SettingsForm
+          canManage={context.canManage}
           hoursPerDay={settings?.hours_per_day ?? 8}
           leaveYearStartMonth={settings?.leave_year_start_month ?? 1}
           timezones={[...timezones]}

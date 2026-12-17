@@ -30,13 +30,33 @@ const designationSchema = z.object({
   department_id: z.string().uuid().or(z.literal("")),
   description: z.string().trim().max(2000),
 });
+
 const attendanceSchema = z.object({
   employee_id: z.string().uuid(),
   work_date: z.iso.date(),
-  check_in: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
-  check_out: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+  check_in: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
+  check_out: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
   status: z.enum(["present", "absent", "late", "half_day", "leave"]),
   notes: z.string().trim().max(2000),
+}).superRefine((data, ctx) => {
+  if (data.check_in && data.check_out && data.check_out < data.check_in) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["check_out"],
+      message: "Check-out time cannot be earlier than check-in time.",
+    });
+  }
+
+  if (
+    (data.status === "absent" || data.status === "leave") &&
+    (data.check_in || data.check_out)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["status"],
+      message: "Absent or leave records cannot have check-in or check-out times.",
+    });
+  }
 });
 const leaveSchema = z.object({
   employee_id: z.string().uuid(),
@@ -78,6 +98,9 @@ export async function saveHrmRecord(
   if (!isModuleKey(moduleKey)) return { error: "Unknown HRM module." };
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can modify this record." };
+  }
 
   const recordId = value(formData, "record_id");
   if (recordId && !z.string().uuid().safeParse(recordId).success) {
@@ -137,7 +160,24 @@ export async function saveHrmRecord(
       if (parsed.data.end_date < parsed.data.start_date) {
         return { error: "Leave end date cannot be before its start date." };
       }
-      data = { ...parsed.data, status: "pending" };
+      const { data: employee, error: employeeError } = await context.supabase
+        .from("employees")
+        .select("id")
+        .eq("organization_id", context.organizationId)
+        .eq("id", parsed.data.employee_id)
+        .eq("status", "active")
+        .maybeSingle();
+      if (employeeError) {
+        console.error("Could not verify leave employee:", employeeError.message);
+        return { error: "Could not verify the selected employee." };
+      }
+      if (!employee) {
+        return { error: "Select an active employee from your organization." };
+      }
+      data = {
+        ...parsed.data,
+        employee_id: employee.id,
+      };
       break;
     }
     case "holidays": {
@@ -171,10 +211,21 @@ export async function saveHrmRecord(
         .maybeSingle()
     : await context.supabase.from(table).insert(payload).select("id").maybeSingle();
 
-  if (result.error || !result.data) {
-    console.error(`Could not save HRM ${moduleKey}:`, result.error?.message);
-    return { error: `Could not save ${moduleKey}. Check your access and required fields.` };
+  
+if (result.error || !result.data) {
+  console.error(`Could not save HRM ${moduleKey}:`, result.error?.message);
+
+  if (moduleKey === "attendance" && result.error?.code === "23505") {
+    return {
+      error: "Attendance for this employee on this date already exists. Please edit the existing record instead.",
+    };
   }
+
+  return {
+    error: `Could not save ${moduleKey}. Check your access and required fields.`,
+  };
+}
+
 
   revalidatePath(`/${moduleKey}`);
   revalidatePath("/dashboard");
@@ -195,6 +246,9 @@ export async function deleteHrmRecord(
   }
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can delete this record." };
+  }
 
   const table = {
     employees: "employees",
@@ -237,21 +291,17 @@ export async function reviewHrmLeave(
   if (!parsed.success) return { error: "Check the leave review details." };
   const context = await getHrmContext();
   if (!context.ok) return { error: context.error };
+  if (!context.canManage) {
+    return { error: "Only an HRM manager or admin can review leave requests." };
+  }
 
-  const { data, error } = await context.supabase
-    .from("leave_requests")
-    .update({
-      status: parsed.data.decision,
-      review_note: parsed.data.note || null,
-      reviewed_at: new Date().toISOString(),
-    })
-    .eq("id", parsed.data.leave_id)
-    .eq("organization_id", context.organizationId)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-  if (error || !data) {
-    console.error("Could not review HRM leave:", error?.message ?? "Leave request is not pending.");
+  const { error } = await context.supabase.rpc("review_hrm_leave_request", {
+    target_leave_id: parsed.data.leave_id,
+    decision: parsed.data.decision,
+    manager_note: parsed.data.note || null,
+  });
+  if (error) {
+    console.error("Could not review HRM leave:", error.message);
     return { error: "Leave request was not updated. It may already be reviewed." };
   }
   revalidatePath("/leaves");

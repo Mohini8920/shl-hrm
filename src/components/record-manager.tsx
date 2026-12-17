@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useActionState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2, Download } from "lucide-react";
 import type { ModuleDefinition, ModuleField, ModuleKey, SelectOption } from "@/lib/hrm/modules";
 import {
   deleteHrmRecord,
@@ -14,6 +14,46 @@ import {
 type HrmRow = Record<string, unknown> & { id: string };
 type Options = Record<string, SelectOption[]>;
 const emptyState: HrmActionState = {};
+function exportAttendanceCsv(records: HrmRow[]) {
+  const headers = [
+    "Employee",
+    "Date",
+    "Check In",
+    "Check Out",
+    "Status",
+    "Notes",
+  ];
+
+  const rows = records.map((record) => [
+    record.employee_name ?? record.employee_id,
+    record.work_date,
+    record.check_in,
+    record.check_out,
+    record.status,
+    record.notes,
+  ]);
+
+  const csv = [headers, ...rows]
+    .map((row) =>
+      row
+        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+        .join(","),
+    )
+    .join("\n");
+
+  const blob = new Blob(["\uFEFF" + csv], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "attendance-records.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
 
 function ActionMessage({ state }: { state: HrmActionState }) {
   if (state.error) {
@@ -154,6 +194,7 @@ export function RecordManager({
   records,
   options,
   canManage,
+  canRequestLeave,
   migrationError,
 }: {
   module: ModuleKey;
@@ -161,15 +202,47 @@ export function RecordManager({
   records: HrmRow[];
   options: Options;
   canManage: boolean;
+  canRequestLeave: boolean;
   migrationError?: string;
 }) {
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return needle
-      ? records.filter((row) => Object.values(row).some((value) => String(value ?? "").toLowerCase().includes(needle)))
-      : records;
-  }, [records, search]);
+  const needle = search.trim().toLowerCase();
+
+  return records.filter((row) => {
+    const matchesSearch =
+      !needle ||
+      Object.values(row).some((value) =>
+        String(value ?? "").toLowerCase().includes(needle),
+      );
+
+    const matchesStatus =
+      statusFilter === "all" || row.status === statusFilter;
+
+    const date = String(row.work_date ?? "").slice(0, 10);
+
+    const matchesFromDate = !fromDate || date >= fromDate;
+    const matchesToDate = !toDate || date <= toDate;
+
+    return (
+      matchesSearch &&
+      (module !== "attendance" ||
+        (matchesStatus && matchesFromDate && matchesToDate))
+    );
+  });
+}, [records, search, statusFilter, fromDate, toDate, module]);
+
+const attendanceStats = useMemo(() => {
+  return {
+    present: records.filter((r) => r.status === "present").length,
+    absent: records.filter((r) => r.status === "absent").length,
+    late: records.filter((r) => r.status === "late").length,
+    halfDay: records.filter((r) => r.status === "half_day").length,
+  };
+}, [records]);
 
   return (
     <main className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9">
@@ -184,6 +257,52 @@ export function RecordManager({
         </span>
       </header>
 
+      {module === "attendance" && !migrationError && (
+  <section className="mt-6">
+    <p className="mb-3 text-xs text-[#858a97]">
+      Summary of the latest {records.length} loaded records
+    </p>
+
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {[
+        {
+          label: "Present",
+          value: attendanceStats.present,
+          color: "bg-emerald-50 text-emerald-700",
+        },
+        {
+          label: "Absent",
+          value: attendanceStats.absent,
+          color: "bg-red-50 text-red-700",
+        },
+        {
+          label: "Late",
+          value: attendanceStats.late,
+          color: "bg-amber-50 text-amber-700",
+        },
+        {
+          label: "Half day",
+          value: attendanceStats.halfDay,
+          color: "bg-blue-50 text-blue-700",
+        },
+      ].map((item) => (
+        <div
+          key={item.label}
+          className="rounded-xl border border-[#e8eaf0] bg-white p-4"
+        >
+          <span
+            className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${item.color}`}
+          >
+            {item.label}
+          </span>
+          <p className="mt-3 text-2xl font-semibold text-[#30333e]">
+            {item.value}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
       {migrationError ? (
         <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
           <h2 className="font-semibold">HRM database setup required</h2>
@@ -192,32 +311,94 @@ export function RecordManager({
         </section>
       ) : (
         <>
-          {(canManage || module === "leaves") && (
-            <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0}>
+          {(canManage || (module === "leaves" && canRequestLeave)) && (
+            <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0 && (module !== "leaves" || canRequestLeave)}>
               <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[#30333e]">
                 <Plus size={16} className="text-[#514ed5]" />
-                {module === "leaves" ? "Apply for leave" : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
+                {module === "leaves"
+                  ? canManage
+                    ? "Create leave request"
+                    : "Apply for leave"
+                  : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
               </summary>
               <div className="mt-5">
                 <RecordForm definition={definition} module={module} options={options} />
               </div>
             </details>
           )}
+          {module === "leaves" && !canRequestLeave && !canManage && (
+            <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+              Your employee profile is not linked to this account. Contact HR to request leave.
+            </p>
+          )}
 
           <section className="mt-5 overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] px-4 py-4 sm:px-5">
-              <h2 className="text-sm font-semibold text-[#30333e]">Records</h2>
-              <label className="flex h-9 min-w-56 items-center gap-2 rounded-lg border border-[#e4e6ec] px-3 text-[#858a97]">
-                <Search size={15} />
-                <input aria-label="Search records" className="w-full bg-transparent text-xs text-[#343844] outline-none" onChange={(event) => setSearch(event.target.value)} placeholder="Search records" value={search} />
-              </label>
-            </div>
+  <h2 className="text-sm font-semibold text-[#30333e]">Records</h2>
+
+  <div className="flex flex-wrap items-center gap-2">
+    <label className="flex h-9 min-w-56 items-center gap-2 rounded-lg border border-[#e4e6ec] px-3 text-[#858a97]">
+      <Search size={15} />
+      <input
+        aria-label="Search records"
+        className="w-full bg-transparent text-xs text-[#343844] outline-none"
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search records"
+        value={search}
+      />
+    </label>
+
+    {module === "attendance" && (
+      <>
+        <select
+          aria-label="Filter by status"
+          className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2 text-xs"
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+        >
+          <option value="all">All statuses</option>
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+          <option value="late">Late</option>
+          <option value="half_day">Half day</option>
+          <option value="leave">Leave</option>
+        </select>
+
+        <input
+          aria-label="From date"
+          type="date"
+          className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
+          value={fromDate}
+          onChange={(event) => setFromDate(event.target.value)}
+        />
+
+        <input
+          aria-label="To date"
+          type="date"
+          className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
+          value={toDate}
+          onChange={(event) => setToDate(event.target.value)}
+        />
+
+        <button
+          type="button"
+          onClick={() => exportAttendanceCsv(filtered)}
+          disabled={filtered.length === 0}
+          className="flex h-9 items-center gap-2 rounded-lg bg-[#514ed5] px-3 text-xs font-medium text-white hover:bg-[#403bb3] disabled:opacity-50"
+        >
+          <Download size={14} />
+          Export CSV
+        </button>
+      </>
+    )}
+  </div>
+</div>
             {filtered.length === 0 ? (
               <div className="px-6 py-14 text-center">
                 <p className="text-sm font-medium text-[#555b68]">
                   {records.length ? "No matching records." : module === "leaves" ? "No leave requests found." : `No ${definition.title.toLowerCase()} found.`}
                 </p>
-                {!records.length && (canManage || module === "leaves") && (
+                {!records.length && (canManage || (module === "leaves" && canRequestLeave)) && (
                   <p className="mt-1 text-xs text-[#898e9a]">Use the form above to add the first record.</p>
                 )}
               </div>
