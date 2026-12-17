@@ -30,13 +30,33 @@ const designationSchema = z.object({
   department_id: z.string().uuid().or(z.literal("")),
   description: z.string().trim().max(2000),
 });
+
 const attendanceSchema = z.object({
   employee_id: z.string().uuid(),
   work_date: z.iso.date(),
-  check_in: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
-  check_out: z.string().regex(/^\d{2}:\d{2}$/).or(z.literal("")),
+  check_in: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
+  check_out: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal("")),
   status: z.enum(["present", "absent", "late", "half_day", "leave"]),
   notes: z.string().trim().max(2000),
+}).superRefine((data, ctx) => {
+  if (data.check_in && data.check_out && data.check_out < data.check_in) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["check_out"],
+      message: "Check-out time cannot be earlier than check-in time.",
+    });
+  }
+
+  if (
+    (data.status === "absent" || data.status === "leave") &&
+    (data.check_in || data.check_out)
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["status"],
+      message: "Absent or leave records cannot have check-in or check-out times.",
+    });
+  }
 });
 const leaveSchema = z.object({
   employee_id: z.string().uuid(),
@@ -191,10 +211,21 @@ export async function saveHrmRecord(
         .maybeSingle()
     : await context.supabase.from(table).insert(payload).select("id").maybeSingle();
 
-  if (result.error || !result.data) {
-    console.error(`Could not save HRM ${moduleKey}:`, result.error?.message);
-    return { error: `Could not save ${moduleKey}. Check your access and required fields.` };
+  
+if (result.error || !result.data) {
+  console.error(`Could not save HRM ${moduleKey}:`, result.error?.message);
+
+  if (moduleKey === "attendance" && result.error?.code === "23505") {
+    return {
+      error: "Attendance for this employee on this date already exists. Please edit the existing record instead.",
+    };
   }
+
+  return {
+    error: `Could not save ${moduleKey}. Check your access and required fields.`,
+  };
+}
+
 
   revalidatePath(`/${moduleKey}`);
   revalidatePath("/dashboard");
