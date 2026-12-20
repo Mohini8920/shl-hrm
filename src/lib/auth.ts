@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
-export type UserRole = "admin" | "hr";
+export type UserRole = "admin" | "hr" | "employee";
 
 export interface SessionUser {
   id: string;
@@ -24,7 +24,9 @@ function isHrmProfile(value: unknown): value is HrmProfile {
   return (
     typeof profile.organization_id === "string" &&
     typeof profile.full_name === "string" &&
-    (profile.role === "admin" || profile.role === "manager")
+    (profile.role === "admin" ||
+      profile.role === "manager" ||
+      profile.role === "employee")
   );
 }
 
@@ -57,13 +59,17 @@ export async function resolveSessionUser(supabase: SupabaseClient) {
       email: data.user.email ?? "",
       name: profile.full_name,
       organizationId: profile.organization_id,
-      role: profile.role === "admin" ? "admin" as const : "hr" as const,
+      role:
+        profile.role === "admin"
+          ? "admin" as const
+          : profile.role === "manager"
+            ? "hr" as const
+            : "employee" as const,
     },
   };
 }
 
 export async function authenticateUser(
-  role: UserRole,
   email: string,
   password: string,
 ): Promise<{ user: SessionUser | null; error?: string }> {
@@ -75,7 +81,7 @@ export async function authenticateUser(
     };
   }
 
-  // Clear a previous account first so changing portals cannot reuse its session.
+  // Clear a previous account first so changing accounts cannot reuse its session.
   const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
   if (signOutError) {
     console.error("Could not clear the previous Supabase session:", signOutError.message);
@@ -99,17 +105,8 @@ export async function authenticateUser(
     return {
       user: null,
       error: session.ok
-        ? "This account does not have HR or Admin access. Contact your administrator."
+        ? "This account doesn't have access to SHL HRM. Contact your administrator."
         : session.error,
-    };
-  }
-
-  if (session.user.role !== role) {
-    await supabase.auth.signOut({ scope: "local" });
-    const correctPortal = session.user.role === "admin" ? "Admin" : "HR";
-    return {
-      user: null,
-      error: `This account belongs to the ${correctPortal} portal. Select ${correctPortal} and try again.`,
     };
   }
 
@@ -139,6 +136,7 @@ export function getRoleHomePath(role: UserRole): string {
   const paths: Record<UserRole, string> = {
     admin: "/dashboard",
     hr: "/dashboard",
+    employee: "/dashboard",
   };
   return paths[role];
 }
