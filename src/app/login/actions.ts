@@ -19,18 +19,14 @@ export async function loginAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const roleValue = String(formData.get("role") || "").trim();
   const id = String(formData.get("id") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if (roleValue !== "admin" && roleValue !== "hr") {
-    return { error: "Please select a valid role." };
-  }
   if (!id || id.length > 254 || !password || password.length > 1024) {
     return { error: "Enter your ID and password." };
   }
 
-  const result = await authenticateUser(roleValue, id, password);
+  const result = await authenticateUser(id, password);
   if (!result.user) return { error: result.error ?? "Sign-in failed. Try again." };
   redirect(getRoleHomePath(result.user.role));
 }

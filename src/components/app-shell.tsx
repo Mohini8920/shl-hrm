@@ -83,7 +83,7 @@ export function AppShell({
         <div className="border-t border-[#eceef2] p-4">
           <p className="truncate text-xs font-semibold text-[#292b29]">{user.name}</p>
           <p className="mt-1 truncate text-[11px] text-[#858a97]">
-            {user.email} · {user.role === "admin" ? "Admin" : "HR"}
+            {user.email} · {user.role === "admin" ? "Admin" : user.role === "hr" ? "HR" : "Employee"}
           </p>
           <form action={logoutAction} className="mt-3">
             <button className="inline-flex items-center gap-2 text-xs font-medium text-[#646a78] transition hover:text-[#b64038]" type="submit">

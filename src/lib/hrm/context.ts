@@ -23,7 +23,7 @@ export async function getHrmContext() {
     return {
       ok: false as const,
       reason: "unauthenticated" as const,
-      error: "Sign in with an HR or Admin account to access the HRM workspace.",
+      error: "Sign in with your SHL work account to access the HRM workspace.",
     };
   }
 
