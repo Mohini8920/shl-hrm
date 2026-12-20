@@ -1,8 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
-import { Plus, Search, Trash2, Download } from "lucide-react";
+import {
+  ChevronDown,
+  Download,
+  Minus,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import type { ModuleDefinition, ModuleField, ModuleKey, SelectOption } from "@/lib/hrm/modules";
 import {
   deleteHrmRecord,
@@ -14,16 +23,24 @@ import {
 type HrmRow = Record<string, unknown> & { id: string };
 type Options = Record<string, SelectOption[]>;
 const emptyState: HrmActionState = {};
-function exportAttendanceCsv(records: HrmRow[]) {
-  const headers = [
-    "Employee",
-    "Date",
-    "Check In",
-    "Check Out",
-    "Status",
-    "Notes",
-  ];
 
+const statusBadgeStyles: Record<string, string> = {
+  active: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  present: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  approved: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  on_leave: "border-amber-200 bg-amber-50 text-amber-800",
+  late: "border-amber-200 bg-amber-50 text-amber-800",
+  half_day: "border-blue-200 bg-blue-50 text-blue-800",
+  pending: "border-amber-200 bg-amber-50 text-amber-800",
+  leave: "border-blue-200 bg-blue-50 text-blue-800",
+  inactive: "border-slate-200 bg-slate-100 text-slate-700",
+  absent: "border-rose-200 bg-rose-50 text-rose-800",
+  rejected: "border-rose-200 bg-rose-50 text-rose-800",
+  terminated: "border-rose-200 bg-rose-50 text-rose-800",
+};
+
+function exportAttendanceCsv(records: HrmRow[]) {
+  const headers = ["Employee", "Date", "Check In", "Check Out", "Status", "Notes"];
   const rows = records.map((record) => [
     record.employee_name ?? record.employee_id,
     record.work_date,
@@ -47,20 +64,26 @@ function exportAttendanceCsv(records: HrmRow[]) {
 
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-
   link.href = url;
   link.download = "attendance-records.csv";
   link.click();
-
   URL.revokeObjectURL(url);
 }
 
 function ActionMessage({ state }: { state: HrmActionState }) {
   if (state.error) {
-    return <p aria-live="polite" className="text-xs text-red-700" role="alert">{state.error}</p>;
+    return (
+      <p aria-live="polite" className="text-xs font-medium text-red-700" role="alert">
+        {state.error}
+      </p>
+    );
   }
   if (state.success) {
-    return <p aria-live="polite" className="text-xs text-emerald-700" role="status">{state.success}</p>;
+    return (
+      <p aria-live="polite" className="text-xs font-medium text-emerald-700" role="status">
+        {state.success}
+      </p>
+    );
   }
   return null;
 }
@@ -73,18 +96,29 @@ function fieldValue(record: HrmRow | undefined, field: ModuleField) {
   return String(value);
 }
 
+function formatStatusLabel(value: unknown) {
+  if (typeof value !== "string" || !value) return "—";
+  const spaced = value.replaceAll("_", " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 function RecordForm({
   module,
   definition,
   options,
   record,
+  onCancel,
 }: {
   module: ModuleKey;
   definition: ModuleDefinition;
   options: Options;
   record?: HrmRow;
+  onCancel?: () => void;
 }) {
   const [state, action, pending] = useActionState(saveHrmRecord, emptyState);
+  const controlClass =
+    "mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm text-[#30333e] outline-none transition focus:border-[#7774e5]";
+
   return (
     <form action={action} className="space-y-4">
       <input name="module" type="hidden" value={module} />
@@ -92,47 +126,75 @@ function RecordForm({
       <div className="grid gap-3 sm:grid-cols-2">
         {definition.fields.map((field) => {
           const value = fieldValue(record, field);
-          const common = {
-            className: "mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm outline-none focus:border-[#7774e5]",
-            defaultValue: value,
-            name: field.name,
-            required: field.required,
-          };
+          const labelContent = (
+            <span>
+              {field.label}
+              {field.required && <span className="ml-0.5 text-rose-600">*</span>}
+            </span>
+          );
+
           if (field.kind === "textarea") {
             return (
               <label className="text-xs font-medium text-[#555b68] sm:col-span-2" key={field.name}>
-                {field.label}
+                {labelContent}
                 <textarea
-                  className="mt-1.5 min-h-20 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2 text-sm outline-none focus:border-[#7774e5]"
+                  className="mt-1.5 min-h-20 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2 text-sm text-[#30333e] outline-none transition focus:border-[#7774e5]"
                   defaultValue={value}
                   maxLength={2000}
                   name={field.name}
+                  placeholder={field.placeholder}
                   required={field.required}
                 />
               </label>
             );
           }
+
           if (field.kind === "select") {
             const choices = field.choices ?? (field.optionsKey ? options[field.optionsKey] ?? [] : []);
+            const emptyLabel = field.required
+              ? `Select ${field.label.toLowerCase()}`
+              : choices.length === 0 && field.optionsKey
+                ? `No ${field.label.toLowerCase()}s added`
+                : "Not set";
+
             return (
               <label className="text-xs font-medium text-[#555b68]" key={field.name}>
-                {field.label}
-                <select {...common} className={`${common.className} capitalize`}>
-                  <option value="">{field.required ? `Select ${field.label.toLowerCase()}` : "Not set"}</option>
-                  {choices.map((choice) => (
-                    <option key={choice.value} value={choice.value}>{choice.label}</option>
-                  ))}
-                </select>
+                {labelContent}
+                <div className="relative mt-1.5">
+                  <select
+                    className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#30333e] outline-none transition focus:border-[#7774e5]"
+                    defaultValue={value}
+                    name={field.name}
+                    required={field.required}
+                  >
+                    <option value="">{emptyLabel}</option>
+                    {choices.map((choice) => (
+                      <option key={choice.value} value={choice.value}>
+                        {choice.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#858a97]"
+                    size={15}
+                  />
+                </div>
               </label>
             );
           }
+
           return (
             <label className="text-xs font-medium text-[#555b68]" key={field.name}>
-              {field.label}
+              {labelContent}
               <input
-                {...common}
                 autoComplete={field.kind === "email" ? "email" : undefined}
+                className={controlClass}
+                defaultValue={value}
                 maxLength={field.kind === "date" ? undefined : 160}
+                name={field.name}
+                placeholder={field.placeholder}
+                required={field.required}
                 type={field.kind ?? "text"}
               />
             </label>
@@ -140,13 +202,24 @@ function RecordForm({
         })}
       </div>
       <ActionMessage state={state} />
-      <button
-        className="h-9 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white hover:bg-[#403bb3] disabled:opacity-60"
-        disabled={pending}
-        type="submit"
-      >
-        {pending ? "Saving…" : record ? "Save changes" : "Create record"}
-      </button>
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        {onCancel && (
+          <button
+            className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-4 text-xs font-semibold text-[#555b68] transition hover:bg-[#f6f7f9]"
+            onClick={onCancel}
+            type="button"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          className="h-9 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white transition hover:bg-[#403bb3] disabled:opacity-60"
+          disabled={pending}
+          type="submit"
+        >
+          {pending ? "Saving…" : record ? "Save changes" : "Create record"}
+        </button>
+      </div>
     </form>
   );
 }
@@ -163,7 +236,12 @@ function DeleteRecordForm({ module, recordId }: { module: ModuleKey; recordId: s
     >
       <input name="module" type="hidden" value={module} />
       <input name="record_id" type="hidden" value={recordId} />
-      <button aria-label="Delete record" className="rounded-md p-2 text-[#898e9a] hover:bg-red-50 hover:text-red-700 disabled:opacity-60" disabled={pending} type="submit">
+      <button
+        aria-label="Delete record"
+        className="rounded-md p-2 text-[#898e9a] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
+        disabled={pending}
+        type="submit"
+      >
         <Trash2 size={15} />
       </button>
       <ActionMessage state={state} />
@@ -177,10 +255,22 @@ function LeaveReviewForm({ leaveId }: { leaveId: string }) {
     <form action={action} className="flex flex-wrap items-center gap-2">
       <input name="leave_id" type="hidden" value={leaveId} />
       <input name="note" type="hidden" value="" />
-      <button className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-60" disabled={pending} name="decision" type="submit" value="approved">
+      <button
+        className="rounded-md bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+        disabled={pending}
+        name="decision"
+        type="submit"
+        value="approved"
+      >
         Approve
       </button>
-      <button className="rounded-md bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-800 hover:bg-red-100 disabled:opacity-60" disabled={pending} name="decision" type="submit" value="rejected">
+      <button
+        className="rounded-md bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-800 hover:bg-red-100 disabled:opacity-60"
+        disabled={pending}
+        name="decision"
+        type="submit"
+        value="rejected"
+      >
         Reject
       </button>
       <ActionMessage state={state} />
@@ -207,45 +297,79 @@ export function RecordManager({
 }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(
+    records.length === 0 && (module !== "leaves" || canRequestLeave),
+  );
+  const [editingRecord, setEditingRecord] = useState<HrmRow | null>(null);
+
+  useEffect(() => {
+    if (!editingRecord) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setEditingRecord(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingRecord]);
+
   const filtered = useMemo(() => {
-  const needle = search.trim().toLowerCase();
+    const needle = search.trim().toLowerCase();
 
-  return records.filter((row) => {
-    const matchesSearch =
-      !needle ||
-      Object.values(row).some((value) =>
-        String(value ?? "").toLowerCase().includes(needle),
-      );
+    return records.filter((row) => {
+      const matchesSearch =
+        !needle ||
+        Object.values(row).some((value) =>
+          String(value ?? "").toLowerCase().includes(needle),
+        );
 
-    const matchesStatus =
-      statusFilter === "all" || row.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "all" || row.status === statusFilter;
 
-    const date = String(row.work_date ?? "").slice(0, 10);
+      const matchesDepartment =
+        departmentFilter === "all" || row.department_id === departmentFilter;
 
-    const matchesFromDate = !fromDate || date >= fromDate;
-    const matchesToDate = !toDate || date <= toDate;
+      const date = String(row.work_date ?? "").slice(0, 10);
+      const matchesFromDate = !fromDate || date >= fromDate;
+      const matchesToDate = !toDate || date <= toDate;
 
-    return (
-      matchesSearch &&
-      (module !== "attendance" ||
-        (matchesStatus && matchesFromDate && matchesToDate))
-    );
-  });
-}, [records, search, statusFilter, fromDate, toDate, module]);
+      if (module === "attendance") {
+        return matchesSearch && matchesStatus && matchesFromDate && matchesToDate;
+      }
+      if (module === "employees") {
+        return matchesSearch && matchesStatus && matchesDepartment;
+      }
+      return matchesSearch;
+    });
+  }, [records, search, statusFilter, departmentFilter, fromDate, toDate, module]);
 
-const attendanceStats = useMemo(() => {
-  return {
-    present: records.filter((r) => r.status === "present").length,
-    absent: records.filter((r) => r.status === "absent").length,
-    late: records.filter((r) => r.status === "late").length,
-    halfDay: records.filter((r) => r.status === "half_day").length,
-  };
-}, [records]);
+  const hasActiveFilters = Boolean(
+    search.trim() ||
+      statusFilter !== "all" ||
+      departmentFilter !== "all" ||
+      fromDate ||
+      toDate,
+  );
+
+  const attendanceStats = useMemo(() => {
+    return {
+      present: records.filter((r) => r.status === "present").length,
+      absent: records.filter((r) => r.status === "absent").length,
+      late: records.filter((r) => r.status === "late").length,
+      halfDay: records.filter((r) => r.status === "half_day").length,
+    };
+  }, [records]);
+
+  const addButtonLabel =
+    module === "leaves"
+      ? canManage
+        ? "Create leave request"
+        : "Apply for leave"
+      : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`;
 
   return (
-    <main className="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9">
+    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
       <p className="text-xs font-medium text-[#828795]">HRM / {definition.title}</p>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -253,56 +377,38 @@ const attendanceStats = useMemo(() => {
           <p className="mt-1 text-sm text-[#7b808d]">{definition.description}</p>
         </div>
         <span className="rounded-lg border border-[#e8eaf0] bg-white px-3 py-2 text-xs text-[#747a87]">
-          {records.length === 100 ? "Showing latest 100 records" : `${records.length} ${records.length === 1 ? "record" : "records"}`}
+          {hasActiveFilters
+            ? `Showing ${filtered.length} of ${records.length}`
+            : records.length === 100
+              ? "Showing latest 100 records"
+              : `${records.length} ${records.length === 1 ? "record" : "records"}`}
         </span>
       </header>
 
       {module === "attendance" && !migrationError && (
-  <section className="mt-6">
-    <p className="mb-3 text-xs text-[#858a97]">
-      Summary of the latest {records.length} loaded records
-    </p>
-
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {[
-        {
-          label: "Present",
-          value: attendanceStats.present,
-          color: "bg-emerald-50 text-emerald-700",
-        },
-        {
-          label: "Absent",
-          value: attendanceStats.absent,
-          color: "bg-red-50 text-red-700",
-        },
-        {
-          label: "Late",
-          value: attendanceStats.late,
-          color: "bg-amber-50 text-amber-700",
-        },
-        {
-          label: "Half day",
-          value: attendanceStats.halfDay,
-          color: "bg-blue-50 text-blue-700",
-        },
-      ].map((item) => (
-        <div
-          key={item.label}
-          className="rounded-xl border border-[#e8eaf0] bg-white p-4"
-        >
-          <span
-            className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${item.color}`}
-          >
-            {item.label}
-          </span>
-          <p className="mt-3 text-2xl font-semibold text-[#30333e]">
-            {item.value}
+        <section className="mt-6">
+          <p className="mb-3 text-xs text-[#858a97]">
+            Summary of the latest {records.length} loaded records
           </p>
-        </div>
-      ))}
-    </div>
-  </section>
-)}
+
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { label: "Present", value: attendanceStats.present, color: "bg-emerald-50 text-emerald-700" },
+              { label: "Absent", value: attendanceStats.absent, color: "bg-red-50 text-red-700" },
+              { label: "Late", value: attendanceStats.late, color: "bg-amber-50 text-amber-700" },
+              { label: "Half day", value: attendanceStats.halfDay, color: "bg-blue-50 text-blue-700" },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-[#e8eaf0] bg-white p-4">
+                <span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${item.color}`}>
+                  {item.label}
+                </span>
+                <p className="mt-3 text-2xl font-semibold text-[#30333e]">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {migrationError ? (
         <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
           <h2 className="font-semibold">HRM database setup required</h2>
@@ -312,20 +418,38 @@ const attendanceStats = useMemo(() => {
       ) : (
         <>
           {(canManage || (module === "leaves" && canRequestLeave)) && (
-            <details className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6" open={records.length === 0 && (module !== "leaves" || canRequestLeave)}>
-              <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[#30333e]">
-                <Plus size={16} className="text-[#514ed5]" />
-                {module === "leaves"
-                  ? canManage
-                    ? "Create leave request"
-                    : "Apply for leave"
-                  : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`}
-              </summary>
-              <div className="mt-5">
-                <RecordForm definition={definition} module={module} options={options} />
-              </div>
-            </details>
+            <section className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
+              <button
+                aria-expanded={isCreateOpen}
+                className="flex w-full items-center justify-between gap-2 text-left text-sm font-semibold text-[#30333e]"
+                onClick={() => setIsCreateOpen((prev) => !prev)}
+                type="button"
+              >
+                <span className="inline-flex items-center gap-2">
+                  {isCreateOpen ? (
+                    <Minus size={16} className="text-[#514ed5]" />
+                  ) : (
+                    <Plus size={16} className="text-[#514ed5]" />
+                  )}
+                  {addButtonLabel}
+                </span>
+                <span className="text-xs font-medium text-[#747a87]">
+                  {isCreateOpen ? "Hide form" : "Open form"}
+                </span>
+              </button>
+              {isCreateOpen && (
+                <div className="mt-5 border-t border-[#f0f1f4] pt-5">
+                  <RecordForm
+                    definition={definition}
+                    module={module}
+                    onCancel={() => setIsCreateOpen(false)}
+                    options={options}
+                  />
+                </div>
+              )}
+            </section>
           )}
+
           {module === "leaves" && !canRequestLeave && !canManage && (
             <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
               Your employee profile is not linked to this account. Contact HR to request leave.
@@ -334,122 +458,324 @@ const attendanceStats = useMemo(() => {
 
           <section className="mt-5 overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] px-4 py-4 sm:px-5">
-  <h2 className="text-sm font-semibold text-[#30333e]">Records</h2>
+              <h2 className="text-sm font-semibold text-[#30333e]">Records</h2>
 
-  <div className="flex flex-wrap items-center gap-2">
-    <label className="flex h-9 min-w-56 items-center gap-2 rounded-lg border border-[#e4e6ec] px-3 text-[#858a97]">
-      <Search size={15} />
-      <input
-        aria-label="Search records"
-        className="w-full bg-transparent text-xs text-[#343844] outline-none"
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search records"
-        value={search}
-      />
-    </label>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <label className="flex h-9 min-w-52 flex-1 items-center gap-2 rounded-lg border border-[#e4e6ec] bg-white px-3 text-[#858a97] focus-within:border-[#7774e5] sm:flex-initial">
+                  <Search size={15} className="shrink-0" />
+                  <input
+                    aria-label="Search records"
+                    className="w-full bg-transparent text-xs text-[#343844] outline-none"
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search records..."
+                    value={search}
+                  />
+                  {search && (
+                    <button
+                      aria-label="Clear search"
+                      className="rounded p-0.5 text-[#858a97] hover:text-[#30333e]"
+                      onClick={() => setSearch("")}
+                      type="button"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </label>
 
-    {module === "attendance" && (
-      <>
-        <select
-          aria-label="Filter by status"
-          className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2 text-xs"
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-        >
-          <option value="all">All statuses</option>
-          <option value="present">Present</option>
-          <option value="absent">Absent</option>
-          <option value="late">Late</option>
-          <option value="half_day">Half day</option>
-          <option value="leave">Leave</option>
-        </select>
+                {module === "employees" && (
+                  <>
+                    <div className="relative">
+                      <select
+                        aria-label="Filter by department"
+                        className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white pr-8 pl-2.5 text-xs text-[#343844] outline-none focus:border-[#7774e5]"
+                        onChange={(event) => setDepartmentFilter(event.target.value)}
+                        value={departmentFilter}
+                      >
+                        <option value="all">All departments</option>
+                        {(options.departments ?? []).map((dept) => (
+                          <option key={dept.value} value={dept.value}>
+                            {dept.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                        size={13}
+                      />
+                    </div>
 
-        <input
-          aria-label="From date"
-          type="date"
-          className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
-          value={fromDate}
-          onChange={(event) => setFromDate(event.target.value)}
-        />
+                    <div className="relative">
+                      <select
+                        aria-label="Filter by status"
+                        className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white pr-8 pl-2.5 text-xs text-[#343844] outline-none focus:border-[#7774e5]"
+                        onChange={(event) => setStatusFilter(event.target.value)}
+                        value={statusFilter}
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="on_leave">On leave</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="terminated">Terminated</option>
+                      </select>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                        size={13}
+                      />
+                    </div>
+                  </>
+                )}
 
-        <input
-          aria-label="To date"
-          type="date"
-          className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
-          value={toDate}
-          onChange={(event) => setToDate(event.target.value)}
-        />
+                {module === "attendance" && (
+                  <>
+                    <div className="relative">
+                      <select
+                        aria-label="Filter by status"
+                        className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white pr-8 pl-2.5 text-xs text-[#343844]"
+                        value={statusFilter}
+                        onChange={(event) => setStatusFilter(event.target.value)}
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="present">Present</option>
+                        <option value="absent">Absent</option>
+                        <option value="late">Late</option>
+                        <option value="half_day">Half day</option>
+                        <option value="leave">Leave</option>
+                      </select>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                        size={13}
+                      />
+                    </div>
 
-        <button
-          type="button"
-          onClick={() => exportAttendanceCsv(filtered)}
-          disabled={filtered.length === 0}
-          className="flex h-9 items-center gap-2 rounded-lg bg-[#514ed5] px-3 text-xs font-medium text-white hover:bg-[#403bb3] disabled:opacity-50"
-        >
-          <Download size={14} />
-          Export CSV
-        </button>
-      </>
-    )}
-  </div>
-</div>
+                    <input
+                      aria-label="From date"
+                      type="date"
+                      className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
+                      value={fromDate}
+                      onChange={(event) => setFromDate(event.target.value)}
+                    />
+
+                    <input
+                      aria-label="To date"
+                      type="date"
+                      className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
+                      value={toDate}
+                      onChange={(event) => setToDate(event.target.value)}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => exportAttendanceCsv(filtered)}
+                      disabled={filtered.length === 0}
+                      className="flex h-9 items-center gap-2 rounded-lg bg-[#514ed5] px-3 text-xs font-medium text-white hover:bg-[#403bb3] disabled:opacity-50"
+                    >
+                      <Download size={14} />
+                      Export CSV
+                    </button>
+                  </>
+                )}
+
+                {hasActiveFilters && (
+                  <button
+                    className="h-9 rounded-lg px-2.5 text-xs font-medium text-[#514ed5] hover:bg-[#f3f2ff]"
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("all");
+                      setDepartmentFilter("all");
+                      setFromDate("");
+                      setToDate("");
+                    }}
+                    type="button"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+
             {filtered.length === 0 ? (
               <div className="px-6 py-14 text-center">
                 <p className="text-sm font-medium text-[#555b68]">
-                  {records.length ? "No matching records." : module === "leaves" ? "No leave requests found." : `No ${definition.title.toLowerCase()} found.`}
+                  {records.length
+                    ? "No matching records."
+                    : module === "leaves"
+                      ? "No leave requests found."
+                      : `No ${definition.title.toLowerCase()} found.`}
                 </p>
                 {!records.length && (canManage || (module === "leaves" && canRequestLeave)) && (
                   <p className="mt-1 text-xs text-[#898e9a]">Use the form above to add the first record.</p>
                 )}
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[700px] text-left">
-                  <thead>
-                    <tr className="border-b border-[#eceef2] bg-[#fafbfc]">
-                      {definition.columns.map((column) => (
-                        <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#858a97]" key={column.key}>{column.label}</th>
-                      ))}
-                      {(canManage && definition.editable) || (module === "leaves" && canManage) ? (
-                        <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#858a97]">Actions</th>
-                      ) : null}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f0f1f4]">
-                    {filtered.map((record) => (
-                      <tr key={record.id}>
+              <>
+                {/* Mobile Card List (< md) */}
+                <div className="divide-y divide-[#f0f1f4] md:hidden">
+                  {filtered.map((record) => (
+                    <div className="space-y-3 p-4" key={record.id}>
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                         {definition.columns.map((column) => (
-                          <td className="max-w-64 px-4 py-3 text-xs text-[#555b68]" key={column.key}>
-                            {formatCell(record[column.key])}
-                          </td>
+                          <div className="min-w-0" key={column.key}>
+                            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#858a97]">
+                              {column.label}
+                            </p>
+                            <div className="mt-0.5 truncate text-xs text-[#30333e]">
+                              {column.key === "status" ? (
+                                <StatusBadge value={record[column.key]} />
+                              ) : (
+                                formatCell(record[column.key])
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      {(canManage && definition.editable) || (module === "leaves" && canManage) ? (
+                        <div className="flex items-center justify-end gap-2 border-t border-[#f0f1f4] pt-2.5">
+                          {module === "leaves" ? (
+                            record.status === "pending" ? (
+                              <LeaveReviewForm leaveId={record.id} />
+                            ) : (
+                              <span className="text-xs text-[#858a97]">Reviewed</span>
+                            )
+                          ) : (
+                            <>
+                              <button
+                                className="inline-flex items-center gap-1.5 rounded-md border border-[#e4e6ec] px-2.5 py-1.5 text-xs font-medium text-[#555b68] hover:border-[#7774e5] hover:text-[#514ed5]"
+                                onClick={() => setEditingRecord(record)}
+                                type="button"
+                              >
+                                <Pencil size={13} /> Edit
+                              </button>
+                              <DeleteRecordForm module={module} recordId={record.id} />
+                            </>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table (md+) */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-[#eceef2] bg-[#fafbfc]">
+                        {definition.columns.map((column) => (
+                          <th
+                            className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#858a97]"
+                            key={column.key}
+                          >
+                            {column.label}
+                          </th>
                         ))}
                         {(canManage && definition.editable) || (module === "leaves" && canManage) ? (
-                          <td className="px-4 py-3">
-                            {module === "leaves" ? (
-                              record.status === "pending" ? <LeaveReviewForm leaveId={record.id} /> : <span className="text-xs text-[#858a97]">Reviewed</span>
-                            ) : (
-                              <div className="flex items-center gap-2">
-                                <details className="relative">
-                                  <summary className="cursor-pointer rounded-md border border-[#e4e6ec] px-2.5 py-1.5 text-xs font-medium text-[#555b68]">Edit</summary>
-                                  <div className="absolute right-0 z-10 mt-2 w-[min(90vw,540px)] rounded-xl border border-[#e4e6ec] bg-white p-4 shadow-xl">
-                                    <RecordForm definition={definition} module={module} options={options} record={record} />
-                                  </div>
-                                </details>
-                                <DeleteRecordForm module={module} recordId={record.id} />
-                              </div>
-                            )}
-                          </td>
+                          <th className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-wide text-[#858a97]">
+                            Actions
+                          </th>
                         ) : null}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#f0f1f4]">
+                      {filtered.map((record) => (
+                        <tr className="hover:bg-[#fafbfc]" key={record.id}>
+                          {definition.columns.map((column) => (
+                            <td className="max-w-44 truncate px-3 py-3 text-xs text-[#555b68]" key={column.key}>
+                              {column.key === "status" ? (
+                                <StatusBadge value={record[column.key]} />
+                              ) : (
+                                formatCell(record[column.key])
+                              )}
+                            </td>
+                          ))}
+                          {(canManage && definition.editable) || (module === "leaves" && canManage) ? (
+                            <td className="px-3 py-3 text-right">
+                              {module === "leaves" ? (
+                                record.status === "pending" ? (
+                                  <LeaveReviewForm leaveId={record.id} />
+                                ) : (
+                                  <span className="text-xs text-[#858a97]">Reviewed</span>
+                                )
+                              ) : (
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                  <button
+                                    className="inline-flex items-center gap-1.5 rounded-md border border-[#e4e6ec] bg-white px-2.5 py-1.5 text-xs font-medium text-[#555b68] transition hover:border-[#7774e5] hover:text-[#514ed5]"
+                                    onClick={() => setEditingRecord(record)}
+                                    type="button"
+                                  >
+                                    <Pencil size={13} /> Edit
+                                  </button>
+                                  <DeleteRecordForm module={module} recordId={record.id} />
+                                </div>
+                              )}
+                            </td>
+                          ) : null}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
         </>
       )}
+
+      {/* Edit Slide-Over Drawer (outside table overflow container) */}
+      {editingRecord && (
+        <div
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex justify-end bg-[#14171f]/30 backdrop-blur-[1px]"
+          onClick={() => setEditingRecord(null)}
+          role="dialog"
+        >
+          <div
+            className="flex h-full w-full max-w-xl flex-col border-l border-[#e4e6ec] bg-white shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#eceef2] px-6 py-4">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#858a97]">
+                  Edit {definition.title.toLowerCase().replace(/s$/, "")}
+                </p>
+                <h2 className="mt-0.5 text-base font-semibold text-[#30333e]">
+                  {String(editingRecord.full_name ?? editingRecord.name ?? editingRecord.title ?? "Record details")}
+                </h2>
+              </div>
+              <button
+                aria-label="Close edit drawer"
+                className="flex size-8 items-center justify-center rounded-lg border border-[#e4e6ec] text-[#555b68] hover:bg-[#f6f7f9]"
+                onClick={() => setEditingRecord(null)}
+                type="button"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <RecordForm
+                definition={definition}
+                key={editingRecord.id}
+                module={module}
+                onCancel={() => setEditingRecord(null)}
+                options={options}
+                record={editingRecord}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
+  );
+}
+
+function StatusBadge({ value }: { value: unknown }) {
+  const key = typeof value === "string" ? value : "";
+  const style = statusBadgeStyles[key] ?? "border-slate-200 bg-slate-100 text-slate-700";
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${style}`}>
+      {formatStatusLabel(value)}
+    </span>
   );
 }
 
@@ -457,5 +783,11 @@ function formatCell(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value !== "string") return String(value);
   if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return new Date(value).toLocaleString();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const parsed = new Date(`${value}T00:00:00`);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+  }
   return value.replaceAll("_", " ");
 }

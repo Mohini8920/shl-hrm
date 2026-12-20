@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { AlertCircle } from "lucide-react";
 import { RecordManager } from "@/components/record-manager";
 import { getHrmContext } from "@/lib/hrm/context";
@@ -6,11 +8,31 @@ import { isModuleKey, moduleDefinitions, type SelectOption } from "@/lib/hrm/mod
 
 export const instant = false;
 
-export default async function HrmModulePage({
+export default function HrmModulePage({
   params,
 }: {
   params: Promise<{ module: string }>;
 }) {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
+          <div className="h-8 w-44 animate-pulse rounded-lg bg-[#e7e8ee]" />
+          <div className="mt-6 h-56 animate-pulse rounded-xl bg-white" />
+        </main>
+      }
+    >
+      <HrmModuleContent params={params} />
+    </Suspense>
+  );
+}
+
+async function HrmModuleContent({
+  params,
+}: {
+  params: Promise<{ module: string }>;
+}) {
+  await connection();
   const { module } = await params;
   if (!isModuleKey(module)) notFound();
 
@@ -100,8 +122,12 @@ export default async function HrmModulePage({
   }
 
   if (module === "employees") {
+    const deptNames = new Map((options.departments ?? []).map((item) => [item.value, item.label]));
+    const desigNames = new Map((options.designations ?? []).map((item) => [item.value, item.label]));
     for (const record of records) {
       record.full_name = `${record.first_name ?? ""} ${record.last_name ?? ""}`.trim();
+      record.department_name = deptNames.get(String(record.department_id ?? "")) ?? "";
+      record.designation_title = desigNames.get(String(record.designation_id ?? "")) ?? "";
     }
   }
 

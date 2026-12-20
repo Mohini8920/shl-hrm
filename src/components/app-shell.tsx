@@ -1,39 +1,8 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
-import {
-  CalendarDays,
-  ClipboardCheck,
-  FileText,
-  LayoutDashboard,
-  Settings,
-  UsersRound,
-  BriefcaseBusiness,
-  ContactRound,
-  Tags,
-  UserRoundCheck,
-  ChartNoAxesCombined,
-} from "lucide-react";
+import { LogOut, BriefcaseBusiness, ContactRound } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { logoutAction } from "@/app/login/actions";
-
-const navigation = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/employees", label: "Employees", icon: UsersRound },
-  { href: "/documents", label: "Documents", icon: FileText },
-  { href: "/departments", label: "Departments", icon: BriefcaseBusiness },
-  { href: "/designations", label: "Designations", icon: Tags },
-  { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
-  { href: "/leaves", label: "Leave management", icon: CalendarDays },
-  { href: "/holidays", label: "Holiday calendar", icon: UserRoundCheck },
-  { href: "/tasks", label: "Task management", icon: ClipboardCheck, managerOnly: true },
-  {
-    href: "/performance",
-    label: "Performance management",
-    icon: ChartNoAxesCombined,
-    managerOnly: true,
-  },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
+import { AppNav } from "@/components/app-nav";
 
 export function AppShell({
   children,
@@ -70,18 +39,7 @@ export function AppShell({
             </Link>
           </div>
         )}
-        <nav aria-label="HRM navigation" className="flex gap-1 overflow-x-auto px-3 pb-3 md:block md:flex-1 md:space-y-1 md:overflow-y-auto md:px-3">
-          {navigation.filter(({ managerOnly }) => canManage || !managerOnly).map(({ href, label, icon: Icon }) => (
-            <Link
-              className="flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium text-[#646a78] transition hover:bg-[#f3f2ff] hover:text-[#514ed5] md:text-sm"
-              href={href}
-              key={href}
-            >
-              <Icon size={17} />
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <AppNav canManage={canManage} />
         <div className="border-t border-[#eceef2] p-4">
           <p className="truncate text-xs font-semibold text-[#292b29]">{user.name}</p>
           <p className="mt-1 truncate text-[11px] text-[#858a97]">
