@@ -12,7 +12,7 @@ export default async function LoginPage() {
 
   return (
     <AuthLayout
-      footer={<p>Sign in with your SHL work email. Access is limited to HR and Admin accounts.</p>}
+      footer={<p>Sign in with your SHL work account.</p>}
     >
       {!isSupabaseConfigured && (
         <p
@@ -27,7 +27,7 @@ export default async function LoginPage() {
       {session && (
         <div className="mt-6 flex items-center justify-between gap-4 rounded-md border border-[#dfddd5] bg-white px-4 py-3">
           <p className="min-w-0 text-xs leading-5 text-[#65655f]">
-            Signed in as <span className="font-medium text-[#292b29]">{session.email}</span> ({session.role === "admin" ? "Admin" : "HR"})
+            Signed in as <span className="font-medium text-[#292b29]">{session.email}</span> ({session.role === "admin" ? "Admin" : session.role === "hr" ? "HR" : "Employee"})
           </p>
           <form action={logoutAction}>
             <button className="shrink-0 text-xs font-semibold text-[#514ed5] hover:underline" type="submit">
@@ -36,7 +36,7 @@ export default async function LoginPage() {
           </form>
         </div>
       )}
-      <LoginForm initialRole={session?.role} />
+      <LoginForm />
     </AuthLayout>
   );
 }
