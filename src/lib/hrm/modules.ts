@@ -15,6 +15,7 @@ export type ModuleField = {
   label: string;
   kind?: FieldKind;
   required?: boolean;
+  placeholder?: string;
   optionsKey?: string;
   choices?: SelectOption[];
 };
@@ -33,11 +34,11 @@ export const moduleDefinitions: Record<ModuleKey, ModuleDefinition> = {
     description: "Maintain employee records for your organization.",
     table: "employees",
     fields: [
-      { name: "employee_code", label: "Employee ID", required: true },
-      { name: "first_name", label: "First name", required: true },
-      { name: "last_name", label: "Last name", required: true },
-      { name: "email", label: "Email", kind: "email" },
-      { name: "phone", label: "Phone" },
+      { name: "employee_code", label: "Employee ID", required: true, placeholder: "e.g. EMP-001" },
+      { name: "first_name", label: "First name", required: true, placeholder: "First name" },
+      { name: "last_name", label: "Last name", required: true, placeholder: "Last name" },
+      { name: "email", label: "Email", kind: "email", placeholder: "name@company.com" },
+      { name: "phone", label: "Phone", placeholder: "+91 98765 43210" },
       { name: "department_id", label: "Department", kind: "select", optionsKey: "departments" },
       { name: "designation_id", label: "Designation", kind: "select", optionsKey: "designations" },
       { name: "hire_date", label: "Hire date", kind: "date" },
@@ -70,6 +71,10 @@ export const moduleDefinitions: Record<ModuleKey, ModuleDefinition> = {
       { key: "employee_code", label: "Employee ID" },
       { key: "full_name", label: "Name" },
       { key: "email", label: "Email" },
+      { key: "department_name", label: "Department" },
+      { key: "designation_title", label: "Designation" },
+      { key: "employment_type", label: "Type" },
+      { key: "hire_date", label: "Hire date" },
       { key: "status", label: "Status" },
     ],
     editable: true,
