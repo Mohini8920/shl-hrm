@@ -42,5 +42,7 @@ export async function saveHrmSettings(
   }
 
   revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  revalidatePath("/holidays");
   return { success: "HRM settings saved." };
 }

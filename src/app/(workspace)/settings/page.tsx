@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { Building2 } from "lucide-react";
 import { getHrmContext } from "@/lib/hrm/context";
 import { SettingsForm } from "./settings-form";
 
@@ -30,19 +31,33 @@ export default async function SettingsPage() {
       />
     );
   }
+
   return (
-    <main className="mx-auto max-w-[1080px] px-5 py-7 sm:px-8 sm:py-9">
-      <p className="text-xs font-medium text-[#828795]">HRM / Settings</p>
-      <header className="mt-2">
-        <h1 className="text-[26px] font-semibold tracking-[-0.04em]">Settings</h1>
+    <main className="mx-auto max-w-[1080px] space-y-5 px-5 py-7 sm:px-8 sm:py-9">
+      <header>
+        <p className="text-xs font-medium text-[#828795]">HRM / Settings</p>
+        <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.04em] text-[#181b22]">Settings</h1>
         <p className="mt-1 text-sm text-[#7b808d]">Organization-level HRM preferences.</p>
       </header>
-      <section className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
-        <h2 className="text-sm font-semibold">SHL organization</h2>
-        <p className="mt-2 text-sm text-[#747a87]">{context.organizationName}</p>
+
+      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#181b22]">
+          <Building2 className="text-[#514ed5]" size={16} />
+          <h2>SHL organization</h2>
+        </div>
+        <p className="mt-3 text-sm font-medium text-[#30333e]">{context.organizationName}</p>
+        <p className="mt-1 text-xs text-[#858a97]">
+          Organization-scoped workspace for employees, attendance, leaves, holidays, and documents.
+        </p>
       </section>
-      <section className="mt-5 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
-        <h2 className="text-sm font-semibold">HRM preferences</h2>
+
+      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
+        <div className="border-b border-[#f0f1f4] pb-4">
+          <h2 className="text-sm font-semibold text-[#181b22]">HRM preferences</h2>
+          <p className="mt-1 text-xs text-[#7b808d]">
+            Configure organization defaults used across Dashboard, Attendance, Leaves, and Holidays.
+          </p>
+        </div>
         <SettingsForm
           canManage={context.canManage}
           hoursPerDay={settings?.hours_per_day ?? 8}
