@@ -1,17 +1,39 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { FileText, CalendarDays, UserRound } from "lucide-react";
 import { getHrmContext } from "@/lib/hrm/context";
 
-export default async function EmployeeDashboardPage() {
+function EmployeeDashboardSkeleton() {
+  return (
+    <>
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-semibold tracking-widest text-[#514ed5]">EMPLOYEE PORTAL</p>
+        <div className="h-8 w-56 animate-pulse rounded-lg bg-[#e7e8ee]" />
+        <div className="h-4 w-80 animate-pulse rounded bg-[#e7e8ee]" />
+      </header>
+
+      <section className="grid gap-4 sm:grid-cols-3">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="h-36 animate-pulse rounded-2xl border border-[#e7e8ee] bg-white p-5 shadow-xs"
+          />
+        ))}
+      </section>
+    </>
+  );
+}
+
+async function EmployeeDashboardContent() {
   await connection();
 
   const context = await getHrmContext();
   if (!context.ok) redirect("/login");
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-6 md:p-8">
+    <>
       <header className="flex flex-col gap-1">
         <p className="text-xs font-semibold tracking-widest text-[#514ed5]">EMPLOYEE PORTAL</p>
         <h1 className="text-2xl font-semibold text-[#252833]">
@@ -64,6 +86,16 @@ export default async function EmployeeDashboardPage() {
           </p>
         </div>
       </section>
+    </>
+  );
+}
+
+export default function EmployeeDashboardPage() {
+  return (
+    <main className="mx-auto max-w-5xl space-y-6 p-6 md:p-8">
+      <Suspense fallback={<EmployeeDashboardSkeleton />}>
+        <EmployeeDashboardContent />
+      </Suspense>
     </main>
   );
 }
