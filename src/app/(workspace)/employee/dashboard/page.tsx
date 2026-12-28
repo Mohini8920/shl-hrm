@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { FileText, CalendarDays, UserRound } from "lucide-react";
 import { getHrmContext } from "@/lib/hrm/context";
 
 export default async function EmployeeDashboardPage() {
+  await connection();
+
   const context = await getHrmContext();
   if (!context.ok) redirect("/login");
 

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import {
   Users,
   FileText,
@@ -85,10 +87,31 @@ async function getAdminStats(
   };
 }
 
-export default async function AdminOverviewPage() {
+function AdminStatsSkeleton() {
+  return (
+    <>
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="h-28 animate-pulse rounded-xl border border-[#e7e8ee] bg-white p-5"
+          />
+        ))}
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="h-56 animate-pulse rounded-xl border border-[#e7e8ee] bg-white p-6 lg:col-span-2" />
+        <div className="h-56 animate-pulse rounded-xl border border-[#e7e8ee] bg-white p-6" />
+      </section>
+    </>
+  );
+}
+
+async function AdminStatsSection() {
+  await connection();
+
   const context = await getHrmContext();
   if (!context.ok) {
-    if (context.reason === "unauthenticated") redirect("/login");
     redirect("/login");
   }
 
@@ -106,41 +129,8 @@ export default async function AdminOverviewPage() {
     { label: "Open tasks", value: stats.openTasks, icon: CheckSquare, href: "/tasks" },
   ];
 
-  const modules = [
-    { title: "Employees", desc: "Directory, profiles, onboarding & roles", href: "/employees", icon: Users },
-    { title: "Documents", desc: "Policies, contracts & employee files", href: "/documents", icon: FileText },
-    { title: "Departments", desc: "Org units & reporting lines", href: "/departments", icon: Building2 },
-    { title: "Designations", desc: "Titles, bands & job grades", href: "/designations", icon: Tags },
-    { title: "Attendance", desc: "Daily check-ins, shifts & anomalies", href: "/attendance", icon: Clock },
-    { title: "Leave management", desc: "Approvals, balances & accruals", href: "/leaves", icon: CalendarOff },
-    { title: "Holiday calendar", desc: "Company & regional observances", href: "/holidays", icon: CalendarDays },
-    { title: "Task management", desc: "Sprint assignments & SLA tracking", href: "/tasks", icon: CheckSquare },
-    { title: "Performance", desc: "Reviews, OKRs & feedback cycles", href: "/performance", icon: TrendingUp },
-    { title: "Settings", desc: "Org config, auth & integrations", href: "/settings", icon: Settings },
-  ];
-
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e7e8ee] pb-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#514ed5]">
-            Admin Overview
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold text-[#252833]">
-            {context.organizationName}
-          </h1>
-          <p className="mt-1 text-sm text-[#747a87]">
-            Organization health metrics and direct navigation across HRM modules.
-          </p>
-        </div>
-        <Link
-          href="/admin/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e7e8ee] bg-white px-3.5 py-2 text-xs font-semibold text-[#252833] transition hover:border-[#514ed5] hover:text-[#514ed5]"
-        >
-          Executive dashboard <ArrowUpRight size={14} />
-        </Link>
-      </header>
-
+    <>
       {/* KPI Row */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map(({ label, value, icon: Icon, href }) => (
@@ -219,6 +209,49 @@ export default async function AdminOverviewPage() {
           </dl>
         </div>
       </section>
+    </>
+  );
+}
+
+const modules = [
+  { title: "Employees", desc: "Directory, profiles, onboarding & roles", href: "/employees", icon: Users },
+  { title: "Documents", desc: "Policies, contracts & employee files", href: "/documents", icon: FileText },
+  { title: "Departments", desc: "Org units & reporting lines", href: "/departments", icon: Building2 },
+  { title: "Designations", desc: "Titles, bands & job grades", href: "/designations", icon: Tags },
+  { title: "Attendance", desc: "Daily check-ins, shifts & anomalies", href: "/attendance", icon: Clock },
+  { title: "Leave management", desc: "Approvals, balances & accruals", href: "/leaves", icon: CalendarOff },
+  { title: "Holiday calendar", desc: "Company & regional observances", href: "/holidays", icon: CalendarDays },
+  { title: "Task management", desc: "Sprint assignments & SLA tracking", href: "/tasks", icon: CheckSquare },
+  { title: "Performance", desc: "Reviews, OKRs & feedback cycles", href: "/performance", icon: TrendingUp },
+  { title: "Settings", desc: "Org config, auth & integrations", href: "/settings", icon: Settings },
+];
+
+export default function AdminOverviewPage() {
+  return (
+    <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e7e8ee] pb-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#514ed5]">
+            Admin Overview
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold text-[#252833]">
+            Social House Learning
+          </h1>
+          <p className="mt-1 text-sm text-[#747a87]">
+            Organization health metrics and direct navigation across HRM modules.
+          </p>
+        </div>
+        <Link
+          href="/admin/dashboard"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#e7e8ee] bg-white px-3.5 py-2 text-xs font-semibold text-[#252833] transition hover:border-[#514ed5] hover:text-[#514ed5]"
+        >
+          Executive dashboard <ArrowUpRight size={14} />
+        </Link>
+      </header>
+
+      <Suspense fallback={<AdminStatsSkeleton />}>
+        <AdminStatsSection />
+      </Suspense>
 
       {/* Module Migration / Quick Launch Grid */}
       <section className="space-y-3">
