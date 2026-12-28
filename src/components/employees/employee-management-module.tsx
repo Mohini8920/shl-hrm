@@ -22,6 +22,7 @@ import {
   buildEmployeesCsv,
   computeEmployeeDashboardMetrics,
 } from "@/lib/employees/utils";
+import { EmployeeCredentialsCard } from "@/app/(workspace)/employees/employee-credentials-card";
 import { DeleteEmployeeDialog } from "./delete-employee-dialog";
 import { EmployeeDashboardOverview } from "./employee-dashboard-overview";
 import { EmployeeDetailsDrawer } from "./employee-details-drawer";
@@ -46,6 +47,11 @@ interface EmployeeManagementModuleProps {
 interface ToastState {
   id: number;
   message: string;
+}
+
+interface GeneratedCredentials {
+  email: string;
+  password: string;
 }
 
 function recomputeReportingRelations(list: EmployeeRecord[]): EmployeeRecord[] {
@@ -126,6 +132,8 @@ export function EmployeeManagementModule({
   }>({ open: false, editing: null, key: 0 });
   const [deletingEmployee, setDeletingEmployee] =
     useState<EmployeeRecord | null>(null);
+  const [createdCredentials, setCreatedCredentials] =
+    useState<GeneratedCredentials | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   useEffect(() => {
@@ -294,13 +302,21 @@ export function EmployeeManagementModule({
   }, []);
 
   const handleEmployeeSaved = useCallback(
-    (saved: EmployeeRecord, message: string, isEdit: boolean) => {
+    (
+      saved: EmployeeRecord,
+      message: string,
+      isEdit: boolean,
+      credentials?: GeneratedCredentials,
+    ) => {
       setLiveEmployees((prev) => {
         const next = isEdit
           ? prev.map((item) => (item.id === saved.id ? saved : item))
           : [saved, ...prev.filter((item) => item.id !== saved.id)];
         return recomputeReportingRelations(next);
       });
+      if (!isEdit && credentials) {
+        setCreatedCredentials(credentials);
+      }
       showToast(message);
       router.refresh();
     },
@@ -525,6 +541,23 @@ export function EmployeeManagementModule({
         onSaved={handleEmployeeSaved}
         open={formModalState.open}
       />
+
+      {/* One-Time Employee Login Credentials Modal */}
+      {createdCredentials ? (
+        <div
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+          role="dialog"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-2 shadow-2xl">
+            <EmployeeCredentialsCard
+              email={createdCredentials.email}
+              password={createdCredentials.password}
+              onDone={() => setCreatedCredentials(null)}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {/* Delete Confirmation Dialog */}
       <DeleteEmployeeDialog
