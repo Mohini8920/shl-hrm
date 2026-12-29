@@ -20,9 +20,7 @@
   gap: 1rem;
   overflow: hidden;
   padding: 0.65rem clamp(1rem, 5vw, 2.25rem);
-  background:
-    radial-gradient(ellipse at 80% 80%, rgb(169 142 84 / 12%), transparent 42%),
-    linear-gradient(145deg, #0a0e17 0%, #111923 58%, #141c28 100%);
+  background: #0a0e17;
 }
 
 .brand::before,
@@ -39,7 +37,7 @@
   right: -10rem;
   width: clamp(23rem, 46vw, 46rem);
   aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(169 142 84 / 17%) 0%, rgb(169 142 84 / 6%) 35%, transparent 70%);
+  border: 1px solid rgb(198 171 116 / 11%);
 }
 
 .brand::after {
@@ -47,7 +45,7 @@
   bottom: -11rem;
   width: clamp(17rem, 29vw, 30rem);
   aspect-ratio: 1;
-  border: 1px solid rgb(255 255 255 / 52%);
+  border: 1px solid rgb(198 171 116 / 16%);
 }
 
 .brandTop,
@@ -63,19 +61,6 @@
   min-width: 0;
   align-items: center;
   gap: 0.75rem;
-}
-
-.brandLogoFrame {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 0.32rem 0.45rem;
-  border: 1px solid rgb(198 171 116 / 24%);
-  border-radius: 0.55rem;
-  background: #f0ede4;
-  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 20%);
 }
 
 .brandLogo {
@@ -114,9 +99,7 @@
   justify-content: center;
   overflow: hidden;
   padding: clamp(0.75rem, 3.5vh, 2rem) clamp(0.75rem, 5vw, 2rem);
-  background:
-    radial-gradient(ellipse at 98% 4%, rgb(169 142 84 / 10%), transparent 28%),
-    #f6f4ee;
+  background: #f6f4ee;
 }
 
 .card {
@@ -415,7 +398,7 @@
     right: -10rem;
     bottom: -13rem;
     width: clamp(25rem, 40vw, 43rem);
-    background: radial-gradient(circle, rgb(169 142 84 / 20%) 0%, rgb(169 142 84 / 7%) 35%, transparent 69%);
+    border-color: rgb(198 171 116 / 16%);
   }
 
   .brand::after {
@@ -428,11 +411,6 @@
   .brandTop {
     align-self: start;
     gap: 0.85rem;
-  }
-
-  .brandLogoFrame {
-    padding: 0.45rem 0.65rem;
-    border-radius: 0.7rem;
   }
 
   .brandLogo {
@@ -477,19 +455,19 @@
 
   .brandArt {
     position: absolute;
-    right: clamp(1.5rem, 5vw, 4.5rem);
-    bottom: 1rem;
+    right: clamp(1.5rem, 4vw, 3.5rem);
+    bottom: 4rem;
     display: block;
-    width: clamp(12rem, 19vw, 18rem);
-    aspect-ratio: 1;
+    width: min(28rem, calc(100% - 3rem));
+    height: 12.2rem;
   }
 
   .artOrbit {
     position: absolute;
-    inset: 3% 7%;
-    border: 1px solid rgb(198 171 116 / 42%);
+    inset: -15% -6% -7% 10%;
+    border: 1px solid rgb(198 171 116 / 21%);
     border-radius: 50%;
-    transform: rotate(-26deg) scaleX(0.76);
+    transform: rotate(-24deg) scaleX(0.78);
   }
 
   .artOrbit i {
@@ -498,40 +476,44 @@
     height: 0.48rem;
     border: 1px solid #d4bb83;
     border-radius: 50%;
-    background: #111923;
-    box-shadow: 0 0 0 0.22rem rgb(169 142 84 / 12%);
+    background: #0a0e17;
+    box-shadow: 0 0 0 0.22rem rgb(169 142 84 / 9%);
   }
 
   .artOrbit i:first-child {
-    top: 8%;
-    left: 25%;
+    top: 9%;
+    left: 22%;
   }
 
   .artOrbit i:last-child {
     right: 7%;
-    bottom: 25%;
+    bottom: 23%;
   }
 
-  .artCard {
-    position: absolute;
-    top: 34%;
-    left: 0;
+  .principleCard {
+    position: relative;
     display: flex;
-    width: 86%;
-    min-height: 7.1rem;
     flex-direction: column;
-    justify-content: center;
-    gap: 0.55rem;
-    padding: 1rem 1.15rem;
-    border: 1px solid rgb(255 255 255 / 70%);
-    border-radius: 1.15rem;
-    background: linear-gradient(145deg, #fcfaf4, #eee9dd);
-    box-shadow: 0 1.3rem 2.7rem rgb(0 0 0 / 24%);
-    transform: rotate(-4deg);
+    gap: 0.65rem;
+    width: min(100%, 25.5rem);
+    min-height: 11.4rem;
+    padding: 1.05rem 1.2rem 1rem;
+    border: 1px solid #e8e1d4;
+    border-radius: 1.1rem;
+    background: #f8f6f0;
+    box-shadow: 0 1.2rem 2.7rem rgb(0 0 0 / 22%);
+    transform: rotate(-2deg);
   }
 
-  .artCardLabel {
+  .principleTopline {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .principleEyebrow {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     color: #74613b;
@@ -541,49 +523,82 @@
     text-transform: uppercase;
   }
 
-  .artCardLabel i {
+  .principleEyebrow i {
     width: 0.4rem;
     height: 0.4rem;
     flex: 0 0 auto;
     border-radius: 50%;
     background: #a98e54;
-    box-shadow: 0 0 0 0.2rem rgb(169 142 84 / 14%);
   }
 
-  .artCard strong {
-    color: #1d222a;
-    font-size: clamp(0.82rem, 1.2vw, 1rem);
-    letter-spacing: -0.02em;
-  }
-
-  .artLines {
-    display: flex;
-    gap: 0.32rem;
-    margin-top: 0.2rem;
-  }
-
-  .artLines i {
-    display: block;
-    width: 1.25rem;
-    height: 0.25rem;
-    border-radius: 999px;
-    background: #d9d5cb;
-  }
-
-  .artLines i:first-child {
-    width: 2.4rem;
-    background: #a98e54;
-  }
-
-  .artNote {
-    position: absolute;
-    right: -0.5rem;
-    bottom: 1%;
-    color: #c2af7e;
-    font-size: 0.58rem;
+  .principlePosition {
+    color: #9d9688;
+    font-size: 0.61rem;
     font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+  }
+
+  .principlePosition i {
+    padding-inline: 0.18rem;
+    color: #c5b994;
+    font-style: normal;
+  }
+
+  .principleTitle {
+    margin-top: 0.12rem;
+    color: #1d222a;
+    font-size: clamp(1.12rem, 1.65vw, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .principleDescription {
+    max-width: 31rem;
+    color: #77736a;
+    font-size: 0.76rem;
+    line-height: 1.42;
+  }
+
+  .principleTabs {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: auto;
+  }
+
+  .principleTab {
+    display: inline-flex;
+    min-height: 1.85rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 0.25rem 0.62rem;
+    background: transparent;
+    color: #77736a;
+    cursor: pointer;
+    font-size: 0.67rem;
+    font-weight: 650;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .principleTab:hover {
+    border-color: #e6decd;
+    color: #3f392b;
+    transform: translateY(-1px);
+  }
+
+  .principleTab[aria-pressed="true"] {
+    border-color: #e4dcc9;
+    background: #eee9dd;
+    color: #493e28;
+  }
+
+  .principleTab:focus-visible {
+    outline: 2px solid #a98e54;
+    outline-offset: 2px;
   }
 
   .brandFooter {
@@ -598,9 +613,7 @@
 
   .content {
     padding: clamp(2rem, 5vw, 5rem);
-    background:
-      radial-gradient(ellipse at 95% 8%, rgb(169 142 84 / 8%), transparent 29%),
-      #f6f4ee;
+    background: #f6f4ee;
   }
 
   .card {
@@ -667,10 +680,6 @@
 @media (max-height: 30rem) {
   .brand {
     min-height: 3.1rem;
-  }
-
-  .brandLogoFrame {
-    padding-block: 0.2rem;
   }
 
   .brandLogo {
@@ -788,6 +797,16 @@
   }
 }
 
+@media (min-width: 62rem) and (min-height: 34.01rem) and (max-height: 40rem) {
+  .brandArt {
+    display: none;
+  }
+
+  .brandIntro {
+    padding-bottom: 1rem;
+  }
+}
+
 @keyframes card-arrive {
   from {
     opacity: 0;
@@ -796,16 +815,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes orbit-drift {
-  0%,
-  100% {
-    transform: rotate(-26deg) scaleX(0.76);
-  }
-  50% {
-    transform: rotate(-22deg) scaleX(0.76);
   }
 }
 
@@ -836,17 +845,13 @@
     animation: card-arrive 420ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
   }
 
-  .artOrbit {
-    animation: orbit-drift 16s ease-in-out infinite;
-  }
-
-  .artCard {
+  .principleCard {
     transition: transform 260ms ease, box-shadow 260ms ease;
   }
 
-  .brandArt:hover .artCard {
+  .brandArt:hover .principleCard {
     box-shadow: 0 1.7rem 3.3rem rgb(0 0 0 / 31%);
-    transform: translateY(-0.35rem) rotate(-2deg);
+    transform: translateY(-0.25rem) rotate(-1deg);
   }
 
   .primaryButton svg {
@@ -860,8 +865,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .artOrbit,
-  .artCard,
+  .principleCard,
+  .principleTab,
   .primaryButton svg,
   .help summary > span {
     animation: none;

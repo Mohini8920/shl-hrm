@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
+import { BrandPrinciples } from "./brand-principles";
 import styles from "./auth-layout.module.css";
 
 type AuthLayoutProps = {
@@ -27,16 +28,14 @@ export function AuthLayout({
         className={styles.brand}
       >
         <div className={styles.brandTop}>
-          <span className={styles.brandLogoFrame}>
-            <Image
-              src="/shl-brand.png"
-              alt="SHL · Social House Learning"
-              width={302}
-              height={84}
-              priority
-              className={styles.brandLogo}
-            />
-          </span>
+          <Image
+            src="/shl-brand.png"
+            alt="SHL · Social House Learning"
+            width={302}
+            height={84}
+            priority
+            className={styles.brandLogo}
+          />
           <span className={styles.brandPill}>SHL HRM</span>
         </div>
 
@@ -49,24 +48,12 @@ export function AuthLayout({
           <p>A thoughtful workspace for the people behind the work.</p>
         </div>
 
-        <div aria-hidden="true" className={styles.brandArt}>
-          <span className={styles.artOrbit}>
+        <div className={styles.brandArt}>
+          <span aria-hidden="true" className={styles.artOrbit}>
             <i />
             <i />
           </span>
-          <div className={styles.artCard}>
-            <span className={styles.artCardLabel}>
-              <i />
-              People, supported
-            </span>
-            <strong>Good work grows together.</strong>
-            <span className={styles.artLines}>
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
-          <span className={styles.artNote}>Care · Clarity · Growth</span>
+          <BrandPrinciples />
         </div>
 
         <p className={styles.brandFooter}>Social House Learning <span>·</span> HRM</p>
