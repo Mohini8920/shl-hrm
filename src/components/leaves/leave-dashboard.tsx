@@ -1,0 +1,1341 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useState } from "react";
+import {
+  AlertCircle,
+  Calendar as CalendarIcon,
+  CalendarCheck2,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FileText,
+  Layers,
+  Paperclip,
+  Plus,
+  Search,
+  Sparkles,
+  Table as TableIcon,
+  X,
+  XCircle,
+} from "lucide-react";
+import {
+  applyLeaveAction,
+  cancelLeaveAction,
+  reviewLeaveAction,
+  type LeaveActionState,
+} from "@/app/(workspace)/leaves/actions";
+import {
+  calculateLeaveDays,
+  LEAVE_TYPE_LABELS,
+  LEAVE_TYPE_LIMITS,
+  LEAVE_TYPE_OPTIONS,
+  TOTAL_ANNUAL_ALLOCATION,
+  type LeaveDurationType,
+} from "@/lib/hrm/leaves";
+
+export type LeaveRecord = {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  employee_code: string;
+  employee_profile_id: string | null;
+  leave_type: string;
+  start_date: string;
+  end_date: string;
+  duration_type: LeaveDurationType;
+  total_days: number;
+  reason: string;
+  status: string;
+  review_note: string | null;
+  reviewed_at: string | null;
+  document_url: string | null;
+  document_name: string | null;
+  created_at: string;
+};
+
+export type LeaveEmployeeOption = {
+  id: string;
+  name: string;
+  code: string;
+  profile_id: string | null;
+};
+
+export type LeaveHoliday = {
+  id: string;
+  name: string;
+  holiday_date: string;
+};
+
+type ToastItem = { id: number; tone: "success" | "error"; message: string };
+
+type ReviewModalState =
+  | { open: false }
+  | { open: true; leave: LeaveRecord; decision: "approved" | "rejected" };
+
+const emptyState: LeaveActionState = {};
+const PAGE_SIZE = 8;
+
+const statusStyles: Record<string, { label: string; badge: string; dot: string }> = {
+  approved: {
+    label: "Approved",
+    badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    dot: "bg-emerald-500",
+  },
+  pending: {
+    label: "Pending",
+    badge: "border-amber-200 bg-amber-50 text-amber-800",
+    dot: "bg-amber-500",
+  },
+  rejected: {
+    label: "Rejected",
+    badge: "border-rose-200 bg-rose-50 text-rose-800",
+    dot: "bg-rose-500",
+  },
+  cancelled: {
+    label: "Cancelled",
+    badge: "border-slate-200 bg-slate-100 text-slate-700",
+    dot: "bg-slate-400",
+  },
+};
+
+function formatDate(iso: string | null | undefined) {
+  if (!iso) return "—";
+  const parsed = new Date(`${iso.slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10);
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function ApplyLeaveModal({
+  employees,
+  canManage,
+  currentEmployeeId,
+  existingLeaves,
+  leaveYearStart,
+  leaveYearEnd,
+  onClose,
+  onNotify,
+}: {
+  employees: LeaveEmployeeOption[];
+  canManage: boolean;
+  currentEmployeeId: string | null;
+  existingLeaves: LeaveRecord[];
+  leaveYearStart: string;
+  leaveYearEnd: string;
+  onClose: () => void;
+  onNotify: (tone: "success" | "error", message: string) => void;
+}) {
+  const [state, action, pending] = useActionState(applyLeaveAction, emptyState);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState(
+    currentEmployeeId ?? employees[0]?.id ?? "",
+  );
+  const [leaveType, setLeaveType] = useState<"personal" | "sick" | "annual" | "unpaid">("personal");
+  const [durationType, setDurationType] = useState<LeaveDurationType>("full_day");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  useEffect(() => {
+    if (state.success) {
+      onNotify("success", state.success);
+      onClose();
+    } else if (state.error) {
+      onNotify("error", state.error);
+    }
+  }, [state, onClose, onNotify]);
+
+  const effectiveEnd = durationType === "half_day" ? startDate : endDate;
+  const totalDays = useMemo(
+    () => calculateLeaveDays(startDate, effectiveEnd, durationType),
+    [startDate, effectiveEnd, durationType],
+  );
+
+  const remainingForType = useMemo(() => {
+    const limit = LEAVE_TYPE_LIMITS[leaveType];
+    if (limit === null || limit === undefined) return null;
+    const usedOrPending = existingLeaves
+      .filter(
+        (l) =>
+          l.employee_id === selectedEmployeeId &&
+          l.leave_type === leaveType &&
+          (l.status === "approved" || l.status === "pending") &&
+          l.start_date >= leaveYearStart &&
+          l.start_date <= leaveYearEnd,
+      )
+      .reduce((sum, l) => sum + l.total_days, 0);
+    return Math.max(0, limit - usedOrPending);
+  }, [existingLeaves, selectedEmployeeId, leaveType, leaveYearStart, leaveYearEnd]);
+
+  const inputClass =
+    "mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm text-[#181b22] outline-none transition focus:border-[#514ed5]";
+
+  return (
+    <div
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14171f]/35 p-4 backdrop-blur-[1px]"
+      onClick={onClose}
+      role="dialog"
+    >
+      <div
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#e4e6ec] bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-[#f0f1f4] px-6 py-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#858a97]">
+              New Leave Request
+            </p>
+            <h2 className="mt-0.5 text-base font-semibold text-[#181b22]">Apply for leave</h2>
+          </div>
+          <button
+            aria-label="Close apply leave modal"
+            className="flex size-8 items-center justify-center rounded-lg border border-[#e4e6ec] text-[#555b68] hover:bg-[#f6f7f9]"
+            onClick={onClose}
+            type="button"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <form action={action} className="max-h-[82vh] space-y-4 overflow-y-auto p-6">
+          {canManage ? (
+            <label className="block text-xs font-medium text-[#555b68]">
+              Employee <span className="text-rose-600">*</span>
+              <div className="relative mt-1.5">
+                <select
+                  className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#181b22] outline-none focus:border-[#514ed5]"
+                  name="employee_id"
+                  onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                  required
+                  value={selectedEmployeeId}
+                >
+                  <option value="">Select employee</option>
+                  {employees.map((emp) => (
+                    <option key={emp.id} value={emp.id}>
+                      {emp.name} · {emp.code}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#858a97]"
+                  size={15}
+                />
+              </div>
+            </label>
+          ) : (
+            <input name="employee_id" type="hidden" value={selectedEmployeeId} />
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-[#555b68]">
+              Leave Type <span className="text-rose-600">*</span>
+              <div className="relative mt-1.5">
+                <select
+                  className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#181b22] outline-none focus:border-[#514ed5]"
+                  name="leave_type"
+                  onChange={(e) =>
+                    setLeaveType(e.target.value as "personal" | "sick" | "annual" | "unpaid")
+                  }
+                  required
+                  value={leaveType}
+                >
+                  {LEAVE_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#858a97]"
+                  size={15}
+                />
+              </div>
+            </label>
+
+            <div>
+              <span className="block text-xs font-medium text-[#555b68]">Duration</span>
+              <input name="duration_type" type="hidden" value={durationType} />
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-lg border border-[#e4e6ec] bg-[#fafbfc] p-1">
+                <button
+                  className={`h-8 rounded-md text-xs font-medium transition ${
+                    durationType === "full_day"
+                      ? "bg-white text-[#514ed5] shadow-xs"
+                      : "text-[#646a78] hover:text-[#181b22]"
+                  }`}
+                  onClick={() => setDurationType("full_day")}
+                  type="button"
+                >
+                  Full Day
+                </button>
+                <button
+                  className={`h-8 rounded-md text-xs font-medium transition ${
+                    durationType === "half_day"
+                      ? "bg-white text-[#514ed5] shadow-xs"
+                      : "text-[#646a78] hover:text-[#181b22]"
+                  }`}
+                  onClick={() => {
+                    setDurationType("half_day");
+                    if (startDate) setEndDate(startDate);
+                  }}
+                  type="button"
+                >
+                  Half Day
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-[#555b68]">
+              Start Date <span className="text-rose-600">*</span>
+              <input
+                className={inputClass}
+                name="start_date"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setStartDate(val);
+                  if (durationType === "half_day" || !endDate || endDate < val) {
+                    setEndDate(val);
+                  }
+                }}
+                required
+                type="date"
+                value={startDate}
+              />
+            </label>
+
+            <label className="block text-xs font-medium text-[#555b68]">
+              End Date <span className="text-rose-600">*</span>
+              <input
+                className={inputClass}
+                min={startDate || undefined}
+                name="end_date"
+                onChange={(e) => setEndDate(e.target.value)}
+                readOnly={durationType === "half_day"}
+                required
+                type="date"
+                value={effectiveEnd}
+              />
+            </label>
+          </div>
+
+          {/* Live Calculated Days & Balance Pill */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#eceef4] bg-[#f8f9fc] px-4 py-3">
+            <div className="flex items-center gap-2 text-xs text-[#555b68]">
+              <Clock className="text-[#514ed5]" size={14} />
+              <span>
+                Total leave days:{" "}
+                <strong className="font-semibold text-[#181b22]">
+                  {totalDays > 0 ? `${totalDays} ${totalDays === 1 ? "day" : "days"}` : "—"}
+                </strong>
+              </span>
+            </div>
+            {remainingForType !== null && (
+              <span
+                className={`text-xs font-medium ${
+                  totalDays > remainingForType ? "text-rose-700" : "text-emerald-700"
+                }`}
+              >
+                {remainingForType} days remaining ({LEAVE_TYPE_LABELS[leaveType]})
+              </span>
+            )}
+          </div>
+
+          <label className="block text-xs font-medium text-[#555b68]">
+            Reason for Leave <span className="text-rose-600">*</span>
+            <textarea
+              className="mt-1.5 min-h-20 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2 text-sm text-[#181b22] outline-none transition focus:border-[#514ed5]"
+              maxLength={2000}
+              minLength={3}
+              name="reason"
+              placeholder="Briefly describe the reason for leave..."
+              required
+            />
+          </label>
+
+          <label className="block text-xs font-medium text-[#555b68]">
+            Supporting Document (optional)
+            <input
+              accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+              className="mt-1.5 block w-full rounded-lg border border-dashed border-[#d8dae3] bg-[#fafbfc] px-3 py-2 text-xs text-[#555b68] file:mr-3 file:rounded-md file:border-0 file:bg-[#f3f2ff] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-[#514ed5]"
+              name="document"
+              type="file"
+            />
+            <span className="mt-1 block text-[11px] font-normal text-[#858a97]">
+              PDF, PNG, JPG, or WEBP up to 10 MB.
+            </span>
+          </label>
+
+          {state.error && (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800" role="alert">
+              {state.error}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2 border-t border-[#f0f1f4] pt-4">
+            <button
+              className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-4 text-xs font-semibold text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={onClose}
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              className="h-9 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white hover:bg-[#403bb3] disabled:opacity-60"
+              disabled={pending || totalDays <= 0}
+              type="submit"
+            >
+              {pending ? "Submitting…" : "Submit leave request"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function ReviewConfirmModal({
+  modal,
+  onClose,
+  onNotify,
+}: {
+  modal: Extract<ReviewModalState, { open: true }>;
+  onClose: () => void;
+  onNotify: (tone: "success" | "error", message: string) => void;
+}) {
+  const [state, action, pending] = useActionState(reviewLeaveAction, emptyState);
+  const [note, setNote] = useState("");
+  const isReject = modal.decision === "rejected";
+
+  useEffect(() => {
+    if (state.success) {
+      onNotify("success", state.success);
+      onClose();
+    } else if (state.error) {
+      onNotify("error", state.error);
+    }
+  }, [state, onClose, onNotify]);
+
+  return (
+    <div
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14171f]/35 p-4 backdrop-blur-[1px]"
+      onClick={onClose}
+      role="dialog"
+    >
+      <div
+        className="w-full max-w-md rounded-2xl border border-[#e4e6ec] bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-base font-semibold text-[#181b22]">
+          {isReject ? "Reject leave request" : "Approve leave request"}
+        </h2>
+        <p className="mt-1 text-xs text-[#646a78]">
+          {modal.leave.employee_name} · {LEAVE_TYPE_LABELS[modal.leave.leave_type] ?? modal.leave.leave_type} (
+          {modal.leave.total_days} {modal.leave.total_days === 1 ? "day" : "days"},{" "}
+          {formatDate(modal.leave.start_date)} – {formatDate(modal.leave.end_date)})
+        </p>
+
+        <form action={action} className="mt-4 space-y-4">
+          <input name="leave_id" type="hidden" value={modal.leave.id} />
+          <input name="decision" type="hidden" value={modal.decision} />
+
+          <label className="block text-xs font-medium text-[#555b68]">
+            {isReject ? (
+              <>
+                Rejection comment <span className="text-rose-600">*</span>
+              </>
+            ) : (
+              "Approval comment (optional)"
+            )}
+            <textarea
+              className="mt-1.5 min-h-20 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2 text-sm text-[#181b22] outline-none focus:border-[#514ed5]"
+              maxLength={1000}
+              name="note"
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={
+                isReject
+                  ? "Provide a clear reason for rejecting this request..."
+                  : "Optional manager note..."
+              }
+              required={isReject}
+              value={note}
+            />
+          </label>
+
+          {state.error && (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800" role="alert">
+              {state.error}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-4 text-xs font-semibold text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={onClose}
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              className={`h-9 rounded-lg px-4 text-xs font-semibold text-white disabled:opacity-60 ${
+                isReject ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"
+              }`}
+              disabled={pending || (isReject && !note.trim())}
+              type="submit"
+            >
+              {pending ? "Updating…" : isReject ? "Confirm Reject" : "Confirm Approve"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function CancelConfirmModal({
+  leave,
+  onClose,
+  onNotify,
+}: {
+  leave: LeaveRecord;
+  onClose: () => void;
+  onNotify: (tone: "success" | "error", message: string) => void;
+}) {
+  const [state, action, pending] = useActionState(cancelLeaveAction, emptyState);
+
+  useEffect(() => {
+    if (state.success) {
+      onNotify("success", state.success);
+      onClose();
+    } else if (state.error) {
+      onNotify("error", state.error);
+    }
+  }, [state, onClose, onNotify]);
+
+  return (
+    <div
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#14171f]/35 p-4 backdrop-blur-[1px]"
+      onClick={onClose}
+      role="dialog"
+    >
+      <div
+        className="w-full max-w-md rounded-2xl border border-[#e4e6ec] bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-base font-semibold text-[#181b22]">Cancel pending leave request?</h2>
+        <p className="mt-1.5 text-xs leading-5 text-[#646a78]">
+          This will withdraw the pending {LEAVE_TYPE_LABELS[leave.leave_type] ?? leave.leave_type} leave
+          request for <strong>{leave.employee_name}</strong> ({formatDate(leave.start_date)} –{" "}
+          {formatDate(leave.end_date)}).
+        </p>
+
+        <form action={action} className="mt-4 space-y-4">
+          <input name="leave_id" type="hidden" value={leave.id} />
+          {state.error && (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800" role="alert">
+              {state.error}
+            </p>
+          )}
+          <div className="flex items-center justify-end gap-2">
+            <button
+              className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-4 text-xs font-semibold text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={onClose}
+              type="button"
+            >
+              Keep request
+            </button>
+            <button
+              className="h-9 rounded-lg bg-[#181b22] px-4 text-xs font-semibold text-white hover:bg-[#2a2f3a] disabled:opacity-60"
+              disabled={pending}
+              type="submit"
+            >
+              {pending ? "Cancelling…" : "Yes, cancel leave"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function LeaveCalendarView({
+  leaves,
+  holidays,
+}: {
+  leaves: LeaveRecord[];
+  holidays: LeaveHoliday[];
+}) {
+  const [cursor, setCursor] = useState(() => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  });
+
+  const year = cursor.getUTCFullYear();
+  const month = cursor.getUTCMonth();
+  const firstDayOffset = cursor.getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const monthLabel = cursor.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+  const holidayMap = useMemo(() => {
+    const map = new Map<string, LeaveHoliday[]>();
+    for (const h of holidays) {
+      const key = h.holiday_date.slice(0, 10);
+      const list = map.get(key) ?? [];
+      list.push(h);
+      map.set(key, list);
+    }
+    return map;
+  }, [holidays]);
+
+  const activeLeaves = useMemo(
+    () => leaves.filter((l) => l.status === "approved" || l.status === "pending"),
+    [leaves],
+  );
+
+  const upcoming = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    return activeLeaves
+      .filter((l) => l.end_date >= today)
+      .sort((a, b) => a.start_date.localeCompare(b.start_date))
+      .slice(0, 6);
+  }, [activeLeaves]);
+
+  const cells: (number | null)[] = [
+    ...Array.from({ length: firstDayOffset }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-3">
+      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5 lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0f1f4] pb-4">
+          <div>
+            <h2 className="text-sm font-semibold text-[#181b22]">{monthLabel}</h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#646a78]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-emerald-500" /> Approved
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-amber-500" /> Pending
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-[#514ed5]" /> Holiday
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              aria-label="Previous month"
+              className="flex size-8 items-center justify-center rounded-lg border border-[#e4e6ec] text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={() => setCursor(new Date(Date.UTC(year, month - 1, 1)))}
+              type="button"
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              className="h-8 rounded-lg border border-[#e4e6ec] px-3 text-xs font-medium text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={() => {
+                const now = new Date();
+                setCursor(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+              }}
+              type="button"
+            >
+              Today
+            </button>
+            <button
+              aria-label="Next month"
+              className="flex size-8 items-center justify-center rounded-lg border border-[#e4e6ec] text-[#555b68] hover:bg-[#f6f7f9]"
+              onClick={() => setCursor(new Date(Date.UTC(year, month + 1, 1)))}
+              type="button"
+            >
+              <ChevronRight size={15} />
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-7 text-center text-[11px] font-semibold uppercase tracking-wider text-[#858a97]">
+          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+            <div className="py-2" key={d}>
+              {d}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-[#eceef2] bg-[#eceef2]">
+          {cells.map((day, idx) => {
+            if (day === null) {
+              return <div className="min-h-22 bg-[#fafbfc] p-1.5" key={`empty-${idx}`} />;
+            }
+            const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            const dayHolidays = holidayMap.get(iso) ?? [];
+            const dayLeaves = activeLeaves.filter(
+              (l) => l.start_date <= iso && l.end_date >= iso,
+            );
+
+            return (
+              <div className="min-h-22 bg-white p-1.5" key={iso}>
+                <span className="text-[11px] font-semibold text-[#555b68]">{day}</span>
+                <div className="mt-1 space-y-1">
+                  {dayHolidays.map((h) => (
+                    <div
+                      className="truncate rounded bg-[#f3f2ff] px-1.5 py-0.5 text-[10px] font-medium text-[#514ed5]"
+                      key={h.id}
+                      title={`Holiday: ${h.name}`}
+                    >
+                      {h.name}
+                    </div>
+                  ))}
+                  {dayLeaves.slice(0, 2).map((l) => (
+                    <div
+                      className={`truncate rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                        l.status === "approved"
+                          ? "bg-emerald-50 text-emerald-800"
+                          : "bg-amber-50 text-amber-800"
+                      }`}
+                      key={l.id}
+                      title={`${l.employee_name} · ${LEAVE_TYPE_LABELS[l.leave_type] ?? l.leave_type} (${l.status})`}
+                    >
+                      {l.employee_name.split(" ")[0]}
+                    </div>
+                  ))}
+                  {dayLeaves.length > 2 && (
+                    <p className="text-[10px] font-medium text-[#858a97]">
+                      +{dayLeaves.length - 2} more
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5">
+        <h2 className="text-sm font-semibold text-[#181b22]">Upcoming leaves</h2>
+        <p className="mt-1 text-xs text-[#7b808d]">Approved & pending upcoming time off</p>
+        <div className="mt-4 space-y-3">
+          {upcoming.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-[#e4e6ec] p-4 text-center text-xs text-[#858a97]">
+              No upcoming leaves scheduled.
+            </p>
+          ) : (
+            upcoming.map((l) => {
+              const meta = statusStyles[l.status] ?? statusStyles.pending;
+              return (
+                <div className="rounded-lg border border-[#eceef2] bg-[#fafbfc] p-3" key={l.id}>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs font-semibold text-[#181b22]">
+                      {l.employee_name}
+                    </p>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${meta.badge}`}
+                    >
+                      {meta.label}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#646a78]">
+                    {LEAVE_TYPE_LABELS[l.leave_type] ?? l.leave_type} · {l.total_days}{" "}
+                    {l.total_days === 1 ? "day" : "days"}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-[#858a97]">
+                    {formatDate(l.start_date)} – {formatDate(l.end_date)}
+                  </p>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function LeaveDashboard({
+  leaves,
+  employees,
+  holidays,
+  canManage,
+  currentUserId,
+  currentEmployeeId,
+  leaveYearStart,
+  leaveYearEnd,
+  leaveYearLabel,
+}: {
+  leaves: LeaveRecord[];
+  employees: LeaveEmployeeOption[];
+  holidays: LeaveHoliday[];
+  canManage: boolean;
+  currentUserId: string;
+  currentEmployeeId: string | null;
+  leaveYearStart: string;
+  leaveYearEnd: string;
+  leaveYearLabel: string;
+}) {
+  const [view, setView] = useState<"requests" | "calendar">("requests");
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [reviewModal, setReviewModal] = useState<ReviewModalState>({ open: false });
+  const [cancelTarget, setCancelTarget] = useState<LeaveRecord | null>(null);
+  const [balanceScope, setBalanceScope] = useState<string>(
+    currentEmployeeId ?? (employees.length === 1 ? employees[0].id : "all"),
+  );
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<"applied_desc" | "start_asc" | "days_desc">("applied_desc");
+  const [page, setPage] = useState(1);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const notify = (tone: "success" | "error", message: string) => {
+    const id = Date.now();
+    setToasts((prev) => [...prev, { id, tone, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 5000);
+  };
+
+  // Dynamic KPI Metrics computed from database records
+  const kpis = useMemo(() => {
+    const scopedEmployeeCount =
+      balanceScope === "all" ? Math.max(employees.length, 1) : 1;
+    const totalAllocation = TOTAL_ANNUAL_ALLOCATION * scopedEmployeeCount;
+
+    const yearLeaves = leaves.filter((l) => {
+      if (balanceScope !== "all" && l.employee_id !== balanceScope) return false;
+      return l.start_date >= leaveYearStart && l.start_date <= leaveYearEnd;
+    });
+
+    const approvedPaidDays = yearLeaves
+      .filter((l) => l.status === "approved" && l.leave_type !== "unpaid")
+      .reduce((sum, l) => sum + l.total_days, 0);
+
+    const approvedTotalDays = yearLeaves
+      .filter((l) => l.status === "approved")
+      .reduce((sum, l) => sum + l.total_days, 0);
+
+    const pendingRequests = yearLeaves.filter((l) => l.status === "pending");
+    const pendingDays = pendingRequests.reduce((sum, l) => sum + l.total_days, 0);
+    const availableBalance = Math.max(0, totalAllocation - approvedPaidDays);
+
+    return {
+      totalAllocation,
+      availableBalance,
+      approvedTotalDays,
+      pendingCount: pendingRequests.length,
+      pendingDays,
+    };
+  }, [leaves, employees.length, balanceScope, leaveYearStart, leaveYearEnd]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = leaves.filter((l) => {
+      if (balanceScope !== "all" && l.employee_id !== balanceScope) return false;
+      if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (typeFilter !== "all" && l.leave_type !== typeFilter) return false;
+      if (!q) return true;
+      return [
+        l.employee_name,
+        l.employee_code,
+        LEAVE_TYPE_LABELS[l.leave_type] ?? l.leave_type,
+        l.reason,
+        l.review_note ?? "",
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "start_asc") return a.start_date.localeCompare(b.start_date);
+      if (sortBy === "days_desc") return b.total_days - a.total_days;
+      return b.created_at.localeCompare(a.created_at);
+    });
+  }, [leaves, balanceScope, statusFilter, typeFilter, search, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const canApply = canManage || Boolean(currentEmployeeId);
+
+  return (
+    <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-8 sm:py-9">
+      {/* Toast Notifications */}
+      {toasts.length > 0 && (
+        <div className="fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
+          {toasts.map((t) => (
+            <div
+              className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
+                t.tone === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-rose-200 bg-rose-50 text-rose-900"
+              }`}
+              key={t.id}
+              role="status"
+            >
+              {t.tone === "success" ? (
+                <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600" size={15} />
+              ) : (
+                <AlertCircle className="mt-0.5 shrink-0 text-rose-600" size={15} />
+              )}
+              <span className="flex-1">{t.message}</span>
+              <button
+                aria-label="Dismiss notification"
+                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+                type="button"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Header */}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-[#828795]">
+            HRM / Leave Management · Leave Year {leaveYearLabel}
+          </p>
+          <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.04em] text-[#181b22]">
+            Leave Management
+          </h1>
+          <p className="mt-1 text-sm text-[#7b808d]">
+            Track leave balances, review requests, and view upcoming team time off.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canManage && employees.length > 0 && (
+            <div className="relative">
+              <select
+                aria-label="Balance scope"
+                className="h-10 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-3 text-xs font-medium text-[#30333e] outline-none focus:border-[#514ed5]"
+                onChange={(e) => {
+                  setBalanceScope(e.target.value);
+                  setPage(1);
+                }}
+                value={balanceScope}
+              >
+                <option value="all">All employees ({employees.length})</option>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                size={14}
+              />
+            </div>
+          )}
+
+          {canApply && (
+            <button
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-[#403bb3]"
+              onClick={() => setApplyOpen(true)}
+              type="button"
+            >
+              <Plus size={15} />
+              Apply Leave
+            </button>
+          )}
+        </div>
+      </header>
+
+      {!canApply && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-medium text-amber-950">
+          Your account is not linked to an active employee profile yet. Contact HR to apply for leave.
+        </div>
+      )}
+
+      {/* 1. Dashboard Overview Cards */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
+            <span>Total Leave Allocation</span>
+            <Layers className="text-[#514ed5]" size={16} />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
+            {kpis.totalAllocation} days
+          </p>
+          <p className="mt-1 text-xs text-[#858a97]">Casual 6 · Sick 6 · Earned 12 / yr</p>
+        </div>
+
+        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
+            <span>Available Leave Balance</span>
+            <Sparkles className="text-emerald-600" size={16} />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
+            {kpis.availableBalance} days
+          </p>
+          <p className="mt-1 text-xs text-[#858a97]">Remaining paid leave this year</p>
+        </div>
+
+        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
+            <span>Approved Leaves</span>
+            <CalendarCheck2 className="text-emerald-600" size={16} />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
+            {kpis.approvedTotalDays} days
+          </p>
+          <p className="mt-1 text-xs text-[#858a97]">Approved in {leaveYearLabel}</p>
+        </div>
+
+        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
+            <span>Pending Requests</span>
+            <Clock className="text-amber-600" size={16} />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
+            {kpis.pendingCount}
+          </p>
+          <p className="mt-1 text-xs text-[#858a97]">
+            {kpis.pendingDays} {kpis.pendingDays === 1 ? "day" : "days"} awaiting review
+          </p>
+        </div>
+      </section>
+
+      {/* View Switcher */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-[#e4e6ec] bg-white p-1">
+          <button
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              view === "requests"
+                ? "bg-[#f3f2ff] font-semibold text-[#514ed5]"
+                : "text-[#646a78] hover:text-[#181b22]"
+            }`}
+            onClick={() => setView("requests")}
+            type="button"
+          >
+            <TableIcon size={14} /> Requests ({filtered.length})
+          </button>
+          <button
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              view === "calendar"
+                ? "bg-[#f3f2ff] font-semibold text-[#514ed5]"
+                : "text-[#646a78] hover:text-[#181b22]"
+            }`}
+            onClick={() => setView("calendar")}
+            type="button"
+          >
+            <CalendarIcon size={14} /> Leave Calendar
+          </button>
+        </div>
+      </div>
+
+      {view === "calendar" ? (
+        <LeaveCalendarView holidays={holidays} leaves={leaves} />
+      ) : (
+        <section className="overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
+          {/* Search & Filters */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] bg-[#fafbfc] px-4 py-3.5 sm:px-5">
+            <label className="flex h-9 min-w-56 flex-1 items-center gap-2 rounded-lg border border-[#e4e6ec] bg-white px-3 text-[#858a97] focus-within:border-[#514ed5] sm:max-w-xs">
+              <Search size={15} />
+              <input
+                aria-label="Search leave requests"
+                className="w-full bg-transparent text-xs text-[#181b22] outline-none"
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search employee, reason..."
+                value={search}
+              />
+              {search && (
+                <button
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
+                  type="button"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </label>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <select
+                  aria-label="Filter by status"
+                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  value={statusFilter}
+                >
+                  <option value="all">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                  size={13}
+                />
+              </div>
+
+              <div className="relative">
+                <select
+                  aria-label="Filter by leave type"
+                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
+                  onChange={(e) => {
+                    setTypeFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  value={typeFilter}
+                >
+                  <option value="all">All leave types</option>
+                  {LEAVE_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                  size={13}
+                />
+              </div>
+
+              <div className="relative">
+                <select
+                  aria-label="Sort leave requests"
+                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
+                  onChange={(e) =>
+                    setSortBy(e.target.value as "applied_desc" | "start_asc" | "days_desc")
+                  }
+                  value={sortBy}
+                >
+                  <option value="applied_desc">Newest applied</option>
+                  <option value="start_asc">Start date</option>
+                  <option value="days_desc">Most days</option>
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
+                  size={13}
+                />
+              </div>
+            </div>
+          </div>
+
+          {paginated.length === 0 ? (
+            <div className="px-6 py-14 text-center">
+              <FileText className="mx-auto text-[#c5c9d6]" size={28} />
+              <p className="mt-3 text-sm font-medium text-[#30333e]">
+                {leaves.length === 0 ? "No leave requests yet" : "No matching leave requests"}
+              </p>
+              <p className="mt-1 text-xs text-[#858a97]">
+                {leaves.length === 0
+                  ? "Click Apply Leave to submit your first request."
+                  : "Try adjusting your search or filter criteria."}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[920px] text-left">
+                <thead>
+                  <tr className="border-b border-[#eceef2] bg-white text-[10px] font-semibold uppercase tracking-wider text-[#858a97]">
+                    <th className="px-4 py-3">Employee Name</th>
+                    <th className="px-4 py-3">Leave Type</th>
+                    <th className="px-4 py-3">Start Date</th>
+                    <th className="px-4 py-3">End Date</th>
+                    <th className="px-4 py-3">Total Days</th>
+                    <th className="px-4 py-3">Applied Date</th>
+                    <th className="px-4 py-3">Reason</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f0f1f4]">
+                  {paginated.map((l) => {
+                    const meta = statusStyles[l.status] ?? statusStyles.pending;
+                    const isOwner = l.employee_profile_id === currentUserId;
+                    const canReviewThis = canManage && l.status === "pending" && !isOwner;
+                    const canCancelThis = l.status === "pending" && (isOwner || canManage);
+
+                    return (
+                      <tr className="hover:bg-[#fafbfc]" key={l.id}>
+                        <td className="px-4 py-3.5">
+                          <p className="text-xs font-semibold text-[#181b22]">{l.employee_name}</p>
+                          <p className="font-mono text-[11px] text-[#858a97]">{l.employee_code}</p>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs font-medium text-[#30333e]">
+                          {LEAVE_TYPE_LABELS[l.leave_type] ?? l.leave_type}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-[#555b68]">
+                          {formatDate(l.start_date)}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-[#555b68]">
+                          {formatDate(l.end_date)}
+                        </td>
+                        <td className="px-4 py-3.5 text-xs font-medium text-[#181b22]">
+                          {l.total_days} {l.total_days === 1 ? "day" : "days"}
+                          {l.duration_type === "half_day" && (
+                            <span className="ml-1 text-[10px] text-[#858a97]">(Half)</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-[#858a97]">
+                          {formatDate(l.created_at)}
+                        </td>
+                        <td className="max-w-56 px-4 py-3.5 text-xs text-[#555b68]">
+                          <p className="truncate" title={l.reason}>
+                            {l.reason}
+                          </p>
+                          {l.review_note && (
+                            <p
+                              className="mt-0.5 truncate text-[11px] text-rose-700"
+                              title={l.review_note}
+                            >
+                              Note: {l.review_note}
+                            </p>
+                          )}
+                          {l.document_url && (
+                            <a
+                              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#514ed5] hover:underline"
+                              href={l.document_url}
+                              rel="noopener noreferrer"
+                              target="_blank"
+                            >
+                              <Paperclip size={11} /> {l.document_name ?? "Attachment"}
+                            </a>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${meta.badge}`}
+                          >
+                            <span className={`size-1.5 rounded-full ${meta.dot}`} />
+                            {meta.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {canReviewThis && (
+                              <>
+                                <button
+                                  className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                                  onClick={() =>
+                                    setReviewModal({ open: true, leave: l, decision: "approved" })
+                                  }
+                                  type="button"
+                                >
+                                  <CheckCircle2 size={12} /> Approve
+                                </button>
+                                <button
+                                  className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800 hover:bg-rose-100"
+                                  onClick={() =>
+                                    setReviewModal({ open: true, leave: l, decision: "rejected" })
+                                  }
+                                  type="button"
+                                >
+                                  <XCircle size={12} /> Reject
+                                </button>
+                              </>
+                            )}
+                            {canCancelThis && (
+                              <button
+                                className="rounded-md border border-[#e4e6ec] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#555b68] hover:bg-[#f6f7f9]"
+                                onClick={() => setCancelTarget(l)}
+                                type="button"
+                              >
+                                Cancel
+                              </button>
+                            )}
+                            {!canReviewThis && !canCancelThis && (
+                              <span className="text-[11px] text-[#858a97]">—</span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination Footer */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eceef2] bg-[#fafbfc] px-4 py-3 text-xs text-[#646a78] sm:px-5">
+            <span>
+              Showing <strong>{paginated.length}</strong> of <strong>{filtered.length}</strong>{" "}
+              requests
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                className="h-8 rounded-lg border border-[#e4e6ec] bg-white px-3 text-xs font-medium disabled:opacity-40"
+                disabled={currentPage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                type="button"
+              >
+                Previous
+              </button>
+              <span className="font-mono text-[11px]">
+                Page {currentPage} / {totalPages}
+              </span>
+              <button
+                className="h-8 rounded-lg border border-[#e4e6ec] bg-white px-3 text-xs font-medium disabled:opacity-40"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                type="button"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {applyOpen && (
+        <ApplyLeaveModal
+          canManage={canManage}
+          currentEmployeeId={currentEmployeeId}
+          employees={employees}
+          existingLeaves={leaves}
+          leaveYearEnd={leaveYearEnd}
+          leaveYearStart={leaveYearStart}
+          onClose={() => setApplyOpen(false)}
+          onNotify={notify}
+        />
+      )}
+
+      {reviewModal.open && (
+        <ReviewConfirmModal
+          modal={reviewModal}
+          onClose={() => setReviewModal({ open: false })}
+          onNotify={notify}
+        />
+      )}
+
+      {cancelTarget && (
+        <CancelConfirmModal
+          leave={cancelTarget}
+          onClose={() => setCancelTarget(null)}
+          onNotify={notify}
+        />
+      )}
+    </main>
+  );
+}
