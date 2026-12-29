@@ -132,11 +132,14 @@ export async function destroySession(): Promise<void> {
   }
 }
 
-export function getRoleHomePath(role: UserRole): string {
-  const paths: Record<UserRole, string> = {
-    admin: "/dashboard",
-    hr: "/dashboard",
-    employee: "/dashboard",
-  };
-  return paths[role];
+export function getRoleHomePath(role: UserRole, email?: string): string {
+  const normalizedEmail = email?.trim().toLowerCase();
+
+  if (role === "admin" || normalizedEmail === "admin@shl.com") {
+    return "/admin/dashboard";
+  }
+  if (role === "hr" || normalizedEmail === "hr@shl.com") {
+    return "/dashboard";
+  }
+  return "/employee/dashboard";
 }

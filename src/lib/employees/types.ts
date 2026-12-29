@@ -78,14 +78,18 @@ export type EmployeeFormFieldName =
   | "work_location"
   | "notes";
 
-export interface EmployeeActionState {
+export type EmployeeActionState = {
   error?: string;
   success?: string;
   fieldErrors?: Partial<Record<EmployeeFormFieldName, string>>;
   savedEmployee?: EmployeeRecord;
   deletedId?: string;
+  credentials?: {
+    email: string;
+    password: string;
+  };
   timestamp?: number;
-}
+} | null;
 
 export interface EmploymentTypeMeta {
   label: string;

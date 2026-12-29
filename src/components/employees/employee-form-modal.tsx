@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { saveEmployeeAction } from "@/app/(workspace)/employees/actions";
 import { generateNextEmployeeCode } from "@/lib/employees/schema";
+import { buildEmployeeLoginEmail } from "@/lib/hrm/employee-credentials";
 import {
   EMPLOYEE_STATUS_META,
   EMPLOYEE_STATUSES,
@@ -35,7 +36,12 @@ interface EmployeeFormModalProps {
   designations: EmployeeDesignationOption[];
   hasExtendedProfileColumns: boolean;
   onClose: () => void;
-  onSaved: (employee: EmployeeRecord, message: string, isEdit: boolean) => void;
+  onSaved: (
+    saved: EmployeeRecord,
+    message: string,
+    isEdit: boolean,
+    credentials?: { email: string; password: string },
+  ) => void;
 }
 
 export function EmployeeFormModal({
@@ -66,6 +72,9 @@ export function EmployeeFormModal({
   const [firstName, setFirstName] = useState(editingEmployee?.first_name ?? "");
   const [lastName, setLastName] = useState(editingEmployee?.last_name ?? "");
   const [email, setEmail] = useState(editingEmployee?.email ?? "");
+  const [emailManuallyEdited, setEmailManuallyEdited] = useState(
+    Boolean(editingEmployee?.email),
+  );
   const [phone, setPhone] = useState(editingEmployee?.phone ?? "");
   const [departmentId, setDepartmentId] = useState(
     editingEmployee?.department_id ?? "",
@@ -91,10 +100,15 @@ export function EmployeeFormModal({
   );
   const handledTimestampRef = useRef<number | undefined>(undefined);
 
+  const computedLoginEmail = useMemo(() => {
+    if (!firstName.trim() || !lastName.trim()) return "";
+    return buildEmployeeLoginEmail(firstName, lastName, employmentType);
+  }, [firstName, lastName, employmentType]);
+
   // Automatically close ONLY when the database confirms the save succeeded.
   useEffect(() => {
     if (
-      state.savedEmployee &&
+      state?.savedEmployee &&
       state.timestamp &&
       state.timestamp !== handledTimestampRef.current
     ) {
@@ -106,6 +120,7 @@ export function EmployeeFormModal({
             ? "Employee record updated."
             : "Employee created successfully."),
         isEditing,
+        state.credentials,
       );
       onClose();
     }
@@ -149,6 +164,9 @@ export function EmployeeFormModal({
 
   const handleTypeChange = (nextType: EmploymentType) => {
     setEmploymentType(nextType);
+    if (!isEditing && !emailManuallyEdited && firstName.trim() && lastName.trim()) {
+      setEmail(buildEmployeeLoginEmail(firstName, lastName, nextType));
+    }
   };
 
   const handleRegenerateCode = () => {
@@ -156,7 +174,7 @@ export function EmployeeFormModal({
     setEmployeeCode(generateNextEmployeeCode(existingCodes));
   };
 
-  const fieldErrors = state.fieldErrors ?? {};
+  const fieldErrors = state?.fieldErrors ?? {};
 
   return (
     <div
@@ -217,7 +235,7 @@ export function EmployeeFormModal({
 
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
             {/* Server / Validation Error Banner */}
-            {state.error ? (
+            {state?.error ? (
               <div
                 aria-live="assertive"
                 className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800"
@@ -356,7 +374,24 @@ export function EmployeeFormModal({
                     id="emp-first-name"
                     maxLength={100}
                     name="first_name"
-                    onChange={(e) => setFirstName(e.target.value)}
+                    onChange={(e) => {
+                      const nextFirst = e.target.value;
+                      setFirstName(nextFirst);
+                      if (
+                        !isEditing &&
+                        !emailManuallyEdited &&
+                        nextFirst.trim() &&
+                        lastName.trim()
+                      ) {
+                        setEmail(
+                          buildEmployeeLoginEmail(
+                            nextFirst,
+                            lastName,
+                            employmentType,
+                          ),
+                        );
+                      }
+                    }}
                     placeholder="e.g., Aarav"
                     required
                     type="text"
@@ -386,7 +421,24 @@ export function EmployeeFormModal({
                     id="emp-last-name"
                     maxLength={100}
                     name="last_name"
-                    onChange={(e) => setLastName(e.target.value)}
+                    onChange={(e) => {
+                      const nextLast = e.target.value;
+                      setLastName(nextLast);
+                      if (
+                        !isEditing &&
+                        !emailManuallyEdited &&
+                        firstName.trim() &&
+                        nextLast.trim()
+                      ) {
+                        setEmail(
+                          buildEmployeeLoginEmail(
+                            firstName,
+                            nextLast,
+                            employmentType,
+                          ),
+                        );
+                      }
+                    }}
                     placeholder="e.g., Sharma"
                     required
                     type="text"
@@ -479,11 +531,25 @@ export function EmployeeFormModal({
                     id="emp-email"
                     maxLength={254}
                     name="email"
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@socialhouselearning.com"
+                    onChange={(e) => {
+                      setEmailManuallyEdited(true);
+                      setEmail(e.target.value);
+                    }}
+                    placeholder={
+                      computedLoginEmail || "firstname.lastname@shl.com"
+                    }
                     type="email"
                     value={email}
                   />
+                  {!isEditing && computedLoginEmail ? (
+                    <p className="mt-1 text-[11px] text-[#7f8594]">
+                      Provisioned login ID will be{" "}
+                      <span className="font-mono text-[#3b4050]">
+                        {computedLoginEmail}
+                      </span>
+                      .
+                    </p>
+                  ) : null}
                   {fieldErrors.email ? (
                     <p className="mt-1 text-[11px] text-rose-600">
                       {fieldErrors.email}

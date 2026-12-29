@@ -39,7 +39,8 @@ export function AppShell({
             </Link>
           </div>
         )}
-        <AppNav canManage={canManage} />
+        {/* <AppNav canManage={canManage} /> */}
+        <AppNav canManage={canManage} role={user.role} />
         <div className="border-t border-[#eceef2] p-4">
           <p className="truncate text-xs font-semibold text-[#292b29]">{user.name}</p>
           <p className="mt-1 truncate text-[11px] text-[#858a97]">
