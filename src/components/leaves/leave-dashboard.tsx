@@ -3,6 +3,7 @@
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowUpRight,
   Calendar as CalendarIcon,
   CalendarCheck2,
   CheckCircle2,
@@ -15,6 +16,7 @@ import {
   Paperclip,
   Plus,
   Search,
+  ShieldCheck,
   Sparkles,
   Table as TableIcon,
   X,
@@ -1069,230 +1071,268 @@ export function LeaveDashboard({
   const canApply = canManage || Boolean(currentEmployeeId);
 
   return (
-    <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-8 sm:py-9">
-      {/* Toast Notifications */}
-      {toasts.length > 0 && (
-        <div className="fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
-          {toasts.map((t) => (
-            <div
-              className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
-                t.tone === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                  : "border-rose-200 bg-rose-50 text-rose-900"
-              }`}
-              key={t.id}
-              role="status"
-            >
-              {t.tone === "success" ? (
-                <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600" size={15} />
-              ) : (
-                <AlertCircle className="mt-0.5 shrink-0 text-rose-600" size={15} />
-              )}
-              <span className="flex-1">{t.message}</span>
-              <button
-                aria-label="Dismiss notification"
-                onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
-                type="button"
+    <div className="relative min-h-screen">
+      {/* Scoped Oceanic Blue-Teal-Aqua Ambient Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[linear-gradient(155deg,#EAF9F6_0%,#F4FCFB_38%,#E3F4F6_72%,#D8EFF3_100%)]"
+      >
+        <div className="absolute -left-24 top-0 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#286B85]/18 via-[#4AA7B6]/20 to-[#A6DDE0]/18 blur-3xl" />
+        <div className="absolute -right-24 top-24 h-[440px] w-[440px] rounded-full bg-gradient-to-br from-[#4AA7B6]/24 via-[#A6DDE0]/24 to-[#EAF9F6]/20 blur-3xl" />
+        <div className="absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-gradient-to-tr from-[#A6DDE0]/26 via-[#EAF9F6]/22 to-[#286B85]/12 blur-3xl" />
+      </div>
+
+      <main className="relative mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-8 sm:py-8">
+        {/* Toast Notifications */}
+        {toasts.length > 0 && (
+          <div className="fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
+            {toasts.map((t) => (
+              <div
+                className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium shadow-lg backdrop-blur-md ${
+                  t.tone === "success"
+                    ? "border-emerald-200 bg-emerald-50/95 text-emerald-900"
+                    : "border-rose-200 bg-rose-50/95 text-rose-900"
+                }`}
+                key={t.id}
+                role="status"
               >
-                <X size={13} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-[#828795]">
-            HRM / Leave Management · Leave Year {leaveYearLabel}
-          </p>
-          <h1 className="mt-1.5 text-[26px] font-semibold tracking-[-0.04em] text-[#181b22]">
-            Leave Management
-          </h1>
-          <p className="mt-1 text-sm text-[#7b808d]">
-            Track leave balances, review requests, and view upcoming team time off.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {canManage && employees.length > 0 && (
-            <div className="relative">
-              <select
-                aria-label="Balance scope"
-                className="h-10 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-3 text-xs font-medium text-[#30333e] outline-none focus:border-[#514ed5]"
-                onChange={(e) => {
-                  setBalanceScope(e.target.value);
-                  setPage(1);
-                }}
-                value={balanceScope}
-              >
-                <option value="all">All employees ({employees.length})</option>
-                {employees.map((emp) => (
-                  <option key={emp.id} value={emp.id}>
-                    {emp.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
-                size={14}
-              />
-            </div>
-          )}
-
-          {canApply && (
-            <button
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-[#403bb3]"
-              onClick={() => {
-                setPrefillDate(undefined);
-                setApplyOpen(true);
-              }}
-              type="button"
-            >
-              <Plus size={15} />
-              Apply Leave
-            </button>
-          )}
-        </div>
-      </header>
-
-      {!canApply && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs font-medium text-amber-950">
-          Your account is not linked to an active employee profile yet. Contact HR to apply for leave.
-        </div>
-      )}
-
-      {/* 1. Dashboard Overview Cards */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
-            <span>Total Leave Allocation</span>
-            <Layers className="text-[#514ed5]" size={16} />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
-            {kpis.totalAllocation} days
-          </p>
-          <p className="mt-1 text-xs text-[#858a97]">Casual 6 · Sick 6 · Earned 12 / yr</p>
-        </div>
-
-        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
-            <span>Available Leave Balance</span>
-            <Sparkles className="text-emerald-600" size={16} />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
-            {kpis.availableBalance} days
-          </p>
-          <p className="mt-1 text-xs text-[#858a97]">Remaining paid leave this year</p>
-        </div>
-
-        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
-            <span>Approved Leaves</span>
-            <CalendarCheck2 className="text-emerald-600" size={16} />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
-            {kpis.approvedTotalDays} days
-          </p>
-          <p className="mt-1 text-xs text-[#858a97]">Approved in {leaveYearLabel}</p>
-        </div>
-
-        <div className="rounded-xl border border-[#e8eaf0] bg-white p-5 transition hover:border-[#cfd3df]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#646a78]">
-            <span>Pending Requests</span>
-            <Clock className="text-amber-600" size={16} />
-          </div>
-          <p className="mt-3 text-2xl font-semibold tabular-nums text-[#181b22]">
-            {kpis.pendingCount}
-          </p>
-          <p className="mt-1 text-xs text-[#858a97]">
-            {kpis.pendingDays} {kpis.pendingDays === 1 ? "day" : "days"} awaiting review
-          </p>
-        </div>
-      </section>
-
-      {/* Per-Type Balance Breakdown */}
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.byType.map((item) => {
-          const pct =
-            item.total && item.total > 0
-              ? Math.min(100, Math.round((item.used / item.total) * 100))
-              : 0;
-          return (
-            <div
-              className="rounded-xl border border-[#eceef2] bg-white px-4 py-3"
-              key={item.value}
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#30333e]">{item.label}</span>
-                {item.total !== null && item.remaining !== null ? (
-                  <span className="font-mono text-[11px] text-[#555b68]">
-                    <strong className="text-[#181b22]">{item.remaining}</strong> / {item.total} left
-                  </span>
+                {t.tone === "success" ? (
+                  <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600" size={15} />
                 ) : (
-                  <span className="font-mono text-[11px] text-[#858a97]">
-                    {item.used} {item.used === 1 ? "day" : "days"} used
-                  </span>
+                  <AlertCircle className="mt-0.5 shrink-0 text-rose-600" size={15} />
                 )}
+                <span className="flex-1">{t.message}</span>
+                <button
+                  aria-label="Dismiss notification"
+                  onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+                  type="button"
+                >
+                  <X size={13} />
+                </button>
               </div>
-              {item.total !== null && (
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#f0f1f4]">
-                  <div
-                    className="h-full rounded-full bg-[#514ed5] transition-all"
-                    style={{ width: `${pct}%` }}
+            ))}
+          </div>
+        )}
+
+        {/* Executive Frosted-Glass Hero Header */}
+        <header className="relative overflow-hidden rounded-3xl border border-[#A6DDE0]/65 bg-gradient-to-br from-[#111D2D] via-[#193B54] to-[#286B85] p-5 text-white shadow-[0_22px_54px_-24px_rgba(17,29,45,0.52)] sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 size-56 rounded-full bg-[#4AA7B6]/25 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold tracking-wide text-[#A6DDE0]">
+                  HRM / Leave Management · Leave Year {leaveYearLabel}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#A6DDE0]/35 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#EAF9F6] backdrop-blur-md">
+                  <ShieldCheck className="text-[#A6DDE0]" size={12} />
+                  {canManage ? "HR / Admin Access" : "Self-Service"}
+                </span>
+              </div>
+              <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-[30px]">
+                Leave Management
+              </h1>
+              <p className="mt-1 text-sm text-[#A6DDE0]/90">
+                Track leave balances, review requests, and view upcoming team time off.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {canManage && employees.length > 0 && (
+                <div className="relative">
+                  <select
+                    aria-label="Balance scope"
+                    className="h-10 appearance-none rounded-2xl border border-[#A6DDE0]/35 bg-white/12 py-0 pr-8 pl-3.5 text-xs font-semibold text-[#EAF9F6] backdrop-blur-md outline-none transition hover:bg-white/20 focus:border-[#A6DDE0]"
+                    onChange={(e) => {
+                      setBalanceScope(e.target.value);
+                      setPage(1);
+                    }}
+                    value={balanceScope}
+                  >
+                    <option className="text-[#111D2D]" value="all">
+                      All employees ({employees.length})
+                    </option>
+                    {employees.map((emp) => (
+                      <option className="text-[#111D2D]" key={emp.id} value={emp.id}>
+                        {emp.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#A6DDE0]"
+                    size={14}
                   />
                 </div>
               )}
+
+              {canApply && (
+                <button
+                  className="inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-r from-[#286B85] to-[#4AA7B6] px-4 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(74,167,182,0.7)] ring-1 ring-[#A6DDE0]/40 transition hover:brightness-110"
+                  onClick={() => {
+                    setPrefillDate(undefined);
+                    setApplyOpen(true);
+                  }}
+                  type="button"
+                >
+                  <Plus size={15} />
+                  Apply Leave
+                </button>
+              )}
             </div>
-          );
-        })}
-      </section>
+          </div>
+        </header>
 
-      {/* View Switcher */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-[#e4e6ec] bg-white p-1">
-          <button
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              view === "requests"
-                ? "bg-[#f3f2ff] font-semibold text-[#514ed5]"
-                : "text-[#646a78] hover:text-[#181b22]"
-            }`}
-            onClick={() => setView("requests")}
-            type="button"
-          >
-            <TableIcon size={14} /> Requests ({filtered.length})
-          </button>
-          <button
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              view === "calendar"
-                ? "bg-[#f3f2ff] font-semibold text-[#514ed5]"
-                : "text-[#646a78] hover:text-[#181b22]"
-            }`}
-            onClick={() => setView("calendar")}
-            type="button"
-          >
-            <CalendarIcon size={14} /> Leave Calendar
-          </button>
+        {!canApply && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs font-medium text-amber-950 backdrop-blur-sm">
+            Your account is not linked to an active employee profile yet. Contact HR to apply for leave.
+          </div>
+        )}
+
+        {/* 1. Dashboard Overview Cards */}
+        <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: "Total Leave Allocation",
+              value: `${kpis.totalAllocation} days`,
+              subtitle: "Casual 6 · Sick 6 · Earned 12 / yr",
+              icon: Layers,
+              iconTone: "bg-[#193B54]/12 text-[#111D2D] ring-1 ring-[#193B54]/20",
+              accentBar: "from-[#111D2D] via-[#193B54] to-[#286B85]",
+            },
+            {
+              label: "Available Leave Balance",
+              value: `${kpis.availableBalance} days`,
+              subtitle: "Remaining paid leave this year",
+              icon: Sparkles,
+              iconTone: "bg-emerald-500/12 text-emerald-700 ring-1 ring-emerald-500/20",
+              accentBar: "from-[#286B85] via-[#4AA7B6] to-emerald-500",
+            },
+            {
+              label: "Approved Leaves",
+              value: `${kpis.approvedTotalDays} days`,
+              subtitle: `Approved in ${leaveYearLabel}`,
+              icon: CalendarCheck2,
+              iconTone: "bg-[#286B85]/12 text-[#193B54] ring-1 ring-[#286B85]/20",
+              accentBar: "from-[#193B54] via-[#286B85] to-[#4AA7B6]",
+            },
+            {
+              label: "Pending Requests",
+              value: String(kpis.pendingCount),
+              subtitle: `${kpis.pendingDays} ${kpis.pendingDays === 1 ? "day" : "days"} awaiting review`,
+              icon: Clock,
+              iconTone: "bg-amber-500/12 text-amber-700 ring-1 ring-amber-500/20",
+              accentBar: "from-amber-400 via-[#4AA7B6] to-[#286B85]",
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                className="group relative overflow-hidden rounded-3xl border border-[#A6DDE0]/60 bg-gradient-to-br from-white/92 via-white/82 to-[#EAF9F6]/75 p-5 shadow-[0_8px_24px_-16px_rgba(17,29,45,0.16)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-16px_rgba(17,29,45,0.22)]"
+                key={card.label}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${card.accentBar} opacity-80`}
+                />
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`flex size-9 items-center justify-center rounded-xl ${card.iconTone}`}>
+                    <Icon size={17} />
+                  </span>
+                  <ArrowUpRight className="text-[#8cb2be]" size={14} />
+                </div>
+                <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums text-[#111D2D] sm:text-[28px]">
+                  {card.value}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-[#193B54]">{card.label}</p>
+                <p className="mt-0.5 text-[11px] text-[#4c6b7a]">{card.subtitle}</p>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* Per-Type Balance Breakdown */}
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {kpis.byType.map((item) => {
+            const pct =
+              item.total && item.total > 0
+                ? Math.min(100, Math.round((item.used / item.total) * 100))
+                : 0;
+            return (
+              <div
+                className="rounded-2xl border border-[#A6DDE0]/55 bg-white/80 px-4 py-3 shadow-[0_8px_20px_-16px_rgba(17,29,45,0.14)] backdrop-blur-xl"
+                key={item.value}
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#193B54]">{item.label}</span>
+                  {item.total !== null && item.remaining !== null ? (
+                    <span className="font-mono text-[11px] text-[#4c6b7a]">
+                      <strong className="text-[#111D2D]">{item.remaining}</strong> / {item.total} left
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-[#4c6b7a]">
+                      {item.used} {item.used === 1 ? "day" : "days"} used
+                    </span>
+                  )}
+                </div>
+                {item.total !== null && (
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E3F4F6]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#193B54] to-[#4AA7B6] transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </section>
+
+        {/* View Switcher */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="inline-flex rounded-2xl border border-[#A6DDE0]/60 bg-white/85 p-1 backdrop-blur-md">
+            <button
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+                view === "requests"
+                  ? "bg-gradient-to-r from-[#193B54] to-[#286B85] font-semibold text-white shadow-xs"
+                  : "text-[#4c6b7a] hover:text-[#111D2D]"
+              }`}
+              onClick={() => setView("requests")}
+              type="button"
+            >
+              <TableIcon size={14} /> Requests ({filtered.length})
+            </button>
+            <button
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+                view === "calendar"
+                  ? "bg-gradient-to-r from-[#193B54] to-[#286B85] font-semibold text-white shadow-xs"
+                  : "text-[#4c6b7a] hover:text-[#111D2D]"
+              }`}
+              onClick={() => setView("calendar")}
+              type="button"
+            >
+              <CalendarIcon size={14} /> Leave Calendar
+            </button>
+          </div>
         </div>
-      </div>
 
-      {view === "calendar" ? (
-        <LeaveCalendarView
-          canApply={canApply}
-          holidays={holidays}
-          leaves={leaves}
-          onSelectDate={(isoDate) => {
-            setPrefillDate(isoDate);
-            setApplyOpen(true);
-          }}
-          onSelectLeave={(leave) => setDetailLeave(leave)}
-        />
-      ) : (
-        <section className="overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
-          {/* Search & Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] bg-[#fafbfc] px-4 py-3.5 sm:px-5">
+        {view === "calendar" ? (
+          <LeaveCalendarView
+            canApply={canApply}
+            holidays={holidays}
+            leaves={leaves}
+            onSelectDate={(isoDate) => {
+              setPrefillDate(isoDate);
+              setApplyOpen(true);
+            }}
+            onSelectLeave={(leave) => setDetailLeave(leave)}
+          />
+        ) : (
+          <section className="overflow-hidden rounded-3xl border border-[#A6DDE0]/60 bg-white/85 shadow-[0_20px_50px_-24px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl">
+            {/* Search & Filters */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A6DDE0]/45 bg-gradient-to-r from-[#EAF9F6]/80 via-white/90 to-[#A6DDE0]/20 px-4 py-4 sm:px-6">
             <label className="flex h-9 min-w-56 flex-1 items-center gap-2 rounded-lg border border-[#e4e6ec] bg-white px-3 text-[#858a97] focus-within:border-[#514ed5] sm:max-w-xs">
               <Search size={15} />
               <input
@@ -1702,5 +1742,6 @@ export function LeaveDashboard({
         />
       )}
     </main>
+    </div>
   );
 }
