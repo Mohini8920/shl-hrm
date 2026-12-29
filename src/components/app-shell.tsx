@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import shlLogo from "../../public/shl-logo.png";
 import { LogOut, BriefcaseBusiness, ContactRound } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { logoutAction } from "@/app/login/actions";
@@ -23,7 +25,9 @@ export function AppShell({
     <div className="min-h-screen md:flex">
       <aside className="border-b border-[#e7e8ee] bg-white md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
         <div className="flex items-center gap-3 px-5 py-5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-[#514ed5] text-sm font-bold text-white">SH</span>
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#e7e8ee] bg-white p-1">
+            <Image src={shlLogo} alt="SHL" className="h-auto w-full" priority />
+          </span>
           <div>
             <p className="text-sm font-semibold tracking-wide">SHL Management</p>
             <p className="max-w-40 truncate text-xs text-[#858a97]">HRM / {organization}</p>
