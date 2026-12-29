@@ -101,7 +101,7 @@ function TiltGlassCard({
       >
         <button
           aria-pressed={ariaPressed}
-          className={`${className} shl-spotlight-card w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/50`}
+          className={`${className} shl-spotlight-card w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/50`}
           onClick={onClick}
           type="button"
         >
@@ -141,9 +141,9 @@ export function HolidayStatsCards({
       value: totalCount,
       subtitle: `Across ${year}`,
       icon: CalendarDays,
-      gradientClass: "from-indigo-500/[0.1] via-violet-400/[0.06] to-white/85",
+      gradientClass: "from-[#193B54]/[0.11] via-[#286B85]/[0.06] to-[#EAF9F6]/85",
       iconWrapClass:
-        "border-indigo-400/25 bg-gradient-to-br from-indigo-500/18 to-violet-500/12 text-indigo-700",
+        "border-[#193B54]/20 bg-gradient-to-br from-[#193B54]/18 to-[#286B85]/14 text-[#111D2D]",
       isActive: selectedCategory === "all" && selectedPolicy === "all",
       onClick: () => {
         onSelectCategory("all");
@@ -156,9 +156,9 @@ export function HolidayStatsCards({
       value: upcomingCount,
       subtitle: "From today onward",
       icon: CalendarClock,
-      gradientClass: "from-sky-500/[0.11] via-blue-400/[0.06] to-white/85",
+      gradientClass: "from-[#286B85]/[0.12] via-[#4AA7B6]/[0.08] to-[#EAF9F6]/85",
       iconWrapClass:
-        "border-sky-400/25 bg-gradient-to-br from-sky-500/18 to-blue-500/12 text-sky-700",
+        "border-[#286B85]/25 bg-gradient-to-br from-[#286B85]/18 to-[#4AA7B6]/14 text-[#193B54]",
       isActive: false,
       onClick: undefined,
     },
@@ -168,9 +168,9 @@ export function HolidayStatsCards({
       value: nationalCount,
       subtitle: "Mandatory nationwide",
       icon: Flag,
-      gradientClass: "from-emerald-400/[0.11] via-teal-300/[0.06] to-white/85",
+      gradientClass: "from-teal-500/[0.11] via-[#4AA7B6]/[0.07] to-[#EAF9F6]/85",
       iconWrapClass:
-        "border-emerald-400/25 bg-gradient-to-br from-emerald-500/18 to-teal-500/12 text-emerald-700",
+        "border-teal-500/25 bg-gradient-to-br from-teal-500/18 to-[#4AA7B6]/14 text-teal-800",
       isActive: selectedCategory === "national",
       onClick: () => {
         onSelectPolicy("all");
@@ -183,9 +183,9 @@ export function HolidayStatsCards({
       value: optionalCount,
       subtitle: "Restricted & regional",
       icon: Sparkles,
-      gradientClass: "from-orange-400/[0.12] via-rose-300/[0.07] to-white/85",
+      gradientClass: "from-[#4AA7B6]/[0.14] via-[#A6DDE0]/[0.14] to-[#EAF9F6]/85",
       iconWrapClass:
-        "border-orange-400/25 bg-gradient-to-br from-orange-500/18 to-rose-400/12 text-orange-700",
+        "border-[#4AA7B6]/30 bg-gradient-to-br from-[#4AA7B6]/20 to-[#A6DDE0]/25 text-[#193B54]",
       isActive: selectedPolicy === "restricted_optional",
       onClick: () => {
         onSelectCategory("all");
@@ -208,10 +208,10 @@ export function HolidayStatsCards({
         return (
           <TiltGlassCard
             ariaPressed={card.onClick ? card.isActive : undefined}
-            className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${card.gradientClass} p-5 shadow-[0_14px_34px_-20px_rgba(24,29,48,0.22),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-xl transition-shadow duration-200 hover:shadow-[0_22px_44px_-20px_rgba(32,40,86,0.26),inset_0_1px_0_rgba(255,255,255,0.96)] ${
+            className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br ${card.gradientClass} p-5 shadow-[0_14px_34px_-20px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-xl transition-shadow duration-200 hover:shadow-[0_22px_44px_-20px_rgba(25,59,84,0.28),inset_0_1px_0_rgba(255,255,255,0.96)] ${
               card.isActive && card.key !== "total"
-                ? "border-indigo-400/45 ring-2 ring-indigo-500/20"
-                : "border-white/90 ring-1 ring-slate-900/[0.045]"
+                ? "border-[#286B85]/50 ring-2 ring-[#4AA7B6]/30"
+                : "border-[#A6DDE0]/55 ring-1 ring-[#111D2D]/[0.04]"
             }`}
             key={card.key}
             onClick={card.onClick}
@@ -223,18 +223,18 @@ export function HolidayStatsCards({
                 <Icon size={18} strokeWidth={1.9} />
               </span>
               {card.isActive && card.key !== "total" && (
-                <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#433fc2] shadow-xs">
+                <span className="rounded-full bg-[#193B54] px-2.5 py-0.5 text-[10px] font-semibold text-[#EAF9F6] shadow-xs">
                   Active
                 </span>
               )}
             </div>
-            <p className="relative mt-4 text-[32px] font-semibold leading-none tracking-[-0.04em] text-[#151925]">
+            <p className="relative mt-4 text-[32px] font-semibold leading-none tracking-[-0.04em] text-[#111D2D]">
               <AnimatedNumber value={card.value} />
             </p>
-            <p className="relative mt-2.5 text-xs font-semibold text-[#2d3344]">
+            <p className="relative mt-2.5 text-xs font-semibold text-[#193B54]">
               {card.label}
             </p>
-            <p className="relative mt-0.5 text-[11px] text-[#6d7487]">
+            <p className="relative mt-0.5 text-[11px] text-[#4c6b7a]">
               {card.subtitle}
             </p>
           </TiltGlassCard>

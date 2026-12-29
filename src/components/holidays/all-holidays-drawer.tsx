@@ -87,7 +87,7 @@ export function AllHolidaysDrawer({
     >
       <div className="shl-modal-enter flex h-full w-full max-w-2xl flex-col border-l border-white/85 bg-white/94 shadow-[0_0_80px_-20px_rgba(15,23,42,0.45)] backdrop-blur-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-900/[0.06] bg-gradient-to-r from-indigo-50/75 via-white/90 to-sky-50/60 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#A6DDE0]/45 bg-gradient-to-r from-[#EAF9F6] via-white/95 to-[#A6DDE0]/30 px-6 py-5">
           <div>
             <h2
               className="text-lg font-semibold tracking-[-0.025em] text-[#151925]"
@@ -121,7 +121,7 @@ export function AllHolidaysDrawer({
             <input
               aria-label="Search all holidays"
               autoFocus
-              className="h-10 w-full rounded-xl border border-slate-900/[0.09] bg-white pl-10 pr-9 text-sm text-[#151925] placeholder:text-[#8b92a3] focus:border-[#514ed5]/55 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+              className="h-10 w-full rounded-xl border border-[#A6DDE0]/75 bg-white pl-10 pr-9 text-sm text-[#111D2D] placeholder:text-[#6b8794] focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search by holiday name or state…"
               type="search"
@@ -143,7 +143,7 @@ export function AllHolidaysDrawer({
             <button
               className={`h-7 rounded-lg px-2.5 text-xs font-semibold transition ${
                 category === "all"
-                  ? "bg-[#514ed5] text-white"
+                  ? "bg-gradient-to-b from-[#286B85] to-[#193B54] text-white"
                   : "border border-slate-900/[0.08] bg-white text-[#555c6e] hover:text-[#181b25]"
               }`}
               onClick={() => setCategory("all")}
@@ -157,7 +157,7 @@ export function AllHolidaysDrawer({
                 <button
                   className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition ${
                     category === cat
-                      ? "bg-[#514ed5] text-white"
+                      ? "bg-gradient-to-b from-[#286B85] to-[#193B54] text-white"
                       : "border border-slate-900/[0.08] bg-white text-[#555c6e] hover:text-[#181b25]"
                   }`}
                   key={cat}
@@ -236,7 +236,7 @@ export function AllHolidaysDrawer({
                           </span>
                         )}
                         {holiday.is_recurring && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] text-indigo-700">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#286B85]">
                             <Repeat size={10} />
                             Annual
                           </span>
@@ -270,7 +270,7 @@ export function AllHolidaysDrawer({
                         <>
                           <button
                             aria-label={`Edit ${holiday.name}`}
-                            className="flex size-8 items-center justify-center rounded-xl border border-slate-900/[0.08] bg-white text-[#555c6e] transition hover:border-indigo-300 hover:text-[#433fc2]"
+                            className="flex size-8 items-center justify-center rounded-xl border border-[#A6DDE0]/70 bg-white text-[#286B85] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                             onClick={() => {
                               onClose();
                               onEditOccurrence(occ);

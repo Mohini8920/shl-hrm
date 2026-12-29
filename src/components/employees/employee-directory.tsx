@@ -63,7 +63,7 @@ export function EmployeeDirectory({
     const isRestrictedView = isTrulyEmpty && !canManage;
     return (
       <div className="px-6 py-16 text-center">
-        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#f3f2ff] text-[#514ed5] ring-1 ring-[#514ed5]/15">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#EAF9F6] text-[#286B85] ring-1 ring-[#A6DDE0]">
           <UserRoundSearch size={24} />
         </div>
         <h3 className="mt-4 text-base font-semibold text-[#1e222e]">
@@ -83,7 +83,7 @@ export function EmployeeDirectory({
         <div className="mt-5 flex justify-center gap-2.5">
           {isTrulyEmpty && canManage ? (
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-sm shadow-[#514ed5]/20 transition hover:bg-[#4340be]"
+              className="inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-4 text-xs font-semibold text-white shadow-sm shadow-[#193B54]/25 transition hover:from-[#307c99] hover:to-[#1d4563]"
               onClick={onAddEmployee}
               type="button"
             >
@@ -92,7 +92,7 @@ export function EmployeeDirectory({
             </button>
           ) : !isTrulyEmpty ? (
             <button
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#dfe2ec] bg-white px-4 text-xs font-semibold text-[#343947] transition hover:border-[#514ed5]/40 hover:text-[#514ed5]"
+              className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#A6DDE0]/80 bg-white px-4 text-xs font-semibold text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
               onClick={onClearFilters}
               type="button"
             >
@@ -111,7 +111,7 @@ export function EmployeeDirectory({
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[820px] text-left">
             <thead>
-              <tr className="border-b border-[#eceef4] bg-[#fafbfd]">
+              <tr className="border-b border-[#A6DDE0]/45 bg-[#EAF9F6]/55">
                 <th className="px-6 py-3.5 text-[11px] font-semibold uppercase tracking-wider text-[#7f8594]">
                   Employee
                 </th>
@@ -142,7 +142,7 @@ export function EmployeeDirectory({
                 return (
                   <tr
                     key={emp.id}
-                    className="group cursor-pointer transition-colors hover:bg-[#f8f9fe]"
+                    className="group cursor-pointer transition-colors hover:bg-[#EAF9F6]/55"
                     onClick={() => onViewEmployee(emp)}
                   >
                     <td className="px-6 py-3.5">
@@ -157,7 +157,7 @@ export function EmployeeDirectory({
                           status={emp.status}
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#1e222e] group-hover:text-[#514ed5]">
+                          <p className="truncate text-sm font-semibold text-[#111D2D] group-hover:text-[#286B85]">
                             {emp.full_name}
                           </p>
                           <p className="truncate text-xs text-[#7c8291]">
@@ -167,7 +167,7 @@ export function EmployeeDirectory({
                       </div>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="inline-flex items-center whitespace-nowrap rounded-lg border border-[#e6e8f0] bg-[#f7f8fc] px-2.5 py-1 font-mono text-xs font-medium tabular-nums text-[#3b4050]">
+                      <span className="inline-flex items-center whitespace-nowrap rounded-lg border border-[#A6DDE0]/70 bg-[#EAF9F6]/75 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums text-[#193B54]">
                         {emp.employee_code}
                       </span>
                     </td>
@@ -206,7 +206,7 @@ export function EmployeeDirectory({
                       <div className="inline-flex items-center justify-end gap-1">
                         <button
                           aria-label={`View ${emp.full_name}`}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#5e6475] transition hover:bg-[#eef0ff] hover:text-[#514ed5]"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-[#355666] transition hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                           onClick={() => onViewEmployee(emp)}
                           title="View Details"
                           type="button"
@@ -218,7 +218,7 @@ export function EmployeeDirectory({
                           <>
                             <button
                               aria-label={`Edit ${emp.full_name}`}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-[#5e6475] transition hover:bg-[#eef0ff] hover:text-[#514ed5]"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-[#355666] transition hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                               onClick={() => onEditEmployee(emp)}
                               title="Edit Employee"
                               type="button"
@@ -228,7 +228,7 @@ export function EmployeeDirectory({
                             </button>
                             <button
                               aria-label={`Delete ${emp.full_name}`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#858a97] transition hover:bg-rose-50 hover:text-rose-600"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#6a8694] transition hover:bg-red-50 hover:text-red-600"
                               onClick={() => onDeleteEmployee(emp)}
                               title="Delete Employee"
                               type="button"
@@ -259,7 +259,7 @@ export function EmployeeDirectory({
           return (
             <article
               key={emp.id}
-              className="group flex flex-col justify-between rounded-2xl border border-[#e7e9f0] bg-white p-4 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#514ed5]/30 hover:shadow-[0_12px_28px_-14px_rgba(37,40,51,0.16)]"
+              className="group flex flex-col justify-between rounded-2xl border border-[#A6DDE0]/60 bg-white/90 p-4 shadow-2xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#4AA7B6] hover:shadow-[0_14px_30px_-14px_rgba(17,29,45,0.2)]"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
@@ -278,7 +278,7 @@ export function EmployeeDirectory({
                       status={emp.status}
                     />
                     <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-[#1e222e] group-hover:text-[#514ed5]">
+                      <h3 className="truncate text-sm font-semibold text-[#111D2D] group-hover:text-[#286B85]">
                         {emp.full_name}
                       </h3>
                       <p className="truncate text-xs text-[#737989]">
@@ -332,7 +332,7 @@ export function EmployeeDirectory({
 
               <div className="mt-4 flex items-center gap-2 border-t border-[#f1f3f8] pt-3">
                 <button
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e3e6ef] bg-[#fafbfd] text-xs font-semibold text-[#343947] transition hover:border-[#514ed5]/35 hover:bg-[#f4f3ff] hover:text-[#514ed5]"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#A6DDE0]/75 bg-[#EAF9F6]/65 text-xs font-semibold text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                   onClick={() => onViewEmployee(emp)}
                   type="button"
                 >
@@ -342,7 +342,7 @@ export function EmployeeDirectory({
                 {canManage ? (
                   <>
                     <button
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e3e6ef] bg-white text-xs font-semibold text-[#343947] transition hover:border-[#514ed5]/35 hover:bg-[#f4f3ff] hover:text-[#514ed5]"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#A6DDE0]/75 bg-white text-xs font-semibold text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                       onClick={() => onEditEmployee(emp)}
                       type="button"
                     >
@@ -351,7 +351,7 @@ export function EmployeeDirectory({
                     </button>
                     <button
                       aria-label={`Delete ${emp.full_name}`}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e3e6ef] bg-white text-[#858a97] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#A6DDE0]/70 bg-white text-[#6a8694] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
                       onClick={() => onDeleteEmployee(emp)}
                       type="button"
                     >
@@ -372,7 +372,7 @@ export function EmployeeDirectory({
             <span>Rows per page:</span>
             <select
               aria-label="Rows per page"
-              className="h-8 rounded-lg border border-[#e2e5ee] bg-white px-2 text-xs font-medium text-[#2c313f] outline-none focus:border-[#514ed5]"
+              className="h-8 rounded-lg border border-[#A6DDE0]/80 bg-white px-2 text-xs font-semibold text-[#193B54] outline-none focus:border-[#286B85]"
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
               value={pageSize}
             >
@@ -390,7 +390,7 @@ export function EmployeeDirectory({
             <div className="inline-flex items-center gap-1">
               <button
                 aria-label="Previous page"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e2e5ee] bg-white text-[#4b5162] transition hover:border-[#514ed5]/40 hover:text-[#514ed5] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#A6DDE0]/80 bg-white text-[#286B85] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D] disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={safePage <= 1}
                 onClick={() => onPageChange(safePage - 1)}
                 type="button"
@@ -399,7 +399,7 @@ export function EmployeeDirectory({
               </button>
               <button
                 aria-label="Next page"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e2e5ee] bg-white text-[#4b5162] transition hover:border-[#514ed5]/40 hover:text-[#514ed5] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#A6DDE0]/80 bg-white text-[#286B85] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D] disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={safePage >= totalPages}
                 onClick={() => onPageChange(safePage + 1)}
                 type="button"

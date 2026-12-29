@@ -139,7 +139,7 @@ export function HolidayDetailsModal({
 
           <button
             aria-label="Close holiday details"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-slate-900/[0.08] bg-white/85 text-[#5d6475] transition hover:bg-white hover:text-[#181b25] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#A6DDE0]/70 bg-white/85 text-[#436070] transition hover:bg-[#EAF9F6] hover:text-[#111D2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
             onClick={onClose}
             type="button"
           >
@@ -269,7 +269,7 @@ export function HolidayDetailsModal({
           {canManage ? (
             <div className="flex items-center gap-2">
               <button
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/25 bg-white px-3.5 text-xs font-semibold text-[#4642c8] shadow-xs transition hover:bg-indigo-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#286B85]/30 bg-white px-3.5 text-xs font-semibold text-[#193B54] shadow-xs transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
                 onClick={() => onEdit(occurrence)}
                 type="button"
               >
@@ -290,7 +290,7 @@ export function HolidayDetailsModal({
           )}
 
           <button
-            className="inline-flex h-9 items-center rounded-xl border border-slate-900/[0.1] bg-white px-4 text-xs font-semibold text-[#232836] shadow-xs transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+            className="inline-flex h-9 items-center rounded-xl border border-[#A6DDE0]/75 bg-white px-4 text-xs font-semibold text-[#111D2D] shadow-xs transition hover:bg-[#EAF9F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
             onClick={onClose}
             type="button"
           >

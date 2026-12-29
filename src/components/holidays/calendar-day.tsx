@@ -44,20 +44,20 @@ export function CalendarDay({
   const isElevated = popoverOpen || hoveredItemKey !== null;
 
   const surfaceClass = !cell.isCurrentMonth
-    ? "border-transparent bg-[#f7f6f4]/55 text-[#adb3c2]"
+    ? "border-transparent bg-[#EAF9F6]/40 text-[#9db4be]"
     : cell.isToday
-      ? "border-indigo-400/55 bg-gradient-to-br from-indigo-500/[0.12] via-violet-400/[0.07] to-white/95 shadow-[0_10px_24px_-12px_rgba(81,78,213,0.45)] ring-1 ring-indigo-500/25"
+      ? "border-[#4AA7B6]/70 bg-gradient-to-br from-[#4AA7B6]/[0.16] via-[#A6DDE0]/[0.16] to-white/95 shadow-[0_10px_24px_-12px_rgba(25,59,84,0.38)] ring-1 ring-[#286B85]/25"
       : isPast
         ? hasHolidays
-          ? "border-white/75 bg-white/62 opacity-85 ring-1 ring-slate-900/[0.04] hover:opacity-100 hover:bg-white/90"
+          ? "border-[#A6DDE0]/50 bg-white/68 opacity-85 ring-1 ring-[#111D2D]/[0.04] hover:opacity-100 hover:bg-white/92"
           : cell.isWeekend
-            ? "border-white/55 bg-[#f6f5f9]/65 text-[#8d94a6]"
-            : "border-white/65 bg-white/48 text-[#8d94a6] hover:bg-white/80"
+            ? "border-[#A6DDE0]/35 bg-[#EAF9F6]/55 text-[#7a96a3]"
+            : "border-[#A6DDE0]/40 bg-white/50 text-[#7a96a3] hover:bg-white/82"
         : hasHolidays
-          ? "border-white/95 bg-white/94 shadow-[0_8px_20px_-14px_rgba(24,29,48,0.2)] ring-1 ring-indigo-950/[0.055] hover:-translate-y-px hover:bg-white"
+          ? "border-[#A6DDE0]/75 bg-white/94 shadow-[0_8px_20px_-14px_rgba(17,29,45,0.22)] ring-1 ring-[#286B85]/[0.08] hover:-translate-y-px hover:border-[#4AA7B6] hover:bg-white"
           : cell.isWeekend
-            ? "border-white/75 bg-gradient-to-b from-violet-50/45 via-[#faf8fb]/80 to-rose-50/35 hover:bg-white/92"
-            : "border-white/85 bg-white/72 hover:bg-white/96";
+            ? "border-[#A6DDE0]/50 bg-gradient-to-b from-[#EAF9F6]/80 via-[#F5FCFB]/80 to-[#A6DDE0]/22 hover:bg-white/94"
+            : "border-[#A6DDE0]/55 bg-white/75 hover:border-[#4AA7B6]/60 hover:bg-white/96";
 
   const tooltipAlignClass =
     columnIndex <= 1
@@ -92,7 +92,7 @@ export function CalendarDay({
         isElevated ? "z-40" : ""
       } ${
         isMobileSelected
-          ? "ring-2 ring-[#514ed5]/50 sm:ring-1"
+          ? "border-[#286B85] ring-2 ring-[#286B85]/55 bg-[#EAF9F6]/90"
           : ""
       } ${
         cell.isCurrentMonth && ((canManage && !hasHolidays) || hasHolidays)
@@ -111,16 +111,16 @@ export function CalendarDay({
         <span
           className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors sm:size-7 ${
             cell.isToday
-              ? "bg-gradient-to-b from-[#605cef] to-[#4b46cc] text-white shadow-[0_4px_12px_-2px_rgba(81,78,213,0.58)]"
+              ? "bg-gradient-to-b from-[#286B85] to-[#193B54] text-white shadow-[0_4px_12px_-2px_rgba(25,59,84,0.55)]"
               : !cell.isCurrentMonth
-                ? "font-medium text-[#b6bcc9]"
+                ? "font-medium text-[#9db4be]"
                 : isPast
-                  ? "font-medium text-[#8a91a3]"
+                  ? "font-medium text-[#6f8b98]"
                   : hasHolidays
-                    ? "text-[#151925]"
+                    ? "text-[#111D2D]"
                     : cell.isWeekend
-                      ? "text-[#7a8194]"
-                      : "text-[#323847]"
+                      ? "text-[#436070]"
+                      : "text-[#193B54]"
           }`}
         >
           {cell.day}
@@ -128,14 +128,14 @@ export function CalendarDay({
 
         <div className="flex items-center gap-1">
           {cell.isToday && (
-            <span className="hidden rounded-full bg-indigo-500/14 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#433fc2] sm:inline">
+            <span className="hidden rounded-full bg-[#286B85]/14 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#193B54] sm:inline">
               TODAY
             </span>
           )}
           {canManage && cell.isCurrentMonth && (
             <button
               aria-label={`Add holiday on ${formatReadableDate(cell.isoDate)}`}
-              className="shl-no-print hidden size-5 items-center justify-center rounded-full text-[#7b8294] opacity-0 transition-all duration-150 hover:bg-indigo-500/12 hover:text-[#433fc2] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40 group-hover:opacity-100 sm:flex"
+              className="shl-no-print hidden size-5 items-center justify-center rounded-full text-[#4c6b7a] opacity-0 transition-all duration-150 hover:bg-[#4AA7B6]/20 hover:text-[#111D2D] focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40 group-hover:opacity-100 sm:flex"
               onClick={(event) => {
                 event.stopPropagation();
                 onAddOnDate(cell.isoDate);
@@ -168,7 +168,7 @@ export function CalendarDay({
                 }
               >
                 <button
-                  className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[11px] font-semibold leading-tight shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40 ${meta.pillClass} ${
+                  className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[11px] font-semibold leading-tight shadow-[0_1px_2px_rgba(17,29,45,0.05)] transition-all duration-150 hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40 ${meta.pillClass} ${
                     !cell.isCurrentMonth || isPast ? "opacity-75" : ""
                   }`}
                   onBlur={() =>
@@ -248,7 +248,7 @@ export function CalendarDay({
 
           {overflowCount > 0 && (
             <button
-              className="px-1.5 text-left text-[10px] font-semibold text-[#4b46cc] transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+              className="px-1.5 text-left text-[10px] font-semibold text-[#286B85] transition hover:text-[#111D2D] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
               onClick={(event) => {
                 event.stopPropagation();
                 setHoveredItemKey(null);
@@ -282,7 +282,7 @@ export function CalendarDay({
             );
           })}
           {occurrences.length > 3 && (
-            <span className="text-[9px] font-bold text-[#4b46cc]">
+            <span className="text-[9px] font-bold text-[#286B85]">
               +{occurrences.length - 3}
             </span>
           )}
