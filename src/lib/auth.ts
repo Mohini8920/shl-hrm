@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
-export type UserRole = "admin" | "hr" | "employee";
+export type UserRole = "admin" | "hr";
 
 export interface SessionUser {
   id: string;
@@ -24,9 +24,7 @@ function isHrmProfile(value: unknown): value is HrmProfile {
   return (
     typeof profile.organization_id === "string" &&
     typeof profile.full_name === "string" &&
-    (profile.role === "admin" ||
-      profile.role === "manager" ||
-      profile.role === "employee")
+    (profile.role === "admin" || profile.role === "manager")
   );
 }
 
@@ -59,12 +57,7 @@ export async function resolveSessionUser(supabase: SupabaseClient) {
       email: data.user.email ?? "",
       name: profile.full_name,
       organizationId: profile.organization_id,
-      role:
-        profile.role === "admin"
-          ? "admin" as const
-          : profile.role === "manager"
-            ? "hr" as const
-            : "employee" as const,
+      role: profile.role === "admin" ? "admin" as const : "hr" as const,
     },
   };
 }
@@ -81,7 +74,7 @@ export async function authenticateUser(
     };
   }
 
-  // Clear a previous account first so changing accounts cannot reuse its session.
+  // Clear any previous account so a fresh sign-in determines the right role.
   const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
   if (signOutError) {
     console.error("Could not clear the previous Supabase session:", signOutError.message);
@@ -105,7 +98,7 @@ export async function authenticateUser(
     return {
       user: null,
       error: session.ok
-        ? "This account doesn't have access to SHL HRM. Contact your administrator."
+        ? "This account does not have HR or Admin access. Contact your administrator."
         : session.error,
     };
   }
@@ -136,7 +129,6 @@ export function getRoleHomePath(role: UserRole): string {
   const paths: Record<UserRole, string> = {
     admin: "/dashboard",
     hr: "/dashboard",
-    employee: "/dashboard",
   };
   return paths[role];
 }

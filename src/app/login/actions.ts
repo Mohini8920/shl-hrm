@@ -19,14 +19,18 @@ export async function loginAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const id = String(formData.get("id") || "").trim();
+  const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
 
-  if (!id || id.length > 254 || !password || password.length > 1024) {
-    return { error: "Enter your ID and password." };
+  const emailResult = emailSchema.safeParse(email);
+  if (!emailResult.success) {
+    return { error: "Enter a valid work email address." };
+  }
+  if (!password || password.length > 1024) {
+    return { error: "Enter your password." };
   }
 
-  const result = await authenticateUser(id, password);
+  const result = await authenticateUser(emailResult.data, password);
   if (!result.user) return { error: result.error ?? "Sign-in failed. Try again." };
   redirect(getRoleHomePath(result.user.role));
 }
