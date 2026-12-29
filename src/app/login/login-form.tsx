@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,7 +82,7 @@ export function LoginForm() {
         </div>
       )}
 
-      <Button disabled={isPending} type="submit">
+      <Button className={styles.primaryButton} disabled={isPending} type="submit">
         {isPending ? (
           <>
             <LoaderCircle aria-hidden="true" className="animate-spin" size={17} />
@@ -91,7 +91,19 @@ export function LoginForm() {
         ) : (
           <span>Sign in</span>
         )}
+        {!isPending && <ArrowRight aria-hidden="true" size={17} strokeWidth={1.9} />}
       </Button>
+
+      <details className={styles.help}>
+        <summary>
+          Need help signing in?
+          <span aria-hidden="true">+</span>
+        </summary>
+        <p>
+          Ask your SHL HRM administrator to confirm your account access. If you
+          forgot your password, use the recovery link above.
+        </p>
+      </details>
     </form>
   );
 }

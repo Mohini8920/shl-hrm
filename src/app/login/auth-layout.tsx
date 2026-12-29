@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./auth-layout.module.css";
 
@@ -40,25 +41,35 @@ export function AuthLayout({
         </div>
 
         <div className={styles.brandIntro}>
-          <p className={styles.brandKicker}>Built around people</p>
-          <h2>Better days at work start here.</h2>
-          <p>The SHL workspace for thoughtful, people-first operations.</p>
+          <p className={styles.brandKicker}>
+            <Sparkles aria-hidden="true" size={15} strokeWidth={1.8} />
+            People make progress
+          </p>
+          <h2>Make room for better work.</h2>
+          <p>A thoughtful workspace for the people behind the work.</p>
         </div>
 
         <div aria-hidden="true" className={styles.brandArt}>
-          <span className={styles.artRing} />
+          <span className={styles.artOrbit}>
+            <i />
+            <i />
+          </span>
           <div className={styles.artCard}>
-            <span className={styles.artCardLabel}>People first</span>
-            <strong>Better, together.</strong>
-            <span className={styles.artDots}>
+            <span className={styles.artCardLabel}>
+              <i />
+              People, supported
+            </span>
+            <strong>Good work grows together.</strong>
+            <span className={styles.artLines}>
               <i />
               <i />
               <i />
             </span>
           </div>
+          <span className={styles.artNote}>Care · Clarity · Growth</span>
         </div>
 
-        <p className={styles.brandFooter}>Social House Learning · HRM</p>
+        <p className={styles.brandFooter}>Social House Learning <span>·</span> HRM</p>
       </section>
 
       <section
@@ -70,14 +81,8 @@ export function AuthLayout({
             <span aria-hidden="true" />
             <p>{eyebrow}</p>
           </div>
-          <h1
-            id="auth-title"
-          >
-            {title}
-          </h1>
-          <p>
-            {description}
-          </p>
+          <h1 id="auth-title">{title}</h1>
+          <p>{description}</p>
 
           {notice && (
             <div
