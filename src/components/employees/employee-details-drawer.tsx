@@ -98,7 +98,7 @@ export function EmployeeDetailsDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Banner & Header */}
-        <div className="relative overflow-hidden border-b border-[#eceef4] bg-gradient-to-br from-[#f6f6ff] via-white to-[#f2f7ff] px-6 pb-5 pt-6">
+        <div className="relative overflow-hidden border-b border-[#A6DDE0]/55 bg-gradient-to-br from-[#EAF9F6] via-white to-[#A6DDE0]/30 px-6 pb-5 pt-6">
           <button
             aria-label="Close employee profile"
             className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-lg border border-[#e4e7f0] bg-white/90 text-[#646a78] transition hover:bg-slate-100 hover:text-[#1e222e]"
@@ -124,7 +124,7 @@ export function EmployeeDetailsDrawer({
                   {employee.employee_code}
                   <button
                     aria-label="Copy Employee ID"
-                    className="ml-0.5 text-[#858a97] hover:text-[#514ed5]"
+                    className="ml-0.5 text-[#4c6b7a] hover:text-[#286B85]"
                     onClick={() => copyText(employee.employee_code, "id")}
                     title="Copy Employee ID"
                     type="button"
@@ -193,7 +193,7 @@ export function EmployeeDetailsDrawer({
                   {employee.email ? (
                     <>
                       <a
-                        className="truncate text-xs text-[#514ed5] hover:underline"
+                        className="truncate text-xs text-[#286B85] hover:text-[#111D2D] hover:underline"
                         href={`mailto:${employee.email}`}
                       >
                         {employee.email}
@@ -224,7 +224,7 @@ export function EmployeeDetailsDrawer({
                 <dd className="text-xs font-medium text-[#232735]">
                   {employee.phone ? (
                     <a
-                      className="hover:text-[#514ed5] hover:underline"
+                      className="hover:text-[#286B85] hover:underline"
                       href={`tel:${employee.phone}`}
                     >
                       {employee.phone}
@@ -323,7 +323,7 @@ export function EmployeeDetailsDrawer({
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-[#514ed5]">
+                    <p className="truncate text-xs font-semibold text-[#286B85]">
                       {managerRecord.full_name}
                     </p>
                     <p className="truncate text-[11px] text-[#7f8594]">
@@ -352,7 +352,7 @@ export function EmployeeDetailsDrawer({
                   {directReports.map((rep) => (
                     <button
                       key={rep.id}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e6ef] bg-white px-2.5 py-1 text-[11px] font-medium text-[#343947] transition hover:border-[#514ed5]/40 hover:text-[#514ed5]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#A6DDE0]/75 bg-white px-2.5 py-1 text-[11px] font-medium text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                       onClick={() => onSelectEmployee(rep)}
                       type="button"
                     >
@@ -400,7 +400,7 @@ export function EmployeeDetailsDrawer({
           {canManage ? (
             <div className="flex items-center gap-2">
               <button
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/80 px-3.5 text-xs font-semibold text-red-700 transition hover:bg-red-100"
                 onClick={() => onDelete(employee)}
                 type="button"
               >
@@ -408,7 +408,7 @@ export function EmployeeDetailsDrawer({
                 Delete
               </button>
               <button
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-sm shadow-[#514ed5]/20 transition hover:bg-[#4340be]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-4 text-xs font-semibold text-white shadow-sm shadow-[#193B54]/25 transition hover:from-[#307c99] hover:to-[#1d4563]"
                 onClick={() => onEdit(employee)}
                 type="button"
               >

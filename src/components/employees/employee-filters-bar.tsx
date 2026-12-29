@@ -15,6 +15,7 @@ import {
   EMPLOYMENT_TYPE_META,
   EMPLOYMENT_TYPES,
   type EmployeeDepartmentOption,
+  type EmployeeDesignationOption,
   type EmployeeStatus,
   type EmploymentType,
 } from "@/lib/employees/types";
@@ -34,6 +35,8 @@ interface EmployeeFiltersBarProps {
   onSearchChange: (value: string) => void;
   selectedDepartmentId: string;
   onDepartmentChange: (value: string) => void;
+  selectedDesignationId: string;
+  onDesignationChange: (value: string) => void;
   selectedType: "all" | EmploymentType;
   onTypeChange: (value: "all" | EmploymentType) => void;
   selectedStatus: "all" | EmployeeStatus;
@@ -43,6 +46,7 @@ interface EmployeeFiltersBarProps {
   viewMode: DirectoryViewMode;
   onViewModeChange: (value: DirectoryViewMode) => void;
   departments: EmployeeDepartmentOption[];
+  designations: EmployeeDesignationOption[];
   totalCount: number;
   filteredCount: number;
   hasActiveFilters: boolean;
@@ -54,6 +58,8 @@ export function EmployeeFiltersBar({
   onSearchChange,
   selectedDepartmentId,
   onDepartmentChange,
+  selectedDesignationId,
+  onDesignationChange,
   selectedType,
   onTypeChange,
   selectedStatus,
@@ -63,23 +69,24 @@ export function EmployeeFiltersBar({
   viewMode,
   onViewModeChange,
   departments,
+  designations,
   totalCount,
   filteredCount,
   hasActiveFilters,
   onClearFilters,
 }: EmployeeFiltersBarProps) {
   return (
-    <div className="space-y-3 border-b border-[#eceef4] bg-[#fbfcfe] px-4 py-4 sm:px-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="space-y-3 border-b border-[#A6DDE0]/45 bg-[#EAF9F6]/45 px-4 py-4 sm:px-6">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         {/* Search */}
-        <div className="relative flex-1 lg:max-w-md">
+        <div className="relative flex-1 xl:max-w-sm">
           <Search
             size={15}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#858a97]"
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#4c6b7a]"
           />
           <input
             aria-label="Search employees by name, ID, email, or designation"
-            className="h-10 w-full rounded-xl border border-[#e2e5ee] bg-white pl-10 pr-9 text-sm text-[#232735] placeholder:text-[#949aa8] shadow-2xs outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+            className="h-10 w-full rounded-2xl border border-[#A6DDE0]/80 bg-white/95 pl-10 pr-9 text-sm text-[#111D2D] placeholder:text-[#6b8794] shadow-2xs outline-none transition focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, ID, email, or role…"
             type="search"
@@ -88,7 +95,7 @@ export function EmployeeFiltersBar({
           {searchQuery ? (
             <button
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#858a97] hover:bg-slate-100 hover:text-[#232735]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#4c6b7a] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
               onClick={() => onSearchChange("")}
               type="button"
             >
@@ -99,14 +106,14 @@ export function EmployeeFiltersBar({
 
         {/* Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7b8190] sm:mr-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#286B85] sm:mr-0.5">
             <SlidersHorizontal size={13} />
             <span className="hidden sm:inline">Filters</span>
           </div>
 
           <select
             aria-label="Filter by department"
-            className="h-10 rounded-xl border border-[#e2e5ee] bg-white px-3 text-xs font-medium text-[#343947] shadow-2xs outline-none transition hover:border-[#cfd4e2] focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+            className="h-10 rounded-2xl border border-[#A6DDE0]/80 bg-white/95 px-3 text-xs font-semibold text-[#193B54] shadow-2xs outline-none transition hover:border-[#4AA7B6] focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
             onChange={(e) => onDepartmentChange(e.target.value)}
             value={selectedDepartmentId}
           >
@@ -120,8 +127,23 @@ export function EmployeeFiltersBar({
           </select>
 
           <select
+            aria-label="Filter by designation"
+            className="h-10 max-w-44 rounded-2xl border border-[#A6DDE0]/80 bg-white/95 px-3 text-xs font-semibold text-[#193B54] shadow-2xs outline-none transition hover:border-[#4AA7B6] focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
+            onChange={(e) => onDesignationChange(e.target.value)}
+            value={selectedDesignationId}
+          >
+            <option value="all">All Designations</option>
+            <option value="unassigned">No Designation</option>
+            {designations.map((desig) => (
+              <option key={desig.id} value={desig.id}>
+                {desig.title}
+              </option>
+            ))}
+          </select>
+
+          <select
             aria-label="Filter by employment type"
-            className="h-10 rounded-xl border border-[#e2e5ee] bg-white px-3 text-xs font-medium text-[#343947] shadow-2xs outline-none transition hover:border-[#cfd4e2] focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+            className="h-10 rounded-2xl border border-[#A6DDE0]/80 bg-white/95 px-3 text-xs font-semibold text-[#193B54] shadow-2xs outline-none transition hover:border-[#4AA7B6] focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
             onChange={(e) =>
               onTypeChange(e.target.value as "all" | EmploymentType)
             }
@@ -137,7 +159,7 @@ export function EmployeeFiltersBar({
 
           <select
             aria-label="Filter by status"
-            className="h-10 rounded-xl border border-[#e2e5ee] bg-white px-3 text-xs font-medium text-[#343947] shadow-2xs outline-none transition hover:border-[#cfd4e2] focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+            className="h-10 rounded-2xl border border-[#A6DDE0]/80 bg-white/95 px-3 text-xs font-semibold text-[#193B54] shadow-2xs outline-none transition hover:border-[#4AA7B6] focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
             onChange={(e) =>
               onStatusChange(e.target.value as "all" | EmployeeStatus)
             }
@@ -154,11 +176,11 @@ export function EmployeeFiltersBar({
           <div className="relative inline-flex items-center">
             <ArrowUpDown
               size={13}
-              className="pointer-events-none absolute left-3 text-[#858a97]"
+              className="pointer-events-none absolute left-3 text-[#286B85]"
             />
             <select
               aria-label="Sort employees"
-              className="h-10 rounded-xl border border-[#e2e5ee] bg-white pl-8 pr-3 text-xs font-medium text-[#343947] shadow-2xs outline-none transition hover:border-[#cfd4e2] focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+              className="h-10 rounded-2xl border border-[#A6DDE0]/80 bg-white/95 pl-8 pr-3 text-xs font-semibold text-[#193B54] shadow-2xs outline-none transition hover:border-[#4AA7B6] focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
               onChange={(e) => onSortChange(e.target.value as EmployeeSortOption)}
               value={sortBy}
             >
@@ -174,16 +196,16 @@ export function EmployeeFiltersBar({
           {/* Desktop View Switcher */}
           <div
             aria-label="Directory layout"
-            className="hidden items-center rounded-xl border border-[#e2e5ee] bg-white p-1 shadow-2xs md:inline-flex"
+            className="hidden items-center rounded-2xl border border-[#A6DDE0]/80 bg-white/95 p-1 shadow-2xs md:inline-flex"
             role="group"
           >
             <button
               aria-label="Table view"
               aria-pressed={viewMode === "table"}
-              className={`rounded-lg p-1.5 transition ${
+              className={`rounded-xl p-1.5 transition ${
                 viewMode === "table"
-                  ? "bg-[#514ed5] text-white shadow-2xs"
-                  : "text-[#747a87] hover:bg-slate-100 hover:text-[#232735]"
+                  ? "bg-gradient-to-b from-[#286B85] to-[#193B54] text-white shadow-2xs"
+                  : "text-[#4c6b7a] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
               }`}
               onClick={() => onViewModeChange("table")}
               title="Table view"
@@ -194,10 +216,10 @@ export function EmployeeFiltersBar({
             <button
               aria-label="Card grid view"
               aria-pressed={viewMode === "grid"}
-              className={`rounded-lg p-1.5 transition ${
+              className={`rounded-xl p-1.5 transition ${
                 viewMode === "grid"
-                  ? "bg-[#514ed5] text-white shadow-2xs"
-                  : "text-[#747a87] hover:bg-slate-100 hover:text-[#232735]"
+                  ? "bg-gradient-to-b from-[#286B85] to-[#193B54] text-white shadow-2xs"
+                  : "text-[#4c6b7a] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
               }`}
               onClick={() => onViewModeChange("grid")}
               title="Card view"
@@ -210,16 +232,16 @@ export function EmployeeFiltersBar({
       </div>
 
       {/* Results Summary & Reset */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#737989]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#436070]">
         <p>
           Showing{" "}
-          <span className="font-semibold text-[#1e222e]">{filteredCount}</span>{" "}
-          of <span className="font-semibold text-[#1e222e]">{totalCount}</span>{" "}
+          <span className="font-semibold text-[#111D2D]">{filteredCount}</span>{" "}
+          of <span className="font-semibold text-[#111D2D]">{totalCount}</span>{" "}
           {totalCount === 1 ? "employee" : "employees"}
         </p>
         {hasActiveFilters ? (
           <button
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e5ee] bg-white px-2.5 py-1 text-xs font-medium text-[#514ed5] transition hover:border-[#514ed5]/30 hover:bg-[#f4f3ff]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#A6DDE0]/80 bg-white px-2.5 py-1 text-xs font-semibold text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6]"
             onClick={onClearFilters}
             type="button"
           >

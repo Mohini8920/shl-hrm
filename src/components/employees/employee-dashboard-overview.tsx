@@ -94,8 +94,8 @@ export function EmployeeDashboardOverview({
       value: metrics.total,
       subtitle: "Organization headcount",
       icon: Users,
-      iconTone: "bg-[#f0efff] text-[#514ed5] ring-1 ring-[#514ed5]/15",
-      accentBar: "from-[#514ed5] to-indigo-400",
+      iconTone: "bg-[#193B54]/12 text-[#111D2D] ring-1 ring-[#193B54]/20",
+      accentBar: "from-[#111D2D] via-[#193B54] to-[#286B85]",
       isActive: activeStatusFilter === "all" && activeTypeFilter === "all",
       onClick: () => {
         onQuickFilterStatus("all");
@@ -109,8 +109,8 @@ export function EmployeeDashboardOverview({
       value: metrics.active,
       subtitle: `${activePct}% of workforce`,
       icon: UserCheck,
-      iconTone: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80",
-      accentBar: "from-emerald-500 to-teal-400",
+      iconTone: "bg-teal-50 text-teal-800 ring-1 ring-teal-300/70",
+      accentBar: "from-teal-600 to-[#4AA7B6]",
       isActive: activeStatusFilter === "active",
       onClick: () => {
         onQuickFilterStatus(activeStatusFilter === "active" ? "all" : "active");
@@ -123,8 +123,8 @@ export function EmployeeDashboardOverview({
       value: metrics.interns,
       subtitle: "Internship track",
       icon: GraduationCap,
-      iconTone: "bg-violet-50 text-violet-700 ring-1 ring-violet-200/80",
-      accentBar: "from-violet-500 to-purple-400",
+      iconTone: "bg-[#A6DDE0]/40 text-[#193B54] ring-1 ring-[#4AA7B6]/45",
+      accentBar: "from-[#286B85] to-[#4AA7B6]",
       isActive: activeTypeFilter === "intern",
       onClick: () => {
         onQuickFilterType(activeTypeFilter === "intern" ? "all" : "intern");
@@ -174,10 +174,10 @@ export function EmployeeDashboardOverview({
               key={card.id}
               type="button"
               onClick={card.onClick}
-              className={`group relative overflow-hidden rounded-2xl border bg-white/90 p-4 text-left backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-14px_rgba(37,40,51,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#514ed5] sm:p-5 ${
+              className={`group relative overflow-hidden rounded-3xl border bg-gradient-to-br from-white/92 via-white/82 to-[#EAF9F6]/75 p-4 text-left backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_38px_-16px_rgba(17,29,45,0.24)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286B85] sm:p-5 ${
                 card.isActive
-                  ? "border-[#514ed5]/40 ring-1 ring-[#514ed5]/15 shadow-[0_8px_24px_-12px_rgba(81,78,213,0.22)]"
-                  : "border-[#e7e9f0] shadow-[0_1px_2px_rgba(16,24,40,0.03)]"
+                  ? "border-[#286B85]/50 ring-2 ring-[#4AA7B6]/25 shadow-[0_12px_28px_-12px_rgba(25,59,84,0.26)]"
+                  : "border-[#A6DDE0]/60 shadow-[0_8px_24px_-16px_rgba(17,29,45,0.16)]"
               }`}
             >
               <span
@@ -192,16 +192,16 @@ export function EmployeeDashboardOverview({
                 </span>
                 <ArrowUpRight
                   size={14}
-                  className="text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#514ed5]"
+                  className="text-[#8cb2be] transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#286B85]"
                 />
               </div>
-              <p className="mt-4 text-2xl font-semibold tracking-tight text-[#1e222e] sm:text-[28px]">
+              <p className="mt-4 text-2xl font-semibold tracking-tight text-[#111D2D] sm:text-[28px]">
                 <AnimatedCounter value={card.value} />
               </p>
-              <p className="mt-1 text-xs font-medium text-[#3b4050]">
+              <p className="mt-1 text-xs font-semibold text-[#193B54]">
                 {card.label}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#838998]">
+              <p className="mt-0.5 text-[11px] text-[#4c6b7a]">
                 {card.subtitle}
               </p>
             </button>
@@ -212,22 +212,22 @@ export function EmployeeDashboardOverview({
       {/* Analytics + Recent Activity */}
       <div className="grid gap-4 lg:grid-cols-12">
         {/* Workforce Composition & Department Chart */}
-        <section className="rounded-2xl border border-[#e7e9f0] bg-white/95 p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-7">
+        <section className="rounded-3xl border border-[#A6DDE0]/60 bg-white/80 p-5 shadow-[0_16px_40px_-22px_rgba(17,29,45,0.2),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-xl lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-[#f3f2ff] text-[#514ed5]">
+              <span className="flex size-8 items-center justify-center rounded-xl border border-[#286B85]/20 bg-gradient-to-br from-[#286B85]/16 to-[#4AA7B6]/18 text-[#193B54]">
                 <BarChart3 size={15} />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-[#1e222e]">
+                <h2 className="text-sm font-semibold text-[#111D2D]">
                   Workforce Distribution
                 </h2>
-                <p className="text-[11px] text-[#838998]">
+                <p className="text-[11px] text-[#4c6b7a]">
                   Click a department or type to filter records
                 </p>
               </div>
             </div>
-            <span className="rounded-full border border-[#eceef4] bg-[#f8f9fc] px-2.5 py-0.5 text-[11px] font-medium text-[#646a78]">
+            <span className="rounded-full border border-[#A6DDE0]/70 bg-[#EAF9F6]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#193B54]">
               Live database metrics
             </span>
           </div>
@@ -251,21 +251,21 @@ export function EmployeeDashboardOverview({
                         key={dept.name}
                         type="button"
                         onClick={() => onQuickFilterDepartmentName(dept.name)}
-                        className={`group block w-full rounded-lg p-1.5 text-left transition hover:bg-[#f6f7fb] ${
-                          isSelected ? "bg-[#f3f2ff]/80 ring-1 ring-[#514ed5]/20" : ""
+                        className={`group block w-full rounded-xl p-1.5 text-left transition hover:bg-[#EAF9F6]/80 ${
+                          isSelected ? "bg-[#EAF9F6] ring-1 ring-[#4AA7B6]/50" : ""
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="truncate font-medium text-[#2f3442] group-hover:text-[#514ed5]">
+                          <span className="truncate font-semibold text-[#193B54] group-hover:text-[#286B85]">
                             {dept.name}
                           </span>
-                          <span className="shrink-0 tabular-nums text-[11px] text-[#6e7484]">
+                          <span className="shrink-0 tabular-nums text-[11px] text-[#4c6b7a]">
                             {dept.count} ({dept.percent}%)
                           </span>
                         </div>
-                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#eef0f6]">
+                        <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#EAF9F6]">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#514ed5] to-indigo-400 transition-all duration-500"
+                            className="h-full rounded-full bg-gradient-to-r from-[#193B54] via-[#286B85] to-[#4AA7B6] transition-all duration-500"
                             style={{ width: `${Math.max(dept.percent, 4)}%` }}
                           />
                         </div>
@@ -309,10 +309,10 @@ export function EmployeeDashboardOverview({
                         onClick={() =>
                           onQuickFilterType(selected ? "all" : item.type)
                         }
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition hover:border-[#514ed5]/30 hover:bg-[#fafaff] ${
+                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6]/70 ${
                           selected
-                            ? "border-[#514ed5]/40 bg-[#f4f3ff]/70"
-                            : "border-[#eceef4] bg-[#fafbfd]"
+                            ? "border-[#286B85]/50 bg-[#EAF9F6]"
+                            : "border-[#A6DDE0]/55 bg-white/80"
                         }`}
                       >
                         <span className="flex items-center gap-2 min-w-0">
@@ -337,17 +337,17 @@ export function EmployeeDashboardOverview({
         </section>
 
         {/* Recent Employee Activity */}
-        <section className="rounded-2xl border border-[#e7e9f0] bg-white/95 p-5 shadow-[0_1px_2px_rgba(16,24,40,0.03)] lg:col-span-5">
+        <section className="rounded-3xl border border-[#A6DDE0]/60 bg-white/80 p-5 shadow-[0_16px_40px_-22px_rgba(17,29,45,0.2),inset_0_1px_0_rgba(255,255,255,0.92)] backdrop-blur-xl lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <span className="flex size-8 items-center justify-center rounded-xl border border-teal-300/70 bg-teal-50 text-teal-800">
                 <Sparkles size={15} />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-[#1e222e]">
+                <h2 className="text-sm font-semibold text-[#111D2D]">
                   Recent Employee Activity
                 </h2>
-                <p className="text-[11px] text-[#838998]">
+                <p className="text-[11px] text-[#4c6b7a]">
                   Latest additions and profile updates
                 </p>
               </div>
@@ -356,7 +356,7 @@ export function EmployeeDashboardOverview({
               <button
                 type="button"
                 onClick={onJumpToDirectory}
-                className="text-xs font-semibold text-[#514ed5] hover:underline"
+                className="text-xs font-semibold text-[#286B85] hover:text-[#111D2D] hover:underline"
               >
                 View all
               </button>
@@ -376,7 +376,7 @@ export function EmployeeDashboardOverview({
                     <button
                       type="button"
                       onClick={() => onSelectEmployee(emp)}
-                      className="group flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[#f7f8fc]"
+                      className="group flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[#EAF9F6]/70"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <EmployeeAvatar
@@ -389,7 +389,7 @@ export function EmployeeDashboardOverview({
                           status={emp.status}
                         />
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#232735] group-hover:text-[#514ed5]">
+                          <p className="truncate text-xs font-semibold text-[#111D2D] group-hover:text-[#286B85]">
                             {emp.full_name}
                           </p>
                           <p className="truncate text-[11px] text-[#7c8291]">

@@ -191,9 +191,9 @@ export function EmployeeFormModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#eceef4] bg-gradient-to-r from-[#f7f7ff] via-white to-[#f6faff] px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-[#A6DDE0]/50 bg-gradient-to-r from-[#EAF9F6] via-white to-[#A6DDE0]/30 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-[#514ed5] text-white shadow-sm shadow-[#514ed5]/25">
+            <span className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-b from-[#286B85] to-[#193B54] text-white shadow-sm shadow-[#193B54]/30">
               {isEditing ? <Save size={18} /> : <UserPlus size={18} />}
             </span>
             <div>
@@ -238,10 +238,10 @@ export function EmployeeFormModal({
             {state?.error ? (
               <div
                 aria-live="assertive"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800"
+                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-800"
                 role="alert"
               >
-                <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" />
+                <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-600" />
                 <div>
                   <p className="font-semibold">Unable to save employee</p>
                   <p className="mt-0.5 leading-5">{state.error}</p>
@@ -263,7 +263,7 @@ export function EmployeeFormModal({
                       className="text-xs font-medium text-[#3b4050]"
                       htmlFor="emp-code-input"
                     >
-                      Employee ID {!isEditing && <span className="text-rose-500">*</span>}
+                      Employee ID {!isEditing && <span className="text-red-500">*</span>}
                     </label>
                     {isEditing ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
@@ -272,7 +272,7 @@ export function EmployeeFormModal({
                       </span>
                     ) : (
                       <button
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#514ed5] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#286B85] hover:underline"
                         onClick={handleRegenerateCode}
                         type="button"
                       >
@@ -308,8 +308,8 @@ export function EmployeeFormModal({
                       <input
                         className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 font-mono text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                           fieldErrors.employee_code
-                            ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                            : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                            ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                            : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                         }`}
                         id="emp-code-input"
                         maxLength={40}
@@ -323,7 +323,7 @@ export function EmployeeFormModal({
                         value={employeeCode}
                       />
                       {fieldErrors.employee_code ? (
-                        <p className="mt-1 text-[11px] text-rose-600">
+                        <p className="mt-1 text-[11px] text-red-600">
                           {fieldErrors.employee_code}
                         </p>
                       ) : null}
@@ -337,10 +337,10 @@ export function EmployeeFormModal({
                     className="block text-xs font-medium text-[#3b4050]"
                     htmlFor="emp-type-select"
                   >
-                    Employment Type <span className="text-rose-500">*</span>
+                    Employment Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                     id="emp-type-select"
                     name="employment_type"
                     onChange={(e) =>
@@ -363,13 +363,13 @@ export function EmployeeFormModal({
                     className="block text-xs font-medium text-[#3b4050]"
                     htmlFor="emp-first-name"
                   >
-                    First Name <span className="text-rose-500">*</span>
+                    First Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.first_name
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-first-name"
                     maxLength={100}
@@ -398,7 +398,7 @@ export function EmployeeFormModal({
                     value={firstName}
                   />
                   {fieldErrors.first_name ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.first_name}
                     </p>
                   ) : null}
@@ -410,13 +410,13 @@ export function EmployeeFormModal({
                     className="block text-xs font-medium text-[#3b4050]"
                     htmlFor="emp-last-name"
                   >
-                    Last Name <span className="text-rose-500">*</span>
+                    Last Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.last_name
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-last-name"
                     maxLength={100}
@@ -445,7 +445,7 @@ export function EmployeeFormModal({
                     value={lastName}
                   />
                   {fieldErrors.last_name ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.last_name}
                     </p>
                   ) : null}
@@ -457,10 +457,10 @@ export function EmployeeFormModal({
                     className="block text-xs font-medium text-[#3b4050]"
                     htmlFor="emp-status-select"
                   >
-                    Employment Status <span className="text-rose-500">*</span>
+                    Employment Status <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                     id="emp-status-select"
                     name="status"
                     onChange={(e) => setStatus(e.target.value as EmployeeStatus)}
@@ -486,8 +486,8 @@ export function EmployeeFormModal({
                   <input
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.hire_date
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-hire-date"
                     name="hire_date"
@@ -496,7 +496,7 @@ export function EmployeeFormModal({
                     value={hireDate}
                   />
                   {fieldErrors.hire_date ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.hire_date}
                     </p>
                   ) : null}
@@ -525,8 +525,8 @@ export function EmployeeFormModal({
                     autoComplete="email"
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.email
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-email"
                     maxLength={254}
@@ -551,7 +551,7 @@ export function EmployeeFormModal({
                     </p>
                   ) : null}
                   {fieldErrors.email ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.email}
                     </p>
                   ) : null}
@@ -568,8 +568,8 @@ export function EmployeeFormModal({
                     autoComplete="tel"
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.phone
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-phone"
                     maxLength={40}
@@ -580,7 +580,7 @@ export function EmployeeFormModal({
                     value={phone}
                   />
                   {fieldErrors.phone ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.phone}
                     </p>
                   ) : null}
@@ -606,7 +606,7 @@ export function EmployeeFormModal({
                     Department
                   </label>
                   <select
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                     id="emp-department"
                     name="department_id"
                     onChange={(e) => setDepartmentId(e.target.value)}
@@ -629,7 +629,7 @@ export function EmployeeFormModal({
                     Designation
                   </label>
                   <select
-                    className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                    className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                     id="emp-designation"
                     name="designation_id"
                     onChange={(e) => setDesignationId(e.target.value)}
@@ -675,8 +675,8 @@ export function EmployeeFormModal({
                   <select
                     className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                       fieldErrors.manager_id
-                        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                        : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                        : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                     }`}
                     id="emp-manager"
                     name="manager_id"
@@ -692,7 +692,7 @@ export function EmployeeFormModal({
                     ))}
                   </select>
                   {fieldErrors.manager_id ? (
-                    <p className="mt-1 text-[11px] text-rose-600">
+                    <p className="mt-1 text-[11px] text-red-600">
                       {fieldErrors.manager_id}
                     </p>
                   ) : null}
@@ -720,8 +720,8 @@ export function EmployeeFormModal({
                     <input
                       className={`mt-1.5 h-10 w-full rounded-xl border bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:ring-3 ${
                         fieldErrors.avatar_url
-                          ? "border-rose-300 focus:border-rose-500 focus:ring-rose-500/10"
-                          : "border-[#dfe2ec] focus:border-[#514ed5] focus:ring-[#514ed5]/10"
+                          ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
+                          : "border-[#A6DDE0]/80 focus:border-[#286B85] focus:ring-[#4AA7B6]/20"
                       }`}
                       id="emp-avatar-url"
                       maxLength={500}
@@ -732,7 +732,7 @@ export function EmployeeFormModal({
                       value={avatarUrl}
                     />
                     {fieldErrors.avatar_url ? (
-                      <p className="mt-1 text-[11px] text-rose-600">
+                      <p className="mt-1 text-[11px] text-red-600">
                         {fieldErrors.avatar_url}
                       </p>
                     ) : null}
@@ -745,7 +745,7 @@ export function EmployeeFormModal({
                       Work Location
                     </label>
                     <input
-                      className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                      className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                       id="emp-work-location"
                       maxLength={120}
                       name="work_location"
@@ -763,7 +763,7 @@ export function EmployeeFormModal({
                       Address
                     </label>
                     <input
-                      className="mt-1.5 h-10 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                      className="mt-1.5 h-10 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                       id="emp-address"
                       maxLength={400}
                       name="address"
@@ -781,7 +781,7 @@ export function EmployeeFormModal({
                       Additional Notes
                     </label>
                     <textarea
-                      className="mt-1.5 min-h-20 w-full rounded-xl border border-[#dfe2ec] bg-white px-3 py-2 text-sm text-[#1e222e] outline-none transition focus:border-[#514ed5] focus:ring-3 focus:ring-[#514ed5]/10"
+                      className="mt-1.5 min-h-20 w-full rounded-xl border border-[#A6DDE0]/80 bg-white px-3 py-2 text-sm text-[#111D2D] outline-none transition focus:border-[#286B85] focus:ring-3 focus:ring-[#4AA7B6]/20"
                       id="emp-notes"
                       maxLength={1500}
                       name="notes"
@@ -806,7 +806,7 @@ export function EmployeeFormModal({
               Cancel
             </button>
             <button
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#514ed5] px-5 text-xs font-semibold text-white shadow-sm shadow-[#514ed5]/25 transition hover:bg-[#4340be] disabled:cursor-not-allowed disabled:opacity-65"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-5 text-xs font-semibold text-white shadow-sm shadow-[#193B54]/25 transition hover:from-[#307c99] hover:to-[#1d4563] disabled:cursor-not-allowed disabled:opacity-65"
               disabled={isPending}
               type="submit"
             >

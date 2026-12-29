@@ -58,7 +58,7 @@ export function YearlyOverview({
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex size-8 items-center justify-center rounded-xl border border-violet-400/25 bg-gradient-to-br from-violet-500/14 to-sky-400/12 text-violet-700"
+              className="flex size-8 items-center justify-center rounded-xl border border-[#286B85]/25 bg-gradient-to-br from-[#286B85]/16 to-[#4AA7B6]/18 text-[#193B54]"
             >
               <CalendarRange size={15} strokeWidth={1.9} />
             </span>
@@ -73,7 +73,7 @@ export function YearlyOverview({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span className="rounded-full border border-indigo-300/40 bg-indigo-500/10 px-2.5 py-0.5 font-semibold text-indigo-800 tabular-nums">
+            <span className="rounded-full border border-[#193B54]/25 bg-[#193B54]/10 px-2.5 py-0.5 font-semibold text-[#111D2D] tabular-nums">
               {summaryCounts.national} National
             </span>
             <span className="rounded-full border border-emerald-300/45 bg-emerald-500/10 px-2.5 py-0.5 font-semibold text-emerald-800 tabular-nums">
@@ -109,7 +109,7 @@ export function YearlyOverview({
                   <span
                     className={`text-[10px] font-semibold tabular-nums transition-colors ${
                       isActive
-                        ? "text-[#433fc2]"
+                        ? "text-[#193B54]"
                         : count > 0
                           ? "text-[#4c5364] group-hover:text-[#151925]"
                           : "text-transparent group-hover:text-[#9aa1b2]"
@@ -120,11 +120,11 @@ export function YearlyOverview({
 
                   <div className="flex w-full flex-1 items-end justify-center">
                     <span
-                      className={`block w-full max-w-[18px] rounded-t-lg transition-all duration-200 group-focus-visible:ring-2 group-focus-visible:ring-[#514ed5]/50 ${
+                      className={`block w-full max-w-[18px] rounded-t-lg transition-all duration-200 group-focus-visible:ring-2 group-focus-visible:ring-[#286B85]/50 ${
                         isActive
-                          ? "bg-gradient-to-t from-[#514ed5] via-indigo-400 to-sky-400 shadow-[0_4px_12px_-3px_rgba(81,78,213,0.5)]"
+                          ? "bg-gradient-to-t from-[#193B54] via-[#286B85] to-[#4AA7B6] shadow-[0_4px_12px_-3px_rgba(25,59,84,0.5)]"
                           : count > 0
-                            ? "bg-gradient-to-t from-violet-400/55 via-sky-300/60 to-emerald-300/60 group-hover:from-indigo-500/80 group-hover:to-sky-400/80"
+                            ? "bg-gradient-to-t from-[#286B85]/55 via-[#4AA7B6]/70 to-[#A6DDE0]/80 group-hover:from-[#193B54]/85 group-hover:to-[#4AA7B6]"
                             : "bg-slate-200/75 group-hover:bg-slate-300/80"
                       }`}
                       style={{ height: `${heightPct}%` }}
@@ -134,7 +134,7 @@ export function YearlyOverview({
                   <span
                     className={`text-[10px] font-semibold ${
                       isActive
-                        ? "text-[#433fc2]"
+                        ? "text-[#193B54]"
                         : "text-[#6d7487] group-hover:text-[#151925]"
                     }`}
                   >
@@ -180,14 +180,14 @@ export function YearlyOverview({
               return (
                 <li key={lw.id}>
                   <button
-                    className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-white/95 bg-gradient-to-r from-orange-50/55 via-white/90 to-emerald-50/45 px-3.5 py-2.5 text-left shadow-xs ring-1 ring-slate-900/[0.04] transition hover:-translate-y-px hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+                    className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-[#A6DDE0]/65 bg-gradient-to-r from-[#EAF9F6]/80 via-white/90 to-[#A6DDE0]/25 px-3.5 py-2.5 text-left shadow-xs ring-1 ring-[#111D2D]/[0.04] transition hover:-translate-y-px hover:border-[#4AA7B6] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
                     onClick={() => {
                       if (primaryHoliday) onSelectOccurrence(primaryHoliday);
                     }}
                     type="button"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-[#151925] group-hover:text-[#433fc2]">
+                      <p className="truncate text-xs font-semibold text-[#111D2D] group-hover:text-[#286B85]">
                         {names}
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#646b7c]">

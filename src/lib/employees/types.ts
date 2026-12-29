@@ -103,29 +103,29 @@ export const EMPLOYMENT_TYPE_META: Record<EmploymentType, EmploymentTypeMeta> = 
     label: "Full-Time",
     shortLabel: "Full-Time",
     badgeClass:
-      "border-indigo-200/80 bg-indigo-50/80 text-indigo-700",
-    barColor: "#514ed5",
+      "border-[#193B54]/25 bg-[#193B54]/10 text-[#111D2D]",
+    barColor: "#193B54",
   },
   part_time: {
     label: "Part-Time",
     shortLabel: "Part-Time",
     badgeClass:
-      "border-sky-200/80 bg-sky-50/80 text-sky-700",
-    barColor: "#0284c7",
+      "border-[#286B85]/30 bg-[#286B85]/12 text-[#193B54]",
+    barColor: "#286B85",
   },
   contract: {
     label: "Contract",
     shortLabel: "Contract",
     badgeClass:
-      "border-amber-200/80 bg-amber-50/80 text-amber-700",
-    barColor: "#d97706",
+      "border-amber-400/50 bg-amber-50/90 text-amber-800",
+    barColor: "#D97706",
   },
   intern: {
     label: "Intern",
     shortLabel: "Intern",
     badgeClass:
-      "border-violet-200/80 bg-violet-50/80 text-violet-700",
-    barColor: "#7c3aed",
+      "border-[#4AA7B6]/40 bg-[#A6DDE0]/30 text-[#193B54]",
+    barColor: "#4AA7B6",
   },
 };
 
@@ -139,25 +139,25 @@ export const EMPLOYEE_STATUS_META: Record<EmployeeStatus, EmployeeStatusMeta> = 
   active: {
     label: "Active",
     badgeClass:
-      "border-emerald-200/80 bg-emerald-50/90 text-emerald-700",
-    dotClass: "bg-emerald-500",
+      "border-teal-300/80 bg-teal-50/90 text-teal-800",
+    dotClass: "bg-teal-500",
   },
   on_leave: {
     label: "On Leave",
     badgeClass:
-      "border-amber-200/80 bg-amber-50/90 text-amber-700",
+      "border-amber-300/80 bg-amber-50/90 text-amber-800",
     dotClass: "bg-amber-500",
   },
   inactive: {
     label: "Inactive",
     badgeClass:
-      "border-slate-200 bg-slate-100/90 text-slate-600",
+      "border-slate-300/80 bg-slate-100/90 text-slate-600",
     dotClass: "bg-slate-400",
   },
   terminated: {
     label: "Terminated",
     badgeClass:
-      "border-rose-200/80 bg-rose-50/90 text-rose-700",
-    dotClass: "bg-rose-500",
+      "border-red-200/90 bg-red-50/90 text-red-700",
+    dotClass: "bg-red-500",
   },
 };

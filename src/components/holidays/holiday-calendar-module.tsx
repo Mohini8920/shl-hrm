@@ -639,8 +639,8 @@ export function HolidayCalendarModule({
         .shl-cursor-glow {
           background: radial-gradient(
             520px circle at var(--cursor-x, 50%) var(--cursor-y, 20%),
-            rgba(129, 140, 248, 0.085),
-            rgba(56, 189, 248, 0.045) 36%,
+            rgba(74, 167, 182, 0.11),
+            rgba(40, 107, 133, 0.05) 38%,
             transparent 72%
           );
         }
@@ -676,17 +676,17 @@ export function HolidayCalendarModule({
         }
       `}</style>
 
-      {/* Warm Off-White + Lavender + Soft Coral + Sky Blue + Mint Green Ambient Backdrop */}
+      {/* Oceanic Midnight Navy + Ocean Teal + Aqua + Ice Blue + Soft Mint Ambient Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[linear-gradient(150deg,#fbfaf8_0%,#f7f5fc_36%,#f3f8fc_70%,#f4faf7_100%)]"
+        className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[linear-gradient(152deg,#EAF9F6_0%,#F4FCFB_34%,#E2F4F6_68%,#D7EFF2_100%)]"
       >
-        <div className="shl-orb-a absolute -left-24 top-4 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-violet-300/24 via-indigo-200/18 to-sky-200/14 blur-3xl" />
-        <div className="shl-orb-b absolute -right-24 top-24 h-[440px] w-[440px] rounded-full bg-gradient-to-br from-orange-200/24 via-rose-200/20 to-amber-100/16 blur-3xl" />
-        <div className="shl-orb-a absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-gradient-to-tr from-emerald-200/22 via-teal-100/16 to-sky-200/18 blur-3xl" />
-        {/* Delicate floating glass rings */}
-        <div className="shl-orb-b absolute right-[12%] top-[14%] hidden size-40 rounded-full border border-white/60 bg-white/15 backdrop-blur-xs xl:block" />
-        <div className="shl-orb-a absolute bottom-[18%] left-[6%] hidden size-28 rounded-full border border-white/55 bg-white/10 backdrop-blur-xs xl:block" />
+        <div className="shl-orb-a absolute -left-24 top-4 h-[430px] w-[430px] rounded-full bg-gradient-to-br from-[#4AA7B6]/26 via-[#A6DDE0]/24 to-[#EAF9F6]/16 blur-3xl" />
+        <div className="shl-orb-b absolute -right-24 top-20 h-[450px] w-[450px] rounded-full bg-gradient-to-br from-[#286B85]/18 via-[#4AA7B6]/20 to-[#A6DDE0]/22 blur-3xl" />
+        <div className="shl-orb-a absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-gradient-to-tr from-[#A6DDE0]/30 via-[#EAF9F6]/22 to-[#4AA7B6]/18 blur-3xl" />
+        {/* Delicate floating liquid-glass rings */}
+        <div className="shl-orb-b absolute right-[12%] top-[14%] hidden size-40 rounded-full border border-[#A6DDE0]/60 bg-white/20 backdrop-blur-xs xl:block" />
+        <div className="shl-orb-a absolute bottom-[18%] left-[6%] hidden size-28 rounded-full border border-[#4AA7B6]/35 bg-[#EAF9F6]/25 backdrop-blur-xs xl:block" />
       </div>
 
       {/* Subtle Cursor-Following Spotlight */}
@@ -703,29 +703,29 @@ export function HolidayCalendarModule({
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
         {/* Executive Header (z-30 ensures Export menu renders above stats cards) */}
-        <header className="relative z-30 overflow-visible rounded-3xl border border-white/90 bg-white/80 p-5 shadow-[0_18px_52px_-24px_rgba(28,35,72,0.18),inset_0_1px_0_rgba(255,255,255,0.96)] ring-1 ring-slate-900/[0.045] backdrop-blur-2xl sm:p-6">
+        <header className="relative z-30 overflow-visible rounded-3xl border border-[#A6DDE0]/65 bg-gradient-to-br from-white/88 via-white/80 to-[#EAF9F6]/85 p-5 shadow-[0_18px_52px_-24px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.96)] ring-1 ring-[#111D2D]/[0.045] backdrop-blur-2xl sm:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#7b8294]">
+                <span className="text-xs font-semibold tracking-wide text-[#286B85]">
                   HRM / Holiday Calendar
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-slate-900/[0.07] bg-white/85 px-2.5 py-0.5 text-[10px] font-medium text-[#5d6475]">
-                  <Globe2 size={10} className="text-indigo-600" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#A6DDE0]/70 bg-[#EAF9F6]/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#193B54]">
+                  <Globe2 size={10} className="text-[#286B85]" />
                   India · {timezone}
                 </span>
                 {permissions.mode === "authenticated-member" && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-slate-900/[0.08] bg-white/85 px-2.5 py-0.5 text-[10px] font-medium text-[#5d6475]">
-                    <ShieldCheck size={10} />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#A6DDE0]/70 bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#193B54]">
+                    <ShieldCheck size={10} className="text-[#286B85]" />
                     View only
                   </span>
                 )}
               </div>
 
-              <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.04em] text-[#151925] sm:text-[32px]">
+              <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.04em] text-[#111D2D] sm:text-[32px]">
                 Holiday Calendar
               </h1>
-              <p className="mt-1 text-sm text-[#646b7c]">
+              <p className="mt-1 text-sm text-[#436070]">
                 Plan, manage and explore national, festival, company and
                 state-wise optional holidays across India.
               </p>
@@ -733,13 +733,13 @@ export function HolidayCalendarModule({
 
             {/* Header Controls */}
             <div className="shl-no-print flex flex-wrap items-center gap-2">
-              <label className="inline-flex h-10 items-center gap-2 rounded-2xl border border-slate-900/[0.08] bg-white/90 px-3.5 text-xs font-medium text-[#5d6475] shadow-xs transition focus-within:border-[#514ed5]/50 focus-within:ring-4 focus-within:ring-[#514ed5]/10">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7c8396]">
+              <label className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#A6DDE0]/75 bg-white/90 px-3.5 text-xs font-medium text-[#286B85] shadow-xs transition focus-within:border-[#286B85] focus-within:ring-4 focus-within:ring-[#4AA7B6]/20">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4c6b7a]">
                   Year
                 </span>
                 <select
                   aria-label="Select calendar year"
-                  className="cursor-pointer bg-transparent pr-1 text-sm font-semibold tabular-nums text-[#151925] outline-none"
+                  className="cursor-pointer bg-transparent pr-1 text-sm font-semibold tabular-nums text-[#111D2D] outline-none"
                   onChange={(event) => navigateToYear(Number(event.target.value))}
                   value={viewYear}
                 >
@@ -752,11 +752,11 @@ export function HolidayCalendarModule({
               </label>
 
               <button
-                className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-slate-900/[0.09] bg-white/90 px-3.5 text-xs font-semibold text-[#2d3344] shadow-xs transition-all duration-150 hover:-translate-y-px hover:bg-white hover:text-[#151925] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+                className="inline-flex h-10 items-center gap-1.5 rounded-2xl border border-[#A6DDE0]/75 bg-white/90 px-3.5 text-xs font-semibold text-[#193B54] shadow-xs transition-all duration-150 hover:-translate-y-px hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
                 onClick={() => setStateModalOpen(true)}
                 type="button"
               >
-                <MapPin size={14} className="text-sky-600" />
+                <MapPin size={14} className="text-[#286B85]" />
                 <span>State Holidays</span>
               </button>
 
@@ -764,15 +764,15 @@ export function HolidayCalendarModule({
                 <button
                   aria-expanded={exportMenuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex h-10 items-center gap-2 rounded-2xl border border-slate-900/[0.09] bg-white/90 px-3.5 text-xs font-semibold text-[#2d3344] shadow-xs transition-all duration-150 hover:-translate-y-px hover:bg-white hover:text-[#151925] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/40"
+                  className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#A6DDE0]/75 bg-white/90 px-3.5 text-xs font-semibold text-[#193B54] shadow-xs transition-all duration-150 hover:-translate-y-px hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/40"
                   onClick={() => setExportMenuOpen((prev) => !prev)}
                   type="button"
                 >
-                  <Download size={14} className="text-[#514ed5]" />
+                  <Download size={14} className="text-[#286B85]" />
                   <span>Export</span>
                   <ChevronDown
                     size={13}
-                    className={`text-[#7b8294] transition-transform duration-150 ${
+                    className={`text-[#4c6b7a] transition-transform duration-150 ${
                       exportMenuOpen ? "rotate-180" : ""
                     }`}
                   />
@@ -780,51 +780,51 @@ export function HolidayCalendarModule({
 
                 {exportMenuOpen && (
                   <div
-                    className="shl-modal-enter absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-white/90 bg-white/96 p-1.5 shadow-[0_20px_48px_-16px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/[0.06] backdrop-blur-2xl"
+                    className="shl-modal-enter absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-[#A6DDE0]/80 bg-white/96 p-1.5 shadow-[0_20px_48px_-16px_rgba(17,29,45,0.28)] ring-1 ring-[#111D2D]/[0.06] backdrop-blur-2xl"
                     role="menu"
                   >
                     <button
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#232836] transition hover:bg-indigo-50/80 hover:text-[#433fc2]"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#111D2D] transition hover:bg-[#EAF9F6] hover:text-[#193B54]"
                       onClick={handleExportCsv}
                       role="menuitem"
                       type="button"
                     >
-                      <FileSpreadsheet size={15} className="text-emerald-600" />
+                      <FileSpreadsheet size={15} className="text-teal-600" />
                       <div>
                         <p className="font-semibold">Export to CSV</p>
-                        <p className="text-[10px] text-[#747b8c]">
+                        <p className="text-[10px] text-[#4c6b7a]">
                           {viewYear} holiday spreadsheet
                         </p>
                       </div>
                     </button>
 
                     <button
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#232836] transition hover:bg-indigo-50/80 hover:text-[#433fc2]"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#111D2D] transition hover:bg-[#EAF9F6] hover:text-[#193B54]"
                       onClick={handleExportIcs}
                       role="menuitem"
                       type="button"
                     >
-                      <CalendarPlus size={15} className="text-indigo-600" />
+                      <CalendarPlus size={15} className="text-[#286B85]" />
                       <div>
                         <p className="font-semibold">Download ICS (.ics)</p>
-                        <p className="text-[10px] text-[#747b8c]">
+                        <p className="text-[10px] text-[#4c6b7a]">
                           Google Calendar &amp; Apple Calendar
                         </p>
                       </div>
                     </button>
 
-                    <div className="my-1 h-px bg-slate-900/[0.06]" />
+                    <div className="my-1 h-px bg-[#A6DDE0]/40" />
 
                     <button
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#232836] transition hover:bg-indigo-50/80 hover:text-[#433fc2]"
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#111D2D] transition hover:bg-[#EAF9F6] hover:text-[#193B54]"
                       onClick={handlePrint}
                       role="menuitem"
                       type="button"
                     >
-                      <Printer size={15} className="text-slate-600" />
+                      <Printer size={15} className="text-[#193B54]" />
                       <div>
                         <p className="font-semibold">Print Calendar</p>
-                        <p className="text-[10px] text-[#747b8c]">
+                        <p className="text-[10px] text-[#4c6b7a]">
                           Print-friendly annual view
                         </p>
                       </div>
@@ -835,7 +835,7 @@ export function HolidayCalendarModule({
 
               {permissions.canManage && (
                 <button
-                  className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-b from-[#625ef0] to-[#4b46cc] px-4 text-xs font-semibold text-white shadow-[0_8px_22px_-8px_rgba(81,78,213,0.68),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 hover:-translate-y-px hover:brightness-105 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/50 focus-visible:ring-offset-2"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-8px_rgba(25,59,84,0.62),inset_0_1px_0_rgba(166,221,224,0.35)] transition-all duration-150 hover:-translate-y-px hover:from-[#307c99] hover:to-[#1d4563] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4AA7B6]/60 focus-visible:ring-offset-2"
                   onClick={() => openCreateForm()}
                   type="button"
                 >
@@ -922,7 +922,7 @@ export function HolidayCalendarModule({
         </div>
 
         {/* Interactive Calendar / List Hero Section */}
-        <section className="mt-5 overflow-visible rounded-3xl border border-white/90 bg-white/80 shadow-[0_24px_60px_-28px_rgba(24,29,48,0.22),inset_0_1px_0_rgba(255,255,255,0.96)] ring-1 ring-slate-900/[0.045] backdrop-blur-2xl">
+        <section className="mt-5 overflow-visible rounded-3xl border border-[#A6DDE0]/65 bg-white/80 shadow-[0_24px_60px_-28px_rgba(17,29,45,0.24),inset_0_1px_0_rgba(255,255,255,0.96)] ring-1 ring-[#111D2D]/[0.045] backdrop-blur-2xl">
           <CalendarHeader
             displayMode={displayMode}
             isCurrentMonthView={isCurrentMonthView}
@@ -956,7 +956,7 @@ export function HolidayCalendarModule({
           />
 
           {/* Accessible Legend */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-slate-900/[0.06] bg-white/60 px-5 py-3.5 text-[11px] text-[#646b7c] sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-[#A6DDE0]/45 bg-[#EAF9F6]/55 px-5 py-3.5 text-[11px] text-[#355666] sm:px-6">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {HOLIDAY_CATEGORIES.map((category) => {
                 const meta = HOLIDAY_CATEGORY_META[category];

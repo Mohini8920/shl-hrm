@@ -83,7 +83,7 @@ export function CalendarGrid({
             </p>
             {canManage && (
               <button
-                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-xs transition hover:bg-[#433fc2]"
+                className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-4 text-xs font-semibold text-white shadow-xs transition hover:from-[#307c99] hover:to-[#1d4563]"
                 onClick={() =>
                   onAddOnDate(
                     `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-01`,
@@ -150,7 +150,7 @@ export function CalendarGrid({
                           </span>
                         )}
                         {holiday.is_recurring && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] text-indigo-700">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] text-[#286B85]">
                             <Repeat size={10} />
                             Yearly
                           </span>
@@ -183,7 +183,7 @@ export function CalendarGrid({
                       <>
                         <button
                           aria-label={`Edit ${holiday.name}`}
-                          className="flex size-8 items-center justify-center rounded-xl border border-slate-900/[0.08] bg-white text-[#555c6e] transition hover:border-indigo-300 hover:text-[#433fc2]"
+                          className="flex size-8 items-center justify-center rounded-xl border border-[#A6DDE0]/70 bg-white text-[#286B85] transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] hover:text-[#111D2D]"
                           onClick={() => onEditOccurrence(occ)}
                           type="button"
                         >
@@ -232,8 +232,8 @@ export function CalendarGrid({
             <div
               className={`rounded-xl py-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.09em] sm:text-[11px] ${
                 isWeekend
-                  ? "bg-rose-500/[0.045] text-[#8a6a7d]"
-                  : "text-[#5d6475]"
+                  ? "bg-[#A6DDE0]/25 text-[#286B85]"
+                  : "text-[#193B54]"
               }`}
               key={dayLabel}
               role="columnheader"
@@ -267,7 +267,7 @@ export function CalendarGrid({
 
       {/* Mobile Selected-Day Detail Tray (shown cleanly under compact grid on mobile) */}
       {activeMobileDate && (
-        <div className="shl-no-print mt-3 rounded-2xl border border-indigo-200/70 bg-white/90 p-3.5 shadow-xs sm:hidden">
+        <div className="shl-no-print mt-3 rounded-2xl border border-[#A6DDE0]/75 bg-[#EAF9F6]/80 p-3.5 shadow-xs sm:hidden">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-semibold text-[#151925]">
@@ -279,7 +279,7 @@ export function CalendarGrid({
             </div>
             {canManage && (
               <button
-                className="inline-flex h-8 items-center gap-1 rounded-xl bg-[#514ed5] px-3 text-xs font-semibold text-white"
+                className="inline-flex h-8 items-center gap-1 rounded-xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-3 text-xs font-semibold text-white"
                 onClick={() => onAddOnDate(activeMobileDate)}
                 type="button"
               >
@@ -312,7 +312,7 @@ export function CalendarGrid({
                         {meta.fullLabel} · {occ.holiday.region ?? "All India"}
                       </p>
                     </div>
-                    <span className="shrink-0 text-[11px] font-semibold text-[#433fc2]">
+                    <span className="shrink-0 text-[11px] font-semibold text-[#286B85]">
                       Details
                     </span>
                   </button>

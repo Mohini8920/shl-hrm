@@ -86,7 +86,25 @@ export function EmployeeManagementModule({
   permissions,
 }: EmployeeManagementModuleProps) {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
   const directoryRef = useRef<HTMLElement>(null);
+
+  const handleRootMouseMove = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const el = rootRef.current;
+      if (!el) return;
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ) {
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--emp-cursor-x", `${event.clientX - rect.left}px`);
+      el.style.setProperty("--emp-cursor-y", `${event.clientY - rect.top}px`);
+    },
+    [],
+  );
 
   const [liveEmployees, setLiveEmployees] = useState<EmployeeRecord[]>(
     () => serverEmployees,
@@ -110,6 +128,7 @@ export function EmployeeManagementModule({
   // Filters & sorting
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDepartmentId, setSelectedDepartmentId] = useState("all");
+  const [selectedDesignationId, setSelectedDesignationId] = useState("all");
   const [selectedType, setSelectedType] = useState<"all" | EmploymentType>(
     "all",
   );
@@ -170,6 +189,7 @@ export function EmployeeManagementModule({
   const hasActiveFilters =
     searchQuery.trim().length > 0 ||
     selectedDepartmentId !== "all" ||
+    selectedDesignationId !== "all" ||
     selectedType !== "all" ||
     selectedStatus !== "all";
 
@@ -181,6 +201,15 @@ export function EmployeeManagementModule({
       } else if (
         selectedDepartmentId !== "all" &&
         emp.department_id !== selectedDepartmentId
+      ) {
+        return false;
+      }
+
+      if (selectedDesignationId === "unassigned") {
+        if (emp.designation_id !== null) return false;
+      } else if (
+        selectedDesignationId !== "all" &&
+        emp.designation_id !== selectedDesignationId
       ) {
         return false;
       }
@@ -238,6 +267,7 @@ export function EmployeeManagementModule({
     liveEmployees,
     searchQuery,
     selectedDepartmentId,
+    selectedDesignationId,
     selectedType,
     selectedStatus,
     sortBy,
@@ -246,6 +276,7 @@ export function EmployeeManagementModule({
   const handleClearFilters = useCallback(() => {
     setSearchQuery("");
     setSelectedDepartmentId("all");
+    setSelectedDesignationId("all");
     setSelectedType("all");
     setSelectedStatus("all");
     setPage(1);
@@ -352,65 +383,113 @@ export function EmployeeManagementModule({
   }, [filteredEmployees, todayIso, showToast]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#f7f8fc]">
-      {/* Scoped subtle ambient background */}
+    <div
+      className="shl-emp-root relative min-h-screen overflow-x-clip"
+      onMouseMove={handleRootMouseMove}
+      ref={rootRef}
+    >
+      <style>{`
+        @keyframes shlEmpOrbA {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(18px, -12px, 0) scale(1.04); }
+        }
+        @keyframes shlEmpOrbB {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(-16px, 14px, 0) scale(1.05); }
+        }
+        .shl-emp-orb-a { animation: shlEmpOrbA 18s ease-in-out infinite; }
+        .shl-emp-orb-b { animation: shlEmpOrbB 22s ease-in-out infinite; }
+        .shl-emp-cursor-glow {
+          background: radial-gradient(
+            540px circle at var(--emp-cursor-x, 50%) var(--emp-cursor-y, 18%),
+            rgba(74, 167, 182, 0.11),
+            rgba(40, 107, 133, 0.05) 38%,
+            transparent 72%
+          );
+        }
+        @media (hover: none), (pointer: coarse) {
+          .shl-emp-cursor-glow { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .shl-emp-orb-a, .shl-emp-orb-b { animation: none !important; }
+          .shl-emp-cursor-glow { display: none !important; }
+        }
+      `}</style>
+
+      {/* Scoped Oceanic Liquid Glass Ambient Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top_left,_rgba(81,78,213,0.08),_transparent_55%),radial-gradient(ellipse_at_top_right,_rgba(14,165,233,0.06),_transparent_50%)]"
+        className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[linear-gradient(155deg,#EAF9F6_0%,#F4FCFB_38%,#E3F4F6_72%,#D8EFF3_100%)]"
+      >
+        <div className="shl-emp-orb-a absolute -left-24 top-0 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#286B85]/18 via-[#4AA7B6]/20 to-[#A6DDE0]/18 blur-3xl" />
+        <div className="shl-emp-orb-b absolute -right-24 top-24 h-[440px] w-[440px] rounded-full bg-gradient-to-br from-[#4AA7B6]/24 via-[#A6DDE0]/24 to-[#EAF9F6]/20 blur-3xl" />
+        <div className="shl-emp-orb-a absolute bottom-0 left-1/3 h-96 w-96 rounded-full bg-gradient-to-tr from-[#A6DDE0]/26 via-[#EAF9F6]/22 to-[#286B85]/12 blur-3xl" />
+      </div>
+
+      {/* Subtle Cursor-Responsive Aqua Spotlight */}
+      <div
+        aria-hidden="true"
+        className="shl-emp-cursor-glow pointer-events-none absolute inset-0 -z-10"
       />
 
       <main className="relative mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-        {/* Page Header */}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs font-medium text-[#7b8190]">
-                HRM / Employees · {organizationName}
+        {/* Executive Frosted-Glass Page Header */}
+        <header className="relative overflow-hidden rounded-3xl border border-[#A6DDE0]/65 bg-gradient-to-br from-[#111D2D] via-[#193B54] to-[#286B85] p-5 text-white shadow-[0_22px_54px_-24px_rgba(17,29,45,0.52)] sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 size-56 rounded-full bg-[#4AA7B6]/25 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-semibold tracking-wide text-[#A6DDE0]">
+                  HRM / Employees · {organizationName}
+                </p>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#A6DDE0]/35 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#EAF9F6] backdrop-blur-md">
+                  <ShieldCheck size={12} className="text-[#A6DDE0]" />
+                  {permissions.canManage ? "HR / Admin Access" : "Directory View"}
+                </span>
+              </div>
+              <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-[30px]">
+                Employee Management
+              </h1>
+              <p className="mt-1 text-sm text-[#A6DDE0]/90">
+                Manage employee profiles, interns, reporting lines, and workforce
+                records across your organization.
               </p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#e3e6f0] bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-[#5c6273]">
-                <ShieldCheck size={12} className="text-[#514ed5]" />
-                {permissions.canManage ? "HR / Admin Access" : "Directory View"}
-              </span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.03em] text-[#1a1d27] sm:text-[28px]">
-              Employee Management
-            </h1>
-            <p className="mt-1 text-sm text-[#6f7585]">
-              Manage employee profiles, interns, reporting lines, and workforce
-              records across your organization.
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#dfe2ec] bg-white px-3.5 text-xs font-semibold text-[#343947] shadow-2xs transition hover:border-[#cfd4e2] hover:bg-[#fafbfd] disabled:opacity-50"
-              disabled={filteredEmployees.length === 0}
-              onClick={handleExportCsv}
-              type="button"
-            >
-              <Download size={14} className="text-[#646a78]" />
-              Export CSV
-            </button>
-
-            <button
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#dfe2ec] bg-white px-3.5 text-xs font-semibold text-[#343947] shadow-2xs transition hover:border-[#514ed5]/35 hover:text-[#514ed5]"
-              onClick={handleJumpToDirectory}
-              type="button"
-            >
-              <Users size={14} className="text-[#646a78]" />
-              View All
-            </button>
-
-            {permissions.canManage ? (
+            <div className="flex flex-wrap items-center gap-2">
               <button
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#514ed5] px-4 text-xs font-semibold text-white shadow-sm shadow-[#514ed5]/25 transition hover:bg-[#4340be] active:scale-[0.99]"
-                onClick={handleOpenAdd}
+                className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#A6DDE0]/35 bg-white/12 px-3.5 text-xs font-semibold text-[#EAF9F6] backdrop-blur-md transition hover:bg-white/20 disabled:opacity-50"
+                disabled={filteredEmployees.length === 0}
+                onClick={handleExportCsv}
                 type="button"
               >
-                <UserPlus size={15} />
-                Add Employee
+                <Download size={14} className="text-[#A6DDE0]" />
+                Export CSV
               </button>
-            ) : null}
+
+              <button
+                className="inline-flex h-10 items-center gap-2 rounded-2xl border border-[#A6DDE0]/35 bg-white/12 px-3.5 text-xs font-semibold text-[#EAF9F6] backdrop-blur-md transition hover:bg-white/20"
+                onClick={handleJumpToDirectory}
+                type="button"
+              >
+                <Users size={14} className="text-[#A6DDE0]" />
+                View All
+              </button>
+
+              {permissions.canManage ? (
+                <button
+                  className="inline-flex h-10 items-center gap-2 rounded-2xl bg-gradient-to-b from-[#4AA7B6] to-[#286B85] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(234,249,246,0.4)] transition hover:-translate-y-px hover:brightness-110 active:translate-y-0"
+                  onClick={handleOpenAdd}
+                  type="button"
+                >
+                  <UserPlus size={15} />
+                  Add Employee
+                </button>
+              ) : null}
+            </div>
           </div>
         </header>
 
@@ -436,22 +515,22 @@ export function EmployeeManagementModule({
         {/* Employee Directory Card */}
         <section
           aria-label="Employee directory"
-          className="overflow-hidden rounded-2xl border border-[#e7e9f0] bg-white shadow-[0_2px_8px_-2px_rgba(16,24,40,0.05)]"
+          className="overflow-hidden rounded-3xl border border-[#A6DDE0]/60 bg-white/85 shadow-[0_20px_50px_-24px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl"
           ref={directoryRef}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef4] px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A6DDE0]/45 bg-gradient-to-r from-[#EAF9F6]/80 via-white/90 to-[#A6DDE0]/20 px-4 py-4 sm:px-6">
             <div>
-              <h2 className="text-base font-semibold text-[#1e222e]">
+              <h2 className="text-base font-semibold text-[#111D2D]">
                 Employee Directory
               </h2>
-              <p className="text-xs text-[#7c8291]">
+              <p className="text-xs text-[#4c6b7a]">
                 Click any employee to view full profile details and reporting
                 structure.
               </p>
             </div>
             {permissions.canManage ? (
               <button
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#514ed5]/25 bg-[#f4f3ff] px-3 text-xs font-semibold text-[#514ed5] transition hover:bg-[#eceaff]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#286B85]/25 bg-[#EAF9F6] px-3 text-xs font-semibold text-[#193B54] transition hover:border-[#4AA7B6] hover:bg-[#A6DDE0]/35"
                 onClick={handleOpenAdd}
                 type="button"
               >
@@ -463,11 +542,16 @@ export function EmployeeManagementModule({
 
           <EmployeeFiltersBar
             departments={departments}
+            designations={designations}
             filteredCount={filteredEmployees.length}
             hasActiveFilters={hasActiveFilters}
             onClearFilters={handleClearFilters}
             onDepartmentChange={(val) => {
               setSelectedDepartmentId(val);
+              setPage(1);
+            }}
+            onDesignationChange={(val) => {
+              setSelectedDesignationId(val);
               setPage(1);
             }}
             onSearchChange={(val) => {
@@ -489,6 +573,7 @@ export function EmployeeManagementModule({
             onViewModeChange={setViewMode}
             searchQuery={searchQuery}
             selectedDepartmentId={selectedDepartmentId}
+            selectedDesignationId={selectedDesignationId}
             selectedStatus={selectedStatus}
             selectedType={selectedType}
             sortBy={sortBy}

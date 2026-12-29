@@ -7,14 +7,14 @@ import {
 } from "./types";
 
 const AVATAR_PALETTES = [
-  "from-indigo-500 to-violet-600 text-white",
-  "from-sky-500 to-blue-600 text-white",
-  "from-emerald-500 to-teal-600 text-white",
-  "from-amber-500 to-orange-600 text-white",
-  "from-rose-500 to-pink-600 text-white",
-  "from-cyan-500 to-indigo-600 text-white",
-  "from-fuchsia-500 to-purple-600 text-white",
-  "from-slate-600 to-slate-800 text-white",
+  "from-[#111D2D] to-[#193B54] text-white",
+  "from-[#193B54] to-[#286B85] text-white",
+  "from-[#286B85] to-[#4AA7B6] text-white",
+  "from-teal-700 to-[#4AA7B6] text-white",
+  "from-sky-700 to-cyan-600 text-white",
+  "from-[#193B54] to-teal-600 text-white",
+  "from-cyan-700 to-sky-500 text-white",
+  "from-slate-700 to-[#286B85] text-white",
 ] as const;
 
 export function getEmployeeInitials(firstName: string, lastName: string): string {

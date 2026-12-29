@@ -237,11 +237,11 @@ export function HolidayFormModal({
     >
       <div className="shl-modal-enter w-full max-w-xl overflow-hidden rounded-2xl border border-white/90 bg-white/95 shadow-[0_32px_85px_-24px_rgba(15,23,42,0.42),inset_0_1px_0_rgba(255,255,255,0.96)] ring-1 ring-slate-900/[0.06] backdrop-blur-2xl sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-900/[0.06] bg-gradient-to-r from-indigo-50/75 via-violet-50/45 to-orange-50/40 px-5 py-4 sm:px-6 sm:py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#A6DDE0]/45 bg-gradient-to-r from-[#EAF9F6] via-white to-[#A6DDE0]/30 px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex items-center gap-3.5">
             <span
               aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-2xl border border-indigo-400/25 bg-white text-[#4642c8] shadow-xs"
+              className="flex size-10 items-center justify-center rounded-2xl border border-[#286B85]/25 bg-white text-[#193B54] shadow-xs"
             >
               <CalendarPlus size={18} strokeWidth={1.9} />
             </span>
@@ -323,7 +323,7 @@ export function HolidayFormModal({
                 }
                 aria-invalid={Boolean(fieldErrors.name)}
                 autoFocus
-                className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3.5 text-sm text-[#151925] placeholder:text-[#989fae] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3.5 text-sm text-[#151925] placeholder:text-[#989fae] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                 disabled={isPending}
                 id="holiday-name-input"
                 maxLength={160}
@@ -363,7 +363,7 @@ export function HolidayFormModal({
                     fieldErrors.holiday_date ? "holiday-date-error" : undefined
                   }
                   aria-invalid={Boolean(fieldErrors.holiday_date)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3.5 text-sm tabular-nums text-[#151925] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3.5 text-sm tabular-nums text-[#151925] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                   disabled={isPending}
                   id="holiday-date-input"
                   name="holiday_date"
@@ -399,7 +399,7 @@ export function HolidayFormModal({
                 </label>
                 <select
                   aria-invalid={Boolean(fieldErrors.category)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                   disabled={isPending}
                   id="holiday-category-select"
                   name="category"
@@ -428,7 +428,7 @@ export function HolidayFormModal({
                   Region / Applicability
                 </label>
                 <select
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                   disabled={isPending}
                   id="holiday-region-select"
                   name="region"
@@ -471,7 +471,7 @@ export function HolidayFormModal({
                   Holiday Classification
                 </label>
                 <select
-                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-slate-900/[0.1] bg-white px-3 text-sm text-[#151925] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                   disabled={isPending}
                   id="holiday-type-select"
                   name="holiday_type"
@@ -589,7 +589,7 @@ export function HolidayFormModal({
                     aria-pressed={isRecurring}
                     className={`h-8 rounded-lg text-xs font-semibold transition ${
                       isRecurring
-                        ? "bg-white text-[#433fc2] shadow-xs"
+                        ? "bg-white text-[#193B54] shadow-xs ring-1 ring-[#4AA7B6]/40"
                         : "text-[#5d6475] hover:text-[#151925]"
                     }`}
                     disabled={isPending}
@@ -603,7 +603,7 @@ export function HolidayFormModal({
             </div>
 
             {isRecurring && isMovableCategory && (
-              <p className="rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-3 py-2 text-[11px] leading-4 text-indigo-900">
+              <p className="rounded-xl border border-[#A6DDE0]/75 bg-[#EAF9F6]/85 px-3 py-2 text-[11px] leading-4 text-[#193B54]">
                 Tip: Use <strong>Yearly</strong> for fixed Gregorian dates (like
                 Christmas). For lunar festivals (Diwali, Holi, Eid), keep{" "}
                 <strong>One-time</strong> so year-specific dates stay accurate.
@@ -634,7 +634,7 @@ export function HolidayFormModal({
               </div>
               <button
                 aria-checked={isOfficial}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#514ed5]/50 disabled:opacity-50 ${
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286B85]/50 disabled:opacity-50 ${
                   isOfficial
                     ? "border-emerald-500 bg-emerald-500"
                     : "border-slate-300 bg-slate-200/90"
@@ -668,7 +668,7 @@ export function HolidayFormModal({
                 </span>
               </div>
               <textarea
-                className="mt-1.5 min-h-[76px] w-full resize-y rounded-xl border border-slate-900/[0.1] bg-white px-3.5 py-2.5 text-sm text-[#151925] placeholder:text-[#989fae] transition focus:border-[#514ed5]/60 focus:outline-none focus:ring-4 focus:ring-[#514ed5]/10"
+                className="mt-1.5 min-h-[76px] w-full resize-y rounded-xl border border-slate-900/[0.1] bg-white px-3.5 py-2.5 text-sm text-[#151925] placeholder:text-[#989fae] transition focus:border-[#286B85] focus:outline-none focus:ring-4 focus:ring-[#4AA7B6]/20"
                 disabled={isPending}
                 id="holiday-description-input"
                 maxLength={1600}
@@ -691,7 +691,7 @@ export function HolidayFormModal({
               Cancel
             </button>
             <button
-              className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-b from-[#605cef] to-[#4b46cc] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_-6px_rgba(81,78,213,0.65)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-b from-[#286B85] to-[#193B54] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_-6px_rgba(25,59,84,0.65)] transition hover:from-[#307c99] hover:to-[#1d4563] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isPending}
               type="submit"
             >

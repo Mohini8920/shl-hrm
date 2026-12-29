@@ -98,7 +98,7 @@ export function StateHolidaysModal({
     >
       <div className="shl-modal-enter flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/90 bg-white/94 shadow-[0_32px_85px_-24px_rgba(15,23,42,0.42)] ring-1 ring-slate-900/[0.06] backdrop-blur-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-900/[0.06] bg-gradient-to-r from-sky-50/75 via-indigo-50/45 to-emerald-50/45 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#A6DDE0]/45 bg-gradient-to-r from-[#EAF9F6] via-white to-[#A6DDE0]/30 px-6 py-5">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
@@ -136,7 +136,7 @@ export function StateHolidaysModal({
             <span>Select State / UT</span>
             <select
               aria-label="Select Indian state or union territory"
-              className="h-9 flex-1 rounded-xl border border-slate-900/[0.1] bg-white px-3 text-xs font-semibold text-[#151925] outline-none focus:border-[#514ed5]/60 focus:ring-4 focus:ring-[#514ed5]/10"
+              className="h-9 flex-1 rounded-xl border border-[#A6DDE0]/75 bg-white px-3 text-xs font-semibold text-[#111D2D] outline-none focus:border-[#286B85] focus:ring-4 focus:ring-[#4AA7B6]/20"
               onChange={(event) => setSelectedState(event.target.value)}
               value={selectedState}
             >
@@ -221,7 +221,7 @@ export function StateHolidaysModal({
                         </span>
                       ) : canManage ? (
                         <button
-                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-indigo-400/30 bg-white px-3 text-xs font-semibold text-[#433fc2] shadow-xs transition hover:bg-indigo-50/80 disabled:opacity-50"
+                          className="inline-flex h-8 items-center gap-1 rounded-xl border border-[#286B85]/30 bg-white px-3 text-xs font-semibold text-[#193B54] shadow-xs transition hover:border-[#4AA7B6] hover:bg-[#EAF9F6] disabled:opacity-50"
                           disabled={isPending}
                           onClick={() => handleAdd(entry)}
                           type="button"

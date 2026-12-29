@@ -79,13 +79,13 @@ export function DeleteEmployeeDialog({
       role="dialog"
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e3e6f0] bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-[#A6DDE0]/70 bg-white/96 shadow-2xl backdrop-blur-xl"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-6 pt-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-rose-200/80">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600 ring-1 ring-red-200/80">
               <AlertTriangle size={18} />
             </span>
 
@@ -116,7 +116,7 @@ export function DeleteEmployeeDialog({
 
         {/* Employee details */}
         <div className="px-6 py-4">
-          <div className="rounded-xl border border-[#e7e8ee] bg-[#f8f9fc] p-4">
+          <div className="rounded-xl border border-[#A6DDE0]/60 bg-[#EAF9F6]/65 p-4">
             <p className="text-sm font-semibold text-[#252833]">
               {employee.full_name}
             </p>
@@ -139,7 +139,7 @@ export function DeleteEmployeeDialog({
           {currentState.error ? (
             <div
               aria-live="assertive"
-              className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700"
+              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
               role="alert"
             >
               {currentState.error}
@@ -150,7 +150,7 @@ export function DeleteEmployeeDialog({
         {/* Footer actions */}
         <form
           action={formAction}
-          className="flex items-center justify-end gap-3 border-t border-[#e7e8ee] bg-[#fafbfc] px-6 py-4"
+          className="flex items-center justify-end gap-3 border-t border-[#A6DDE0]/45 bg-[#EAF9F6]/45 px-6 py-4"
         >
           <input
             name="record_id"
@@ -168,7 +168,7 @@ export function DeleteEmployeeDialog({
           </button>
 
           <button
-            className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isPending}
             type="submit"
           >
