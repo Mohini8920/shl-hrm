@@ -21,7 +21,7 @@ const supabase = createClient(url, key, {
 });
 
 try {
-  const { data, error } = await supabase.auth.admin.listUsers({
+  const { error } = await supabase.auth.admin.listUsers({
     page: 1,
     perPage: 1,
   });

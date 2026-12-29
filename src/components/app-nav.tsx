@@ -89,6 +89,7 @@
 
 
 
+
 "use client";
 
 import Link from "next/link";
@@ -105,8 +106,6 @@ import {
   CheckSquare,
   TrendingUp,
   Settings,
-  ShieldCheck,
-  Wallet,
   UserRound,
   Briefcase,
   type LucideIcon,
@@ -129,7 +128,11 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
     {
       heading: "Overview",
       items: [
-        { label: "Admin Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+        {
+          label: "Admin Dashboard",
+          href: "/admin/dashboard",
+          icon: LayoutDashboard,
+        },
       ],
     },
     {
@@ -144,8 +147,11 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
     {
       heading: "Operations",
       items: [
-        // { label: "Payroll", href: "/payroll", icon: Wallet },
-        { label: "Performance", href: "/performance", icon: TrendingUp },
+        {
+          label: "Performance",
+          href: "/performance",
+          icon: TrendingUp,
+        },
         { label: "Tasks", href: "/tasks", icon: CheckSquare },
         { label: "Holidays", href: "/holidays", icon: CalendarDays },
       ],
@@ -153,7 +159,6 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
     {
       heading: "System",
       items: [
-        // { label: "Records", href: "/records", icon: ShieldCheck },
         { label: "Settings", href: "/settings", icon: Settings },
       ],
     },
@@ -163,14 +168,22 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
     {
       heading: "HR Overview",
       items: [
-        { label: "HR Dashboard", href: "/dashboard", icon: LayoutDashboard },
+        {
+          label: "HR Dashboard",
+          href: "/dashboard",
+          icon: LayoutDashboard,
+        },
       ],
     },
     {
       heading: "People & Hiring",
       items: [
         { label: "Employees", href: "/employees", icon: Users },
-        { label: "Recruitment", href: "/recruitment", icon: Briefcase },
+        {
+          label: "Recruitment",
+          href: "/recruitment",
+          icon: Briefcase,
+        },
         { label: "Documents", href: "/documents", icon: FileText },
       ],
     },
@@ -178,14 +191,26 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
       heading: "Time & Leaves",
       items: [
         { label: "Attendance", href: "/attendance", icon: Clock },
-        { label: "Leave Management", href: "/leaves", icon: CalendarOff },
-        { label: "Holiday Calendar", href: "/holidays", icon: CalendarDays },
+        {
+          label: "Leave Management",
+          href: "/leaves",
+          icon: CalendarOff,
+        },
+        {
+          label: "Holiday Calendar",
+          href: "/holidays",
+          icon: CalendarDays,
+        },
       ],
     },
     {
       heading: "Reviews",
       items: [
-        { label: "Performance", href: "/performance", icon: TrendingUp },
+        {
+          label: "Performance",
+          href: "/performance",
+          icon: TrendingUp,
+        },
       ],
     },
   ],
@@ -194,24 +219,51 @@ const SIDEBAR_BY_ROLE: Record<UserRole, NavSection[]> = {
     {
       heading: "My Workspace",
       items: [
-        { label: "My Dashboard", href: "/employee/dashboard", icon: LayoutDashboard },
-        { label: "My Profile", href: "/profile", icon: UserRound },
+        {
+          label: "My Dashboard",
+          href: "/employee/dashboard",
+          icon: LayoutDashboard,
+        },
+        {
+          label: "My Profile",
+          href: "/profile",
+          icon: UserRound,
+        },
       ],
     },
     {
       heading: "Time & Requests",
       items: [
-        { label: "My Attendance", href: "/attendance", icon: Clock },
-        { label: "Leave Requests", href: "/leaves", icon: CalendarOff },
-        { label: "Holiday Calendar", href: "/holidays", icon: CalendarDays },
+        {
+          label: "My Attendance",
+          href: "/attendance",
+          icon: Clock,
+        },
+        {
+          label: "Leave Requests",
+          href: "/leaves",
+          icon: CalendarOff,
+        },
+        {
+          label: "Holiday Calendar",
+          href: "/holidays",
+          icon: CalendarDays,
+        },
       ],
     },
     {
       heading: "Work & Files",
       items: [
-        { label: "My Tasks", href: "/tasks", icon: CheckSquare },
-        { label: "My Documents", href: "/documents", icon: FileText },
-        // { label: "My Payslips", href: "/payroll", icon: Wallet },
+        {
+          label: "My Tasks",
+          href: "/tasks",
+          icon: CheckSquare,
+        },
+        {
+          label: "My Documents",
+          href: "/documents",
+          icon: FileText,
+        },
       ],
     },
   ],
@@ -225,7 +277,10 @@ export function AppNav({
   role?: UserRole;
 }) {
   const pathname = usePathname();
-  const resolvedRole: UserRole = role ?? (canManage ? "hr" : "employee");
+
+  const resolvedRole: UserRole =
+    role ?? (canManage ? "hr" : "employee");
+
   const sections = SIDEBAR_BY_ROLE[resolvedRole];
 
   return (
@@ -235,10 +290,13 @@ export function AppNav({
           <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#9ca2b0]">
             {section.heading}
           </p>
+
           <div className="space-y-1">
             {section.items.map(({ label, href, icon: Icon }) => {
               const active =
-                pathname === href || pathname.startsWith(`${href}/`);
+                pathname === href ||
+                pathname.startsWith(`${href}/`);
+
               return (
                 <Link
                   key={href}
