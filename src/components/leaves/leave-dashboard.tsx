@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useState } from "react";
+import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Calendar as CalendarIcon,
@@ -139,7 +139,11 @@ function ApplyLeaveModal({
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  const handledStateRef = useRef<LeaveActionState | null>(null);
+
   useEffect(() => {
+    if (handledStateRef.current === state) return;
+    handledStateRef.current = state;
     if (state.success) {
       onNotify("success", state.success);
       onClose();
@@ -413,7 +417,11 @@ function ReviewConfirmModal({
   const [note, setNote] = useState("");
   const isReject = modal.decision === "rejected";
 
+  const handledStateRef = useRef<LeaveActionState | null>(null);
+
   useEffect(() => {
+    if (handledStateRef.current === state) return;
+    handledStateRef.current = state;
     if (state.success) {
       onNotify("success", state.success);
       onClose();
@@ -510,7 +518,11 @@ function CancelConfirmModal({
 }) {
   const [state, action, pending] = useActionState(cancelLeaveAction, emptyState);
 
+  const handledStateRef = useRef<LeaveActionState | null>(null);
+
   useEffect(() => {
+    if (handledStateRef.current === state) return;
+    handledStateRef.current = state;
     if (state.success) {
       onNotify("success", state.success);
       onClose();
@@ -797,13 +809,13 @@ export function LeaveDashboard({
   const [page, setPage] = useState(1);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const notify = (tone: "success" | "error", message: string) => {
-    const id = Date.now();
-    setToasts((prev) => [...prev, { id, tone, message }]);
+  const notify = useCallback((tone: "success" | "error", message: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((prev) => [...prev.slice(-2), { id, tone, message }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 5000);
-  };
+  }, []);
 
   // Dynamic KPI Metrics computed from database records
   const kpis = useMemo(() => {
