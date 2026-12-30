@@ -3,13 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActionState } from "react";
 import {
+  CalendarDays,
+  CheckCircle2,
   ChevronDown,
+  Clock3,
   Download,
   Minus,
   Pencil,
   Plus,
   Search,
+  Sun,
   Trash2,
+  UserX,
   X,
 } from "lucide-react";
 import type { ModuleDefinition, ModuleField, ModuleKey, SelectOption } from "@/lib/hrm/modules";
@@ -117,8 +122,9 @@ function RecordForm({
 }) {
   const [state, action, pending] = useActionState(saveHrmRecord, emptyState);
   const controlClass =
-    "mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm text-[#30333e] outline-none transition focus:border-[#7774e5]";
-
+    module === "attendance"
+      ? "mt-1.5 h-10 w-full rounded-xl border border-[#e5d8f0] bg-white px-3 text-sm text-[#38204d] outline-none transition hover:border-[#c9addd] focus:border-[#9460b5] focus:ring-2 focus:ring-[#f3eafd]"
+      : "mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm text-[#30333e] outline-none transition focus:border-[#7774e5]";
   return (
     <form action={action} className="space-y-4">
       <input name="module" type="hidden" value={module} />
@@ -138,7 +144,11 @@ function RecordForm({
               <label className="text-xs font-medium text-[#555b68] sm:col-span-2" key={field.name}>
                 {labelContent}
                 <textarea
-                  className="mt-1.5 min-h-20 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2 text-sm text-[#30333e] outline-none transition focus:border-[#7774e5]"
+                  className={`mt-1.5 min-h-20 w-full rounded-xl border bg-white px-3 py-2 text-sm outline-none transition ${
+  module === "attendance"
+    ? "border-[#e5d8f0] text-[#38204d] hover:border-[#c9addd] focus:border-[#9460b5] focus:ring-2 focus:ring-[#f3eafd]"
+    : "border-[#e4e6ec] text-[#30333e] focus:border-[#7774e5]"
+}`}
                   defaultValue={value}
                   maxLength={2000}
                   name={field.name}
@@ -162,7 +172,11 @@ function RecordForm({
                 {labelContent}
                 <div className="relative mt-1.5">
                   <select
-                    className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#30333e] outline-none transition focus:border-[#7774e5]"
+                    className={`h-10 w-full appearance-none rounded-xl border bg-white py-0 pr-9 pl-3 text-sm leading-[38px] outline-none transition ${
+  module === "attendance"
+    ? "border-[#e5d8f0] text-[#38204d] hover:border-[#c9addd] focus:border-[#9460b5] focus:ring-2 focus:ring-[#f3eafd]"
+    : "border-[#e4e6ec] text-[#30333e] focus:border-[#7774e5]"
+}`}
                     defaultValue={value}
                     name={field.name}
                     required={field.required}
@@ -213,7 +227,11 @@ function RecordForm({
           </button>
         )}
         <button
-          className="h-9 rounded-lg bg-[#514ed5] px-4 text-xs font-semibold text-white transition hover:bg-[#403bb3] disabled:opacity-60"
+          className={`h-10 rounded-xl px-5 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 disabled:opacity-60 ${
+  module === "attendance"
+    ? "bg-gradient-to-r from-[#7836a5] to-[#ad58d1] hover:from-[#64288f] hover:to-[#9842bd]"
+    : "bg-[#514ed5] hover:bg-[#403bb3]"
+}`}
           disabled={pending}
           type="submit"
         >
@@ -369,12 +387,55 @@ export function RecordManager({
       : `Add ${definition.title.toLowerCase().replace(/s$/, "")}`;
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
-      <p className="text-xs font-medium text-[#828795]">HRM / {definition.title}</p>
+    <main className={`mx-auto max-w-[1440px] px-4 py-7 sm:px-8 sm:py-10 ${
+  module === "attendance" ? "text-[#26143b]" : ""
+}`}>
+  {module === "attendance" ? (
+    <>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ead8ff] bg-[#f8f0ff] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8545b8]">
+            <CalendarDays size={14} />
+            Workforce management
+          </div>
+
+          <h1 className="text-3xl font-bold tracking-tight text-[#28143d] sm:text-4xl">
+            Attendance Management
+          </h1>
+
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[#81748e]">
+            Monitor employee attendance, track working hours and manage daily records.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-xl border border-[#eadcf5] bg-white px-4 py-3 shadow-sm">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-[#f3e8ff] text-[#9148c4]">
+            <CalendarDays size={18} />
+          </div>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9586a1]">
+              Attendance records
+            </p>
+            <p className="text-lg font-bold text-[#38204d]">
+              {records.length}
+            </p>
+          </div>
+        </div>
+      </div>
+    </>
+  ) : (
+    <>
+      <p className="text-xs font-medium text-[#828795]">
+        HRM / {definition.title}
+      </p>
       <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.04em]">{definition.title}</h1>
-          <p className="mt-1 text-sm text-[#7b808d]">{definition.description}</p>
+          <h1 className="text-[26px] font-semibold tracking-[-0.04em]">
+            {definition.title}
+          </h1>
+          <p className="mt-1 text-sm text-[#7b808d]">
+            {definition.description}
+          </p>
         </div>
         <span className="rounded-lg border border-[#e8eaf0] bg-white px-3 py-2 text-xs text-[#747a87]">
           {hasActiveFilters
@@ -384,30 +445,89 @@ export function RecordManager({
               : `${records.length} ${records.length === 1 ? "record" : "records"}`}
         </span>
       </header>
+    </>
+  )}
 
       {module === "attendance" && !migrationError && (
-        <section className="mt-6">
-          <p className="mb-3 text-xs text-[#858a97]">
-            Summary of the latest {records.length} loaded records
-          </p>
+  <section className="mt-2">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 className="text-base font-bold text-[#38204d]">
+          Attendance overview
+        </h2>
+        <p className="mt-1 text-xs text-[#92849e]">
+          Summary of the latest {records.length} loaded records
+        </p>
+      </div>
+      <span className="rounded-full bg-[#f6edff] px-3 py-1 text-[11px] font-semibold text-[#8747b5]">
+        Live overview
+      </span>
+    </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              { label: "Present", value: attendanceStats.present, color: "bg-emerald-50 text-emerald-700" },
-              { label: "Absent", value: attendanceStats.absent, color: "bg-red-50 text-red-700" },
-              { label: "Late", value: attendanceStats.late, color: "bg-amber-50 text-amber-700" },
-              { label: "Half day", value: attendanceStats.halfDay, color: "bg-blue-50 text-blue-700" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-[#e8eaf0] bg-white p-4">
-                <span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${item.color}`}>
-                  {item.label}
-                </span>
-                <p className="mt-3 text-2xl font-semibold text-[#30333e]">{item.value}</p>
+    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
+      {[
+        {
+          label: "Present",
+          value: attendanceStats.present,
+          icon: CheckCircle2,
+          color: "bg-[#e9f9f0] text-[#15945a]",
+          accent: "border-t-[#42bd83]",
+          description: "Employees present",
+        },
+        {
+          label: "Absent",
+          value: attendanceStats.absent,
+          icon: UserX,
+          color: "bg-[#fff0f1] text-[#d94d65]",
+          accent: "border-t-[#ec7182]",
+          description: "Employees absent",
+        },
+        {
+          label: "Late arrivals",
+          value: attendanceStats.late,
+          icon: Clock3,
+          color: "bg-[#fff5e7] text-[#d58a25]",
+          accent: "border-t-[#e9ad4d]",
+          description: "Late check-ins",
+        },
+        {
+          label: "Half day",
+          value: attendanceStats.halfDay,
+          icon: Sun,
+          color: "bg-[#f0edff] text-[#7855c7]",
+          accent: "border-t-[#a18ae8]",
+          description: "Half-day records",
+        },
+      ].map((item) => {
+        const Icon = item.icon;
+
+        return (
+          <div
+            key={item.label}
+            className={`group rounded-2xl border border-[#e8d9f5] border-t-4 ${item.accent} bg-gradient-to-br from-white via-white to-[#faf5ff] p-6 shadow-[0_4px_18px_rgba(91,45,130,0.07)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#d9b9f2] hover:shadow-[0_14px_30px_rgba(91,45,130,0.13)]`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-[#776783]">
+                {item.label}
+              </span>
+              <div className={`flex size-10 items-center justify-center rounded-xl ${item.color} transition group-hover:scale-110`}>
+                <Icon size={19} />
               </div>
-            ))}
+            </div>
+
+            <p className="mt-5 text-3xl font-bold tracking-tight text-[#352044]">
+              {item.value}
+            </p>
+
+            <p className="mt-1 text-[11px] text-[#a092aa]">
+              {item.description}
+            </p>
           </div>
-        </section>
-      )}
+        );
+      })}
+    </div>
+  </section>
+)}
 
       {migrationError ? (
         <section className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
@@ -418,10 +538,18 @@ export function RecordManager({
       ) : (
         <>
           {(canManage || (module === "leaves" && canRequestLeave)) && (
-            <section className="mt-6 rounded-xl border border-[#e8eaf0] bg-white p-5 sm:p-6">
+            <section className={`mt-6 rounded-2xl border bg-white p-5 shadow-sm transition-all sm:p-6 ${
+              module === "attendance"
+              ? "border-[#e5d8f0] shadow-[0_4px_18px_rgba(91,45,130,0.06)]"
+              : "border-[#e8eaf0]"
+            }`}>
               <button
                 aria-expanded={isCreateOpen}
-                className="flex w-full items-center justify-between gap-2 text-left text-sm font-semibold text-[#30333e]"
+                className={`flex w-full items-center justify-between gap-2 rounded-xl text-left text-sm font-semibold transition ${
+  module === "attendance"
+    ? "text-[#49305f] hover:text-[#8545b8]"
+    : "text-[#30333e]"
+}`}
                 onClick={() => setIsCreateOpen((prev) => !prev)}
                 type="button"
               >
@@ -456,12 +584,24 @@ export function RecordManager({
             </p>
           )}
 
-          <section className="mt-5 overflow-hidden rounded-xl border border-[#e8eaf0] bg-white">
+          <section className={`mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm ${
+            module === "attendance"
+            ? "border-[#eadcf5] shadow-[0_5px_24px_rgba(91,45,130,0.06)]"
+            : "border-[#e8eaf0]"
+          }`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eceef2] px-4 py-4 sm:px-5">
-              <h2 className="text-sm font-semibold text-[#30333e]">Records</h2>
+              <h2 className={`text-sm font-bold ${
+  module === "attendance" ? "text-[#38204d]" : "text-[#30333e]"
+}`}>
+  {module === "attendance" ? "Attendance records" : "Records"}
+</h2>
 
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                <label className="flex h-9 min-w-52 flex-1 items-center gap-2 rounded-lg border border-[#e4e6ec] bg-white px-3 text-[#858a97] focus-within:border-[#7774e5] sm:flex-initial">
+                <label className={`flex h-10 min-w-52 flex-1 items-center gap-2 rounded-xl border bg-white px-3 transition focus-within:ring-2 sm:flex-initial ${
+  module === "attendance"
+    ? "border-[#e7d7f3] text-[#9160ad] focus-within:border-[#a65bd1] focus-within:ring-[#f1e3fc]"
+    : "border-[#e4e6ec] text-[#858a97] focus-within:border-[#7774e5]"
+}`}>
                   <Search size={15} className="shrink-0" />
                   <input
                     aria-label="Search records"
@@ -553,7 +693,7 @@ export function RecordManager({
                     <input
                       aria-label="From date"
                       type="date"
-                      className="h-9 rounded-lg border border-[#e4e6ec] px-2 text-xs"
+                      className="h-10 rounded-xl border border-[#e4e6ec] bg-white px-3 text-xs font-medium text-[#555b68] outline-none transition hover:border-[#c5c8d2] focus:border-[#7774e5] focus:ring-2 focus:ring-[#eeedff]"
                       value={fromDate}
                       onChange={(event) => setFromDate(event.target.value)}
                     />
@@ -565,16 +705,20 @@ export function RecordManager({
                       value={toDate}
                       onChange={(event) => setToDate(event.target.value)}
                     />
+<button
+  type="button"
+  onClick={() => exportAttendanceCsv(filtered)}
+  disabled={filtered.length === 0}
+  className={`flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 ${
+    module === "attendance"
+      ? "bg-gradient-to-r from-[#7836a5] to-[#ad58d1] shadow-[#a45acb]/20 hover:from-[#64288f] hover:to-[#9842bd]"
+      : "bg-[#514ed5] hover:bg-[#403bb3]"
+  }`}
+>
+  <Download size={14} />
+  Export CSV
+</button>
 
-                    <button
-                      type="button"
-                      onClick={() => exportAttendanceCsv(filtered)}
-                      disabled={filtered.length === 0}
-                      className="flex h-9 items-center gap-2 rounded-lg bg-[#514ed5] px-3 text-xs font-medium text-white hover:bg-[#403bb3] disabled:opacity-50"
-                    >
-                      <Download size={14} />
-                      Export CSV
-                    </button>
                   </>
                 )}
 
@@ -623,7 +767,7 @@ export function RecordManager({
                             </p>
                             <div className="mt-0.5 truncate text-xs text-[#30333e]">
                               {column.key === "status" ? (
-                                <StatusBadge value={record[column.key]} />
+                                <StatusBadge module={module} value={record[column.key]} />
                               ) : (
                                 formatCell(record[column.key])
                               )}
@@ -661,10 +805,16 @@ export function RecordManager({
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="border-b border-[#eceef2] bg-[#fafbfc]">
+                      <tr className={`border-b ${
+  module === "attendance"
+    ? "border-[#eadcf5] bg-[#f8f1ff]"
+    : "border-[#eceef2] bg-[#fafbfc]"
+}`}>
                         {definition.columns.map((column) => (
                           <th
-                            className="px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#858a97]"
+                            className={`px-4 py-4 text-[10px] font-bold uppercase tracking-[0.1em] ${
+  module === "attendance" ? "text-[#80519b]" : "text-[#858a97]"
+}`}
                             key={column.key}
                           >
                             {column.label}
@@ -679,11 +829,20 @@ export function RecordManager({
                     </thead>
                     <tbody className="divide-y divide-[#f0f1f4]">
                       {filtered.map((record) => (
-                        <tr className="hover:bg-[#fafbfc]" key={record.id}>
+                        <tr
+  className={`transition-colors ${
+    module === "attendance"
+      ? "hover:bg-[#fbf6ff]"
+      : "hover:bg-[#fafbfc]"
+  }`}
+  key={record.id}
+>
                           {definition.columns.map((column) => (
-                            <td className="max-w-44 truncate px-3 py-3 text-xs text-[#555b68]" key={column.key}>
+                            <td className={`max-w-44 truncate px-4 py-4 text-xs ${
+  module === "attendance" ? "text-[#51405f]" : "text-[#555b68]"
+}`} key={column.key}>
                               {column.key === "status" ? (
-                                <StatusBadge value={record[column.key]} />
+                                <StatusBadge module={module} value={record[column.key]} />
                               ) : (
                                 formatCell(record[column.key])
                               )}
@@ -769,15 +928,36 @@ export function RecordManager({
   );
 }
 
-function StatusBadge({ value }: { value: unknown }) {
+
+function StatusBadge({
+  module,
+  value,
+}: {
+  module: ModuleKey;
+  value: unknown;
+}) {
   const key = typeof value === "string" ? value : "";
-  const style = statusBadgeStyles[key] ?? "border-slate-200 bg-slate-100 text-slate-700";
+
+  const attendanceStyles: Record<string, string> = {
+    present: "border-[#c9ead8] bg-[#eaf8f0] text-[#23784b]",
+    absent: "border-[#f3cbd2] bg-[#fff0f2] text-[#bd4058]",
+    late: "border-[#f3dfb9] bg-[#fff7e8] text-[#a86b19]",
+    half_day: "border-[#dfd2f5] bg-[#f4efff] text-[#7650a9]",
+    leave: "border-[#d9d0f0] bg-[#f1edfb] text-[#68539a]",
+  };
+
+  const style =
+    module === "attendance"
+      ? attendanceStyles[key] ?? "border-[#eadcf5] bg-[#f8f1ff] text-[#80519b]"
+      : statusBadgeStyles[key] ?? "border-slate-200 bg-slate-100 text-slate-700";
+
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${style}`}>
+    <span className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide ${style}`}>
       {formatStatusLabel(value)}
     </span>
   );
 }
+
 
 function formatCell(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
