@@ -7,7 +7,6 @@ import {
   Calendar as CalendarIcon,
   CalendarCheck2,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -213,27 +212,20 @@ function ApplyLeaveModal({
           {canManage ? (
             <label className="block text-xs font-medium text-[#555b68]">
               Employee <span className="text-rose-600">*</span>
-              <div className="relative mt-1.5">
-                <select
-                  className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#181b22] outline-none focus:border-[#514ed5]"
-                  name="employee_id"
-                  onChange={(e) => setSelectedEmployeeId(e.target.value)}
-                  required
-                  value={selectedEmployeeId}
-                >
-                  <option value="">Select employee</option>
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.name} · {emp.code}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#858a97]"
-                  size={15}
-                />
-              </div>
+              <select
+                className="mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm leading-normal text-[#181b22] outline-none focus:border-[#514ed5]"
+                name="employee_id"
+                onChange={(e) => setSelectedEmployeeId(e.target.value)}
+                required
+                value={selectedEmployeeId}
+              >
+                <option value="">Select employee</option>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name} · {emp.code}
+                  </option>
+                ))}
+              </select>
             </label>
           ) : (
             <input name="employee_id" type="hidden" value={selectedEmployeeId} />
@@ -242,28 +234,21 @@ function ApplyLeaveModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-medium text-[#555b68]">
               Leave Type <span className="text-rose-600">*</span>
-              <div className="relative mt-1.5">
-                <select
-                  className="h-10 w-full appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-9 pl-3 text-sm leading-[38px] text-[#181b22] outline-none focus:border-[#514ed5]"
-                  name="leave_type"
-                  onChange={(e) =>
-                    setLeaveType(e.target.value as "personal" | "sick" | "annual" | "unpaid")
-                  }
-                  required
-                  value={leaveType}
-                >
-                  {LEAVE_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[#858a97]"
-                  size={15}
-                />
-              </div>
+              <select
+                className="mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm leading-normal text-[#181b22] outline-none focus:border-[#514ed5]"
+                name="leave_type"
+                onChange={(e) =>
+                  setLeaveType(e.target.value as "personal" | "sick" | "annual" | "unpaid")
+                }
+                required
+                value={leaveType}
+              >
+                {LEAVE_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </label>
 
             <div>
@@ -1141,31 +1126,24 @@ export function LeaveDashboard({
 
             <div className="flex flex-wrap items-center gap-2">
               {canManage && employees.length > 0 && (
-                <div className="relative">
-                  <select
-                    aria-label="Balance scope"
-                    className="h-10 appearance-none rounded-2xl border border-[#A6DDE0]/35 bg-white/12 py-0 pr-8 pl-3.5 text-xs font-semibold text-[#EAF9F6] backdrop-blur-md outline-none transition hover:bg-white/20 focus:border-[#A6DDE0]"
-                    onChange={(e) => {
-                      setBalanceScope(e.target.value);
-                      setPage(1);
-                    }}
-                    value={balanceScope}
-                  >
-                    <option className="text-[#111D2D]" value="all">
-                      All employees ({employees.length})
+                <select
+                  aria-label="Balance scope"
+                  className="h-10 rounded-2xl border border-[#A6DDE0]/35 bg-white/12 px-3.5 text-xs font-semibold leading-normal text-[#EAF9F6] backdrop-blur-md outline-none transition hover:bg-white/20 focus:border-[#A6DDE0]"
+                  onChange={(e) => {
+                    setBalanceScope(e.target.value);
+                    setPage(1);
+                  }}
+                  value={balanceScope}
+                >
+                  <option className="text-[#111D2D]" value="all">
+                    All employees ({employees.length})
+                  </option>
+                  {employees.map((emp) => (
+                    <option className="text-[#111D2D]" key={emp.id} value={emp.id}>
+                      {emp.name}
                     </option>
-                    {employees.map((emp) => (
-                      <option className="text-[#111D2D]" key={emp.id} value={emp.id}>
-                        {emp.name}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#A6DDE0]"
-                    size={14}
-                  />
-                </div>
+                  ))}
+                </select>
               )}
 
               {canApply && (
@@ -1360,72 +1338,51 @@ export function LeaveDashboard({
             </label>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative">
-                <select
-                  aria-label="Filter by status"
-                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
-                  onChange={(e) => {
-                    setStatusFilter(e.target.value);
-                    setPage(1);
-                  }}
-                  value={statusFilter}
-                >
-                  <option value="all">All statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
-                  size={13}
-                />
-              </div>
+              <select
+                aria-label="Filter by status"
+                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                value={statusFilter}
+              >
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
 
-              <div className="relative">
-                <select
-                  aria-label="Filter by leave type"
-                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
-                  onChange={(e) => {
-                    setTypeFilter(e.target.value);
-                    setPage(1);
-                  }}
-                  value={typeFilter}
-                >
-                  <option value="all">All leave types</option>
-                  {LEAVE_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
-                  size={13}
-                />
-              </div>
+              <select
+                aria-label="Filter by leave type"
+                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                onChange={(e) => {
+                  setTypeFilter(e.target.value);
+                  setPage(1);
+                }}
+                value={typeFilter}
+              >
+                <option value="all">All leave types</option>
+                {LEAVE_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
 
-              <div className="relative">
-                <select
-                  aria-label="Sort leave requests"
-                  className="h-9 appearance-none rounded-lg border border-[#e4e6ec] bg-white py-0 pr-8 pl-2.5 text-xs text-[#30333e]"
-                  onChange={(e) =>
-                    setSortBy(e.target.value as "applied_desc" | "start_asc" | "days_desc")
-                  }
-                  value={sortBy}
-                >
-                  <option value="applied_desc">Newest applied</option>
-                  <option value="start_asc">Start date</option>
-                  <option value="days_desc">Most days</option>
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#858a97]"
-                  size={13}
-                />
-              </div>
+              <select
+                aria-label="Sort leave requests"
+                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                onChange={(e) =>
+                  setSortBy(e.target.value as "applied_desc" | "start_asc" | "days_desc")
+                }
+                value={sortBy}
+              >
+                <option value="applied_desc">Newest applied</option>
+                <option value="start_asc">Start date</option>
+                <option value="days_desc">Most days</option>
+              </select>
             </div>
           </div>
 
