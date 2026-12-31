@@ -794,7 +794,7 @@ function LeaveCalendarView({
                 <span className="size-2 rounded-full bg-amber-500" /> Pending
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-full bg-[#514ed5]" /> Holiday
+                <span className="size-2 rounded-full bg-[#B53389]" /> Holiday
               </span>
             </div>
           </div>
@@ -862,7 +862,7 @@ function LeaveCalendarView({
                 <div className="mt-1 space-y-1">
                   {dayHolidays.map((h) => (
                     <div
-                      className="truncate rounded bg-[#f3f2ff] px-1.5 py-0.5 text-[10px] font-medium text-[#514ed5]"
+                      className="truncate rounded border border-[#B53389]/25 bg-[#B53389]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#962770]"
                       key={h.id}
                       onClick={(e) => e.stopPropagation()}
                       title={`Holiday: ${h.name}`}
