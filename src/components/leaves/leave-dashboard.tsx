@@ -213,7 +213,7 @@ function ApplyLeaveModal({
             <label className="block text-xs font-medium text-[#555b68]">
               Employee <span className="text-rose-600">*</span>
               <select
-                className="mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm leading-normal text-[#181b22] outline-none focus:border-[#514ed5]"
+                className="mt-1.5 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2.5 text-sm leading-5 text-[#181b22] outline-none focus:border-[#514ed5]"
                 name="employee_id"
                 onChange={(e) => setSelectedEmployeeId(e.target.value)}
                 required
@@ -235,7 +235,7 @@ function ApplyLeaveModal({
             <label className="block text-xs font-medium text-[#555b68]">
               Leave Type <span className="text-rose-600">*</span>
               <select
-                className="mt-1.5 h-10 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 text-sm leading-normal text-[#181b22] outline-none focus:border-[#514ed5]"
+                className="mt-1.5 w-full rounded-lg border border-[#e4e6ec] bg-white px-3 py-2.5 text-sm leading-5 text-[#181b22] outline-none focus:border-[#514ed5]"
                 name="leave_type"
                 onChange={(e) =>
                   setLeaveType(e.target.value as "personal" | "sick" | "annual" | "unpaid")
@@ -1128,7 +1128,7 @@ export function LeaveDashboard({
               {canManage && employees.length > 0 && (
                 <select
                   aria-label="Balance scope"
-                  className="h-10 rounded-2xl border border-[#A6DDE0]/35 bg-white/12 px-3.5 text-xs font-semibold leading-normal text-[#EAF9F6] backdrop-blur-md outline-none transition hover:bg-white/20 focus:border-[#A6DDE0]"
+                  className="rounded-2xl border border-[#A6DDE0]/35 bg-white/12 px-3.5 py-2.5 text-xs font-semibold leading-[18px] text-[#EAF9F6] backdrop-blur-md outline-none transition hover:bg-white/20 focus:border-[#A6DDE0]"
                   onChange={(e) => {
                     setBalanceScope(e.target.value);
                     setPage(1);
@@ -1340,7 +1340,7 @@ export function LeaveDashboard({
             <div className="flex flex-wrap items-center gap-2">
               <select
                 aria-label="Filter by status"
-                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                className="rounded-lg border border-[#e4e6ec] bg-white px-2.5 py-2 text-xs leading-[18px] text-[#30333e]"
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
@@ -1356,7 +1356,7 @@ export function LeaveDashboard({
 
               <select
                 aria-label="Filter by leave type"
-                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                className="rounded-lg border border-[#e4e6ec] bg-white px-2.5 py-2 text-xs leading-[18px] text-[#30333e]"
                 onChange={(e) => {
                   setTypeFilter(e.target.value);
                   setPage(1);
@@ -1373,7 +1373,7 @@ export function LeaveDashboard({
 
               <select
                 aria-label="Sort leave requests"
-                className="h-9 rounded-lg border border-[#e4e6ec] bg-white px-2.5 text-xs leading-normal text-[#30333e]"
+                className="rounded-lg border border-[#e4e6ec] bg-white px-2.5 py-2 text-xs leading-[18px] text-[#30333e]"
                 onChange={(e) =>
                   setSortBy(e.target.value as "applied_desc" | "start_asc" | "days_desc")
                 }
