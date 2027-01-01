@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  devIndicators: { position: "bottom-right" },
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
