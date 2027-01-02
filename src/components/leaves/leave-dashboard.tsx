@@ -767,8 +767,8 @@ function LeaveCalendarView({
 
   return (
     <div className="grid gap-5 lg:grid-cols-3">
-      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5 lg:col-span-2">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0f1f4] pb-4">
+      <section className="rounded-3xl border border-[#A6DDE0]/60 bg-white/85 p-5 shadow-[0_20px_50px_-24px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl lg:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A6DDE0]/45 pb-4">
           <div>
             <h2 className="text-sm font-semibold text-[#181b22]">{monthLabel}</h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#646a78]">
@@ -847,7 +847,7 @@ function LeaveCalendarView({
                 <div className="mt-1 space-y-1">
                   {dayHolidays.map((h) => (
                     <div
-                      className="truncate rounded border border-[#B53389]/25 bg-[#B53389]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#962770]"
+                      className="rounded-md bg-[#B53389]/12 px-1.5 py-0.5 text-[10px] font-medium leading-tight break-words text-[#8E246B]"
                       key={h.id}
                       onClick={(e) => e.stopPropagation()}
                       title={`Holiday: ${h.name}`}
@@ -885,7 +885,7 @@ function LeaveCalendarView({
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#e8eaf0] bg-white p-5">
+      <section className="rounded-3xl border border-[#A6DDE0]/60 bg-white/85 p-5 shadow-[0_20px_50px_-24px_rgba(17,29,45,0.22),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl">
         <h2 className="text-sm font-semibold text-[#181b22]">Upcoming leaves</h2>
         <p className="mt-1 text-xs text-[#7b808d]">Approved & pending upcoming time off</p>
         <div className="mt-4 space-y-3">
